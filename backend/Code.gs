@@ -1,18 +1,19 @@
 /**
- * Matt's Square App — Live Google Backend v1.10.1
- * Compatible with MSA v1.10.1 and existing batch-claim clients.
+ * Matt's Square App — Live Google Backend v2.1.0
+ * Compatible with MSA v2.1.0 and existing batch-claim clients.
  *
  * Preserves the existing Boards, Picks, and Share_Links sheet structure.
  * Supports JSON POST, form POST, JSON reads, and JSONP public-board reads.
  */
-const APP_VERSION='MSA v1.10.1';
-const BACKEND_VERSION='1.10.1';
+const APP_VERSION='MSA v2.1.0';
+const BACKEND_VERSION='2.1.0';
 const PUBLIC_BOARD_URL='https://matts.acemybusiness.app/shared.html?board=';
 const FALLBACK_SPREADSHEET_ID=''; // Configure MASTER_SPREADSHEET_ID in Script Properties.
 const SHEETS={
   Boards:['Board ID','Game Name','Status','Cost','Board JSON','Public Token','Public Path','Created At','Updated At','Owner','Final','Claimed Count','Metadata JSON'],
   Picks:['Pick ID','Board ID','Square Index','Player Name','Player Color','Action','Claimed At','Source','Request ID','Active'],
   Share_Links:['Board ID','Public Token','Public Path','Enabled','Expires At','Created At','Updated At','Views','Last Access','Notes'],
+  Photo_Tiles:['Board ID','Photo Ref','JPEG Data','Updated At'],
   Deleted_Boards:['Board ID','Game Name','Status','Cost','Board JSON','Public Token','Public Path','Created At','Updated At','Owner','Final','Claimed Count','Deleted At','Deleted By','Metadata JSON']
 };
 
@@ -22,7 +23,9 @@ function doGet(e){
     const action=String(p.action||'health');
     let payload;
     if(action==='health'||action==='ping'){
-      payload={ok:true,service:"Matt's Square App Live Backend",appVersion:APP_VERSION,version:BACKEND_VERSION,capabilities:['claimSquares','releaseSquares','uniqueNames','uniqueColors','metadata']};
+      payload={ok:true,service:"Matt's Square App Live Backend",appVersion:APP_VERSION,version:BACKEND_VERSION,capabilities:['claimSquares','releaseSquares','uniqueNames','uniqueColors','metadata','photoTiles']};
+    }else if(action==='photoTiles'){
+      payload=getPhotoTilesObject_(String(p.token||''));
     }else if(action==='board'){
       payload=getPublicBoardObject_(String(p.token||''));
     }else{
@@ -47,6 +50,7 @@ function doPost(e){
       return json_(saveBoardObject_(board));
     }
     if(action==='claimSquares'||action==='claimSquare'){if(action==='claimSquare')b.squareIndexes=[b.squareIndex];return json_(claimSquaresObject_(b));}
+    if(action==='savePhotoTiles')return json_(savePhotoTilesObject_(b));
     if(action==='releaseSquares')return json_(releaseSquaresObject_(b));
     if(action==='listBoards')return json_(listBoardsObject_(b.owner||''));
     if(action==='deleteBoard')return json_(deleteBoardObject_(b));
@@ -381,4 +385,33 @@ function respond_(o,callback){
     return ContentService.createTextOutput(cb+'('+JSON.stringify(o)+');').setMimeType(ContentService.MimeType.JAVASCRIPT);
   }
   return json_(o);
+}
+
+// Photo bytes live in separate cells to stay below Sheets' per-cell limit.
+// References are immutable and scoped to an existing board's shared token.
+function getPhotoTilesObject_(token){
+  setupMattSquareBackend();const boards=ss_().getSheetByName('Boards'),row=findBoardRow_(boards,token);
+  if(!row)throw new Error('BOARD_NOT_FOUND');
+  const v=boards.getRange(row,1,1,13).getValues()[0],refs=new Set(safeParse_(v[4],[]).map(c=>String(c&&c.imgRef||'')).filter(Boolean));
+  const sh=ss_().getSheetByName('Photo_Tiles'),rows=sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,4).getValues():[];
+  return {ok:true,tiles:rows.filter(r=>String(r[0])===String(v[0])&&refs.has(String(r[1]))).map(r=>({id:String(r[1]),data:String(r[2])}))};
+}
+function savePhotoTilesObject_(b){
+  const lock=LockService.getScriptLock();lock.waitLock(10000);
+  try{
+    setupMattSquareBackend();const boards=ss_().getSheetByName('Boards'),row=findBoardRow_(boards,String(b.token||''));
+    if(!row)throw new Error('BOARD_NOT_FOUND');
+    const v=boards.getRange(row,1,1,13).getValues()[0],refs=new Set(safeParse_(v[4],[]).map(c=>String(c&&c.imgRef||'')).filter(Boolean));
+    if(!Array.isArray(b.tiles)||b.tiles.length>100)throw new Error('INVALID_PHOTO_TILES');
+    const sh=ss_().getSheetByName('Photo_Tiles'),rows=sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,4).getValues():[];
+    const existing=new Set(rows.filter(r=>String(r[0])===String(v[0])).map(r=>String(r[1]))),next=[],seen=new Set();
+    for(const tile of b.tiles){
+      if(!tile||!refs.has(String(tile.id))||seen.has(String(tile.id)))throw new Error('PHOTO_REF_NOT_ON_BOARD');
+      seen.add(String(tile.id));
+      if(typeof tile.data!=='string'||tile.data.length>48000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(tile.data))throw new Error('INVALID_PHOTO_JPEG');
+      if(!existing.has(String(tile.id)))next.push([v[0],String(tile.id),tile.data,new Date()]);
+    }
+    if(next.length)sh.getRange(sh.getLastRow()+1,1,next.length,4).setValues(next);
+    return {ok:true,saved:next.length,refs:Array.from(seen)};
+  }finally{lock.releaseLock()}
 }

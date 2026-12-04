@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Matt's Square App — MSA v2.0.0</title>
-<meta name="app-version" content="MSA v2.0.0">
+<title>Matt's Square App — MSA v2.1.0</title>
+<meta name="app-version" content="MSA v2.1.0">
 <link rel="icon" type="image/png" href="./msa-logo.png" />
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#071321">
 <link rel="apple-touch-icon" href="msa-logo.png">
 <style id="msa-v1-styles">
-/* MSA v2.0.0 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+/* MSA v2.1.0 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -499,6 +499,11 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
 #photoFullBoardConfirm{vertical-align:middle;margin:0 5px 2px 0}
 #photoImportMessage{color:#ffe5a6;font-size:.9rem;line-height:1.4;margin:8px 0}
 #photoImportMessage:empty{display:none}
+#photoNameMode{width:100%;padding:10px;margin:8px 0 12px;background:#071321;color:#ffe49a;border:1px solid #b5a05a;border-radius:10px}
+#photoNameFields{display:grid;grid-template-columns:1fr;gap:8px;margin:10px 0;max-height:48vh;overflow:auto}
+.photoNameItem{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;align-items:center}
+.photoNameTile{height:72px;background-image:var(--photo-preview);background-size:1000% 1000%;color:#fff;text-shadow:0 1px 3px #000;font-size:11px}
+.photoNameItem input{width:100%;min-width:0;padding:10px;font-size:16px}.needsPhotoNameReview{border:2px solid #e7a52b!important}
 </style>
 </head>
 <body>
@@ -522,6 +527,8 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
   <p class="tiny">Green = open. Amber = filled. Tap any square to change it.</p>
   <div id="ocrReviewGrid" role="group" aria-label="Review the 100 photo squares"></div>
   <div id="ocrImportOptions" role="group" aria-label="Save imported board">
+    <label for="photoNameMode">How should existing names appear?</label><select id="photoNameMode"><option value="handwriting">Keep handwriting — type new picks in open squares</option><option value="typed">Convert to typed names — review before saving</option></select>
+    <div id="photoTypedPanel" hidden><p class="tiny">Compare each typed name with its original square. The reader may misread handwriting. Empty squares stay open.</p><button type="button" id="photoReadNamesBtn">Read Names Automatically</button><button type="button" id="photoCancelReadBtn" hidden>Stop Reading</button><p id="photoReadStatus" role="status">Type names below, or use Read Names for suggestions.</p><div id="photoNameFields"></div><label><input type="checkbox" id="photoNamesConfirmed"> I reviewed every typed name against the photo.</label></div>
     <div class="photoImportFields">
       <div class="field"><label for="photoBoardName">Board Name</label><input id="photoBoardName" type="text" placeholder="Name this board" required></div>
       <div class="field"><label for="photoBoardPrice">Sq ($)</label><input id="photoBoardPrice" type="text" inputmode="decimal" value="5"></div>
@@ -532,7 +539,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
   </div>
 </div>
 </div></section>
-      <section id="shareCard" class="shareCard" style="display:none"><h3>Share This Board</h3><div class="shareId" id="shareBoardId"></div><p id="photoShareNote" class="tiny" hidden>Guests can pick open squares. A camera icon marks each filled photo square online.</p><div class="shareUrl" id="shareBoardUrl">Share Board sends an interactive board so others can pick open squares. PNG saves an image copy.</div><div class="shareBtns"><button id="copyShareBtn" type="button">Copy Share Link</button><button id="openShareBtn" class="secondary" type="button">Save PNG</button><button id="qrShareBtn" class="gold" type="button">Hide</button></div><div id="qrBox" class="qrBox"></div><div id="liveStatus" class="liveStatus"></div></section>
+      <section id="shareCard" class="shareCard" style="display:none"><h3>Share This Board</h3><div class="shareId" id="shareBoardId"></div><p id="photoShareNote" class="tiny" hidden>Guests can pick open squares. Handwritten photo squares are synced with this shared board.</p><div class="shareUrl" id="shareBoardUrl">Share Board sends an interactive board so others can pick open squares. PNG saves an image copy.</div><div class="shareBtns"><button id="copyShareBtn" type="button">Copy Share Link</button><button id="openShareBtn" class="secondary" type="button">Save PNG</button><button id="qrShareBtn" class="gold" type="button">Hide</button></div><div id="qrBox" class="qrBox"></div><div id="liveStatus" class="liveStatus"></div></section>
       <section class="panel publicPickPanel"><h3>Pick Your Squares</h3><div class="pickRow"><div class="field"><label>Your Name</label><input id="publicPlayerName" placeholder="Enter your name"></div><div class="publicWheelField"><label>Color</label><canvas id="publicColorWheelCanvas" width="126" height="126" aria-label="Choose player color"></canvas><input id="publicPlayerColor" type="hidden" value="#1d74d8"><div id="publicColorPreview" class="publicColorPreview"><i></i><span>Tap the wheel</span></div></div><button id="publicUndoBtn" class="secondary" type="button">Undo Last Pick</button></div><div class="publicRandomRow"><label for="publicRandomQty">Random Qty</label><input id="publicRandomQty" type="number" min="1" max="100" value="1" inputmode="numeric"><button id="publicRandomBtn" class="secondary" type="button">🎲 Random Pick</button></div><div class="publicRandomRow"><button id="publicSaveBoardBtn" class="secondary" type="button">Save Board</button><button id="publicRetryBtn" class="good" type="button" hidden>Retry Save</button></div><div class="hint" id="publicPickHint" role="status" aria-live="polite">Enter your name and tap a square. Picks save automatically.</div></section>
       <section class="panel boardInfoStack"><div class="miniStats"><div class="miniStat"><span class="lab">Claimed</span><b id="claimedCount">0</b></div><div class="miniStat"><span class="lab">Open</span><b id="remainCount">100</b></div><div class="miniStat"><span class="lab">Pot</span><b id="pot" class="money">$0</b></div><div class="miniStat"><span class="lab">Total</span><b>100</b></div></div></section>
       <section class="panel combinedPlayerPanel">
@@ -584,7 +591,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const APP_VERSION='MSA v2.0.0';
+const APP_VERSION='MSA v2.1.0';
 const $=id=>document.getElementById(id);
 const STORE_KEY='square_up_saved_v6';
 const AUTO_KEY='square_up_auto_current_v6';
@@ -949,7 +956,47 @@ async function storePhotoTiles(tiles){
 function idbGetImage(id){return openSavedDB().then(db=>new Promise((resolve,reject)=>{const tx=db.transaction(IDB_IMAGE_STORE,'readonly');const req=tx.objectStore(IDB_IMAGE_STORE).get(id);req.onsuccess=()=>{db.close();resolve(req.result?req.result.blob:null)};req.onerror=()=>{db.close();reject(req.error||new Error('Image read failed'))}}))}
 function canvasToBlob(canvas,type='image/jpeg',quality=.80){return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Image conversion failed')),type,quality))}
 async function imageUrlFor(ref){if(!ref)return'';if(blobUrlCache.has(ref))return blobUrlCache.get(ref);const blob=await idbGetImage(ref);if(!blob)return'';const url=URL.createObjectURL(blob);blobUrlCache.set(ref,url);return url}
-async function hydrateBoardImages(){let changed=false;for(const cell of board){if(cell.imgRef&&!cell.img){try{const u=await imageUrlFor(cell.imgRef);if(u){cell.img=u;changed=true}}catch(e){console.warn('Board image hydrate failed',e)}}}if(changed)render()}
+const uploadedPhotoRefs=new Set(),photoDownloads=new Map();
+async function photoBlobData(blob){const bytes=new Uint8Array(await blob.arrayBuffer());let text='';for(let i=0;i<bytes.length;i++)text+=String.fromCharCode(bytes[i]);return 'data:image/jpeg;base64,'+btoa(text)}
+async function uploadBoardPhotoTiles(saved){
+  const token=saved.shareToken;if(!token)return;
+  const refs=[...new Set((saved.board||[]).map(c=>c.imgRef).filter(Boolean))],tiles=[];
+  for(const id of refs){if(uploadedPhotoRefs.has(token+':'+id))continue;const blob=await idbGetImage(id);if(blob)tiles.push({id,data:await photoBlobData(blob)})}
+  if(!tiles.length)return;
+  await apiPost({action:'savePhotoTiles',token,tiles});
+  tiles.forEach(t=>uploadedPhotoRefs.add(token+':'+t.id));
+}
+async function downloadBoardPhotoTiles(token){
+  if(!token)return;
+  if(photoDownloads.has(token))return photoDownloads.get(token);
+  const task=(async()=>{
+    const result=await apiGet({action:'photoTiles',token});
+    const tiles=[];
+    for(const t of result.tiles||[]){
+      if(!t||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(t.data)||t.data.length>48000)continue;
+      const bytes=Uint8Array.from(atob(t.data.split(',')[1]),c=>c.charCodeAt(0));
+      tiles.push({id:t.id,blob:new Blob([bytes],{type:'image/jpeg'})});
+    }
+    await storePhotoTiles(tiles);return tiles.length;
+  })();
+  photoDownloads.set(token,task);
+  try{return await task}finally{photoDownloads.delete(token)}
+}
+let photoHydration=null;
+async function hydrateBoardImages(){
+  if(photoHydration)return photoHydration;
+  const current=board,token=activeShareToken||publicToken;
+  const task=(async()=>{
+    let changed=false;
+    for(const cell of current){if(cell.imgRef&&!cell.img){try{const u=await imageUrlFor(cell.imgRef);if(u){cell.img=u;changed=true}}catch(e){console.warn('Board image hydrate failed',e)}}}
+    if(current.some(c=>c.imgRef&&!c.img)&&token){
+      try{await downloadBoardPhotoTiles(token);for(const cell of current){if(cell.imgRef&&!cell.img){const u=await imageUrlFor(cell.imgRef);if(u){cell.img=u;changed=true}}}}
+      catch(err){console.warn('Handwriting sync unavailable',err);if(board===current)status('Handwriting images are not available online yet. Open the importing device and tap Save to sync them.')}
+    }
+    if(changed&&board===current)render();
+  })();photoHydration=task;
+  try{await task}finally{photoHydration=null;if(board!==current&&board.some(c=>c.imgRef&&!c.img))hydrateBoardImages()}
+}
 function lightweightSavedList(list){
   return (Array.isArray(list)?list:[]).map(s=>({id:s.id,boardId:s.boardId||s.id,shareToken:s.shareToken||'',title:s.title,final:s.final,claimed:s.claimed,updated:s.updated,gameName:s.gameName,gameDate:s.gameDate||'',cost:s.cost,numbersPopulated:s.numbersPopulated}));
 }
@@ -1200,6 +1247,7 @@ async function cloudSaveNow(saved){
       }
     }
     const result=await apiPost({action:'saveBoard',board:toPush,publicPath:liveShareUrl(toPush),version:APP_VERSION});
+    await uploadBoardPhotoTiles(toPush);
     onlineReadyTokens.add(toPush.shareToken);
     if(result.board&&isActiveRecord(toPush))applyRemoteToScreen(result.board);
     if($('shareCard').dataset.token===toPush.shareToken)$('shareBoardUrl').textContent=liveShareUrl(toPush);
@@ -1662,6 +1710,9 @@ function cellLooksBlank(ctx){
   return ink/pixels<.009&&strongInk/pixels<.003;
 }
 function clearOcrReview(){
+  photoReadGeneration++;
+  if($('photoNameFields'))$('photoNameFields').replaceChildren();
+  if($('photoNamesConfirmed'))$('photoNamesConfirmed').checked=false;
   ocrState.review=null;
   $('ocrReview').hidden=true;
   $('photoFullBoardConfirm').checked=false;
@@ -1674,12 +1725,14 @@ function setPhotoSquareButton(button,i,taken){
   button.setAttribute('aria-pressed',String(taken));
 }
 function showPhotoSquareCounts(){
+  $('photoNamesConfirmed').checked=false;
   const filled=ocrState.review.filter(Boolean).length;
   const full=filled===100;
   $('photoFullBoardNotice').hidden=!full;
   if(!full)$('photoFullBoardConfirm').checked=false;
   $('photoImportMessage').textContent='';
   const summary=filled+' filled · '+(100-filled)+' open.';
+  renderPhotoNameReview();
   setOcrProgress(summary+(filled===100
     ?' Tap any empty photo squares to reopen them, or confirm the full board below.'
     :' Review the squares before importing.'));
@@ -1914,6 +1967,63 @@ function previewOcrFile(){
   };
   img.src=objectUrl;
 }
+let photoReadGeneration=0,photoOcrLibrary=null;
+function photoTypedMode(){return $('photoNameMode').value==='typed'}
+function renderPhotoNameReview(){
+  const typed=photoTypedMode();$('photoTypedPanel').hidden=!typed;
+  if(!ocrState.review)return;
+  const previous=new Map([...$('photoNameFields').querySelectorAll('input[data-square]')].map(e=>[+e.dataset.square,e.value]));
+  const fields=[];
+  ocrState.review.forEach((filled,i)=>{if(!filled)return;
+    const item=document.createElement('label');item.className='photoNameItem';
+    const tile=document.createElement('span');tile.className='photoNameTile';tile.style.backgroundPosition=(i%10*100/9)+'% '+(Math.floor(i/10)*100/9)+'%';tile.textContent=String(i+1);
+    const input=document.createElement('input');input.type='text';input.maxLength=60;input.dataset.square=String(i);input.setAttribute('aria-label','Name for square '+(i+1));input.placeholder='Square '+(i+1)+' — enter name';input.value=previous.get(i)||'';
+    item.append(tile,input);fields.push(item);
+  });
+  $('photoNameFields').replaceChildren(...fields);
+  const preview=$('ocrReviewGrid').style.getPropertyValue('--photo-preview');$('photoNameFields').style.setProperty('--photo-preview',preview);
+}
+function photoTypedNames(){
+  const names=Array(100).fill('');
+  for(const input of $('photoNameFields').querySelectorAll('input[data-square]'))names[+input.dataset.square]=input.value.trim().replace(/\s+/g,' ');
+  return names;
+}
+function photoNameLibrary(){
+  if(window.Tesseract)return Promise.resolve(window.Tesseract);
+  if(photoOcrLibrary)return photoOcrLibrary;
+  photoOcrLibrary=new Promise((resolve,reject)=>{
+    const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js';script.crossOrigin='anonymous';
+    const timer=setTimeout(()=>{script.remove();photoOcrLibrary=null;reject(Error('Name reader could not download. You can type names below or keep the handwriting.'))},30000);
+    script.onload=()=>{clearTimeout(timer);resolve(window.Tesseract)};script.onerror=()=>{clearTimeout(timer);photoOcrLibrary=null;reject(Error('Name reader unavailable. Type the names below or keep the handwriting.'))};document.head.append(script);
+  });return photoOcrLibrary;
+}
+async function readPhotoNames(){
+  if(!ocrState.review||!photoTypedMode())return;
+  const generation=++photoReadGeneration,review=ocrState.review.slice(),work=$('ocrWorkCanvas');
+  const run=$('photoReadNamesBtn'),cancel=$('photoCancelReadBtn');run.disabled=true;cancel.hidden=false;$('photoNamesConfirmed').checked=false;
+  let worker=null;
+  try{
+    $('photoReadStatus').textContent='Loading name reader. Your image stays in this browser. First use needs internet.';
+    const lib=await photoNameLibrary();if(generation!==photoReadGeneration)return;
+    worker=await lib.createWorker('eng',1);await worker.setParameters({tessedit_pageseg_mode:'6',user_defined_dpi:'300'});
+    const tile=document.createElement('canvas');tile.width=360;tile.height=360;const ctx=tile.getContext('2d');let done=0,total=review.filter(Boolean).length;
+    for(let i=0;i<100;i++){
+      if(!review[i])continue;if(generation!==photoReadGeneration)return;
+      $('photoReadStatus').textContent='Reading names '+(++done)+' of '+total+'…';
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,360,360);ctx.drawImage(work,i%10*100+8,Math.floor(i/10)*100+8,84,84,12,12,336,336);
+      const {data}=await worker.recognize(tile);if(generation!==photoReadGeneration)return;
+      const input=$('photoNameFields').querySelector('input[data-square="'+i+'"]');if(!input)continue;
+      // Suggestions never overwrite a name the owner has already entered.
+      const suggestion=String(data.text||'').replace(/[\r\n]+/g,' ').replace(/\s+/g,' ').trim().slice(0,60);
+      if(!input.value.trim()&&Number(data.confidence)>=65&&/[A-Za-z]/.test(suggestion))input.value=suggestion;
+      input.classList.toggle('needsPhotoNameReview',!input.value||Number(data.confidence)<80);
+    }
+    $('photoReadStatus').textContent='Suggestions ready. Compare every name with its photo, correct mistakes, then check Reviewed. Highlighted names need extra care.';
+  }catch(err){if(generation===photoReadGeneration)$('photoReadStatus').textContent=err.message}
+  finally{if(worker)await worker.terminate();run.disabled=false;cancel.hidden=true}
+}
+function cancelPhotoNameRead(){photoReadGeneration++;$('photoReadStatus').textContent='Reading stopped. You can edit the names already suggested.'}
+
 function photoImportError(message,field){
   $('photoImportMessage').textContent=message;
   if(field)$(field).focus();
@@ -1921,6 +2031,9 @@ function photoImportError(message,field){
 async function importGridAsImages(){
   const app=$('ocrPanel').closest('.app');
   if(!ocrState.review||app.inert)return;
+  const typed=photoTypedMode(),names=typed?photoTypedNames():null;
+  if(typed&&ocrState.review.some((filled,i)=>filled&&!names[i])){photoImportError('Enter a name for every filled square, or choose Keep handwriting.');return}
+  if(typed&&!$('photoNamesConfirmed').checked){photoImportError('Review the typed names and check Reviewed before importing.','photoNamesConfirmed');return}
   const name=$('photoBoardName').value.trim(),cost=$('photoBoardPrice').value.trim();
   if(!name){photoImportError('Enter a board name to import the photo.','photoBoardName');return}
   if(cost&&!/^(?:\d+(?:\.\d{1,2})?|\.\d{1,2})$/.test(cost)){
@@ -1941,7 +2054,7 @@ async function importGridAsImages(){
   try{await checkOnlineBoardName(name,'','')}catch(err){if(/DUPLICATE_BOARD_NAME/.test(err.message)){photoImportError('That board name is already used online. Choose a different name.','photoBoardName');return}}
   const finalName=name;
   const reviewed=ocrState.review.slice(),next=Array.from({length:100},(_,i)=>openCell(i));
-  const tiles=[];
+  const tiles=[],typedColors=new Map();
   app.inert=true;
   const button=$('ocrImportImagesBtn');
   button.disabled=true;
@@ -1952,6 +2065,7 @@ async function importGridAsImages(){
     const ctx=cell.getContext('2d');
     for(let i=0;i<100;i++){
       if(!reviewed[i])continue;
+      if(typed){const key=names[i].toLowerCase();if(!typedColors.has(key))typedColors.set(key,'#'+(((typedColors.size+1)*0x9e3779)&0xffffff).toString(16).padStart(6,'0'));next[i]={...next[i],player:names[i],color:typedColors.get(key),time:Date.now()};continue}
       ctx.fillStyle='#fff';ctx.fillRect(0,0,180,180);
       ctx.drawImage(work,(i%10)*100+3,Math.floor(i/10)*100+3,94,94,0,0,180,180);
       const blob=await canvasToBlob(cell,'image/jpeg',.78);
@@ -1980,13 +2094,14 @@ async function importGridAsImages(){
     const saved=saveNamed(boardFull());
     writeAutoSave();
     if(!saved||!await verifySavedBoard(saved))throw new Error('Save verification failed');
+    const online=await cloudSave(saved);
     const filled=reviewed.filter(Boolean).length,open=100-filled;
     clearOcrState(true);
     $('photoBoardName').value='';
     delete $('photoBoardPrice').dataset.edited;
     toggleOcr();
     status(open?'Imported '+filled+' photo squares. '+open+' squares open for picks.':'Completed board saved and locked in Saved Boards.');
-    toast(open?open+' open squares · board saved.':'Completed board saved and locked.');
+    toast(online?(open?open+' open squares · board saved online.':'Completed board saved online and locked.'):'Saved on this device. Tap Save when online to finish sharing.');
   }catch(err){
     console.error('Photo board save could not be verified',err);
     toggleOcr();
@@ -2180,6 +2295,9 @@ function wireOwnerControls(){
   $('topOcrBtn').onclick=()=>{if($('ocrPanel').classList.contains('collapsed'))toggleOcr()};
   $('toggleOcrPanel').onclick=toggleOcr;
   $('ocrFile').addEventListener('change',()=>{if($('ocrPanel').classList.contains('collapsed'))toggleOcr();if($('ocrFile').files?.[0])$('ocrCameraFile').value='';previewOcrFile()});
+  $('photoNameMode').onchange=()=>{cancelPhotoNameRead();$('photoNamesConfirmed').checked=false;renderPhotoNameReview()};
+  $('photoReadNamesBtn').onclick=readPhotoNames;$('photoCancelReadBtn').onclick=cancelPhotoNameRead;
+  $('photoNameFields').addEventListener('input',()=>{$('photoNamesConfirmed').checked=false});
   $('ocrCameraBtn').onclick=()=>$('ocrCameraFile').click();
   $('ocrCameraFile').addEventListener('change',()=>{if($('ocrPanel').classList.contains('collapsed'))toggleOcr();if($('ocrCameraFile').files?.[0])$('ocrFile').value='';previewOcrFile()});
   $('ocrScanBtn').onclick=scanPhotoSquares;
