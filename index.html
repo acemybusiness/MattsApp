@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Matt's Square App — MSA v1.3</title>
-<meta name="app-version" content="MSA v1.3">
+<title>Matt's Square App — MSA v1.10.0</title>
+<meta name="app-version" content="MSA v1.10.0">
 <link rel="icon" type="image/png" href="./msa-logo.png" />
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#071321">
 <link rel="apple-touch-icon" href="msa-logo.png">
 <style id="msa-v1-styles">
-/* MSA v1.3 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+/* MSA v1.10.0 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -423,7 +423,7 @@ button:disabled{cursor:not-allowed;filter:saturate(.35);opacity:.62}
 #publicColorWheelCanvas{width:126px;height:126px;border-radius:50%;touch-action:none;cursor:crosshair;display:block;box-shadow:0 0 0 2px rgba(255,255,255,.2),0 8px 20px rgba(0,0,0,.32)}
 .publicColorPreview{display:flex;align-items:center;gap:7px;font-size:11px;color:#dbe6ff;font-weight:800}
 .publicColorPreview i{width:18px;height:18px;border-radius:6px;background:#1d74d8;border:1px solid rgba(255,255,255,.7)}
-@media(max-width:620px){.playerShareMode .publicPickPanel .pickRow{grid-template-columns:1fr!important}.publicWheelField{justify-items:start}#publicColorWheelCanvas{width:118px;height:118px}.playerShareMode #publicSavePicks{width:100%!important}}
+@media(max-width:620px){.playerShareMode .publicPickPanel .pickRow{grid-template-columns:1fr!important}.publicWheelField{justify-items:start}#publicColorWheelCanvas{width:118px;height:118px}.playerShareMode #publicUndoBtn{width:100%!important}}
 @media(max-width:980px){.app{padding-left:4px!important;padding-right:4px!important}.layout{grid-template-columns:1fr!important;gap:6px!important;padding:6px!important}}
 .msaHero::before,.msaHero::after{content:none!important;display:none!important}
 .app{max-width:1180px!important;padding-left:6px!important;padding-right:6px!important}
@@ -440,9 +440,9 @@ body.playerShareMode #publicPlayerName{min-height:48px!important;padding:10px 12
 body.playerShareMode .publicWheelField{gap:4px!important;justify-items:center!important;align-self:end!important}
 body.playerShareMode #publicColorWheelCanvas{width:102px!important;height:102px!important}
 body.playerShareMode .publicColorPreview{display:none!important}
-body.playerShareMode #publicSavePicks{min-height:48px!important;padding:10px 12px!important}
+body.playerShareMode #publicUndoBtn{min-height:48px!important;padding:10px 12px!important}
 body.playerShareMode #publicPickHint{margin-top:8px!important;padding:7px 9px!important}
-@media(max-width:620px){body.playerShareMode .publicPickPanel .pickRow{grid-template-columns:minmax(0,1fr) 92px!important;gap:8px!important}body.playerShareMode #publicSavePicks{grid-column:1/-1!important;width:100%!important}body.playerShareMode #publicColorWheelCanvas{width:86px!important;height:86px!important}}
+@media(max-width:620px){body.playerShareMode .publicPickPanel .pickRow{grid-template-columns:minmax(0,1fr) 92px!important;gap:8px!important}body.playerShareMode #publicUndoBtn{grid-column:1/-1!important;width:100%!important}body.playerShareMode #publicColorWheelCanvas{width:86px!important;height:86px!important}}
 .topbar{border-radius:22px!important}
 .shareCodeLine{display:block;margin-top:3px;color:#fff;font-size:15px;font-weight:900;letter-spacing:.6px}
 .shareCodeLine b{color:#ffe28a;font-size:16px;letter-spacing:1.4px}
@@ -459,7 +459,7 @@ body:not(.playerShareMode) .combinedActionRow{grid-template-columns:minmax(0,1fr
 body:not(.playerShareMode) .randomPairRow{grid-template-columns:92px minmax(0,1fr)!important;gap:8px!important}
 @media(max-width:620px){body:not(.playerShareMode) .app{max-width:100%!important;padding-left:4px!important;padding-right:4px!important}body:not(.playerShareMode) .layout{max-width:100%!important;padding:6px!important}body:not(.playerShareMode) .boardWrap{max-width:100%!important}body:not(.playerShareMode) .combinedTopRow{grid-template-columns:1fr 88px!important;gap:8px!important}body:not(.playerShareMode) .combinedActionRow{grid-template-columns:1fr!important;gap:8px!important}}
 @media(min-width:621px){body.playerShareMode .app{width:min(100%,980px)!important;max-width:980px!important;margin:0 auto!important;padding:10px 10px 78px!important}body.playerShareMode .topbar,body.playerShareMode .left,body.playerShareMode .right,body.playerShareMode .savedInlinePanel,body.playerShareMode .boardControlPanel,body.playerShareMode .combinedPlayerPanel,body.playerShareMode #shareCard{display:none!important}body.playerShareMode .layout{display:block!important;width:100%!important;max-width:920px!important;margin:0 auto!important;padding:10px!important;border-radius:20px!important;overflow:visible!important}body.playerShareMode .boardWrap{display:grid!important;grid-template-columns:1fr!important;width:100%!important;max-width:900px!important;margin:0 auto!important;gap:10px!important}body.playerShareMode .boardMetaPanel,body.playerShareMode .publicPickPanel,body.playerShareMode .boardInfoStack,body.playerShareMode .boardShell{width:100%!important;max-width:100%!important}body.playerShareMode .boardShell{margin:0 auto!important}body.playerShareMode .boardGrid{width:100%!important;aspect-ratio:1/1!important}body.playerShareMode .boardMeta{grid-template-columns:minmax(0,1fr) 150px!important}body.playerShareMode .publicPickPanel .pickRow{grid-template-columns:minmax(0,1fr) auto!important}body.playerShareMode .miniStats{grid-template-columns:repeat(3,minmax(0,1fr))!important;overflow:visible!important}body.playerShareMode .miniStats .miniStat:nth-child(4){display:none!important}body.playerShareMode #status{min-height:0!important;padding:2px 6px!important}}
-@media(min-width:621px){@media (max-width:620px){body.playerShareMode .app{padding:6px 6px 74px!important}body.playerShareMode .layout{padding:6px!important}body.playerShareMode .boardMeta{grid-template-columns:minmax(0,1fr) 92px!important}body.playerShareMode .publicPickPanel .pickRow{grid-template-columns:1fr!important}body.playerShareMode #publicSavePicks{width:100%!important}}}
+@media(min-width:621px){@media (max-width:620px){body.playerShareMode .app{padding:6px 6px 74px!important}body.playerShareMode .layout{padding:6px!important}body.playerShareMode .boardMeta{grid-template-columns:minmax(0,1fr) 92px!important}body.playerShareMode .publicPickPanel .pickRow{grid-template-columns:1fr!important}body.playerShareMode #publicUndoBtn{width:100%!important}}}
 .linkBoardBox{clear:both;margin:10px 0 14px;padding:10px;border:1px solid rgba(212,166,74,.45);border-radius:14px;background:rgba(0,0,0,.25)}
 .linkBoardBox label{display:block;margin-bottom:6px;font-weight:800}
 .linkRow{display:flex;gap:8px;align-items:stretch}
@@ -469,6 +469,36 @@ body:not(.playerShareMode) .randomPairRow{grid-template-columns:92px minmax(0,1f
 .liveStatus{margin-top:8px;font-size:12px;font-weight:700;opacity:.9}
 .liveStatus:empty{display:none}
 .appVersion{opacity:.6;font-size:.8em;margin-left:6px}
+.publicRandomRow{display:flex;align-items:center;gap:8px;margin-top:10px}
+.publicRandomRow label{font-weight:800;white-space:nowrap;margin:0}
+.publicRandomRow input{width:76px;flex:0 0 76px;text-align:center;background:#030407!important;color:#fff8df!important;border:1px solid rgba(216,162,68,.55)!important;border-radius:12px;min-height:44px;font-size:20px;font-weight:800;outline:none}
+.publicRandomRow input:focus{border-color:#ffd36b!important;box-shadow:0 0 0 3px rgba(247,198,93,.18)!important}
+.publicRandomRow button{min-height:44px}
+.publicRandomRow button{flex:1 1 auto}
+.visuallyHiddenFile{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;pointer-events:none}
+.filePickBtn{display:flex!important;align-items:center;justify-content:center;width:100%;min-height:48px;padding:10px 14px;border-radius:16px;border:1px solid rgba(216,162,68,.7);background:linear-gradient(180deg,#e9c46a,#b8862f);color:#1b1306!important;font-weight:900;font-size:16px;cursor:pointer;text-align:center;box-sizing:border-box}
+.filePickBtn:active{transform:translateY(1px)}
+.cell .photoTag{font-size:14px;line-height:1;opacity:.85}
+.field label.filePickBtn{color:#1b1306!important;opacity:1!important;text-shadow:none!important;font-size:16px!important;font-weight:900!important;letter-spacing:.2px;text-transform:none!important;margin:0!important;-webkit-text-fill-color:#1b1306}
+html body #ocrPanel:not(.collapsed){position:fixed!important;top:10px!important;bottom:10px!important;left:10px!important;right:10px!important;width:auto!important;max-width:560px!important;margin:0 auto!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important;-webkit-overflow-scrolling:touch}
+#ocrPanel .ocrBody,#ocrPanel .field,#ocrPanel .importTopAction,#ocrPanel .ocrButtonsFour{min-width:0!important;max-width:100%!important;box-sizing:border-box}
+#ocrPanel button,#ocrPanel .filePickBtn{max-width:100%!important;box-sizing:border-box!important}
+html body #ocrPanel #ocrStageCanvas{display:none!important;width:100%!important;max-width:100%!important;height:auto!important}
+html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
+#ocrReviewGrid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));aspect-ratio:1;gap:1px;margin:8px 0 12px}
+#ocrReviewGrid button{position:relative;min-width:0;min-height:0;padding:0;border:0!important;border-radius:0!important;background:none!important;overflow:hidden}
+#ocrReviewGrid button::before,#ocrReviewGrid button::after{content:"";position:absolute;inset:0;pointer-events:none}
+#ocrReviewGrid button::before{background:var(--photo-preview) var(--tile-position)/1000% 1000% no-repeat #fff}
+#ocrReviewGrid button::after{box-shadow:inset 0 0 0 2px #268451}
+#ocrReviewGrid button[aria-pressed="true"]::after{box-shadow:inset 0 0 0 2px #b26a00}
+#ocrReviewGrid button:focus-visible{outline:2px solid #086aff;outline-offset:-3px;z-index:1}
+#ocrReviewGrid button span{position:absolute;left:2px;top:2px;background:#13683d;color:white;padding:0 2px;font-size:9px;line-height:1.1}
+#ocrReviewGrid button[aria-pressed="true"] span{background:#824600}
+#ocrImportOptions .photoImportFields{display:grid;grid-template-columns:minmax(0,1fr) minmax(72px,24%);gap:10px}
+#photoFullBoardNotice{color:#ffdf88;font-size:.95rem;line-height:1.4}
+#photoFullBoardConfirm{vertical-align:middle;margin:0 5px 2px 0}
+#photoImportMessage{color:#ffe5a6;font-size:.9rem;line-height:1.4;margin:8px 0}
+#photoImportMessage:empty{display:none}
 </style>
 </head>
 <body>
@@ -479,21 +509,31 @@ body:not(.playerShareMode) .randomPairRow{grid-template-columns:92px minmax(0,1f
       <h1>Matt's Square App</h1>
     </div>
   </header>
-  <section class="topbar"><div class="topActions"><button id="newBtn" class="secondary">➕ New</button><button id="saveBtn">💾 Save</button><button id="loadBtn">📂 Load</button><button id="pngBtn">🖼️ PNG</button><button id="topOcrBtn" class="secondary" type="button">OCR</button></div></section>
+  <section class="topbar"><div class="topActions"><button id="newBtn" class="secondary">➕ New</button><button id="saveBtn">💾 Save</button><button id="loadBtn">📂 Load</button><button id="pngBtn">🖼️ PNG</button><button id="topOcrBtn" class="secondary" type="button">Photo</button></div></section>
   <main class="layout">
     <aside class="left"></aside>
     <section class="boardWrap">
       <section class="panel boardMetaPanel"><div class="boardMeta"><div class="field"><label>Game Name</label><input id="gameName" value="" placeholder="Game Name"></div><input id="gameDate" type="hidden" value=""><div class="field"><label>Sq ($)</label><input id="cost" type="number" min="0" step="1" value="5"></div></div></section>
-      <section id="ocrPanel" class="panel ocrPanel collapsed"><div class="panelHead"><h3>OCR Grid Import</h3><button id="toggleOcrPanel" class="secondary miniTopBtn" type="button">Open</button></div><div class="ocrBody"><div class="field"><label>Upload Board Image</label><input id="ocrFile" type="file" accept="image/*"></div><div class="field"><label>Or Take Snapshot</label><button id="ocrCameraBtn" class="secondary full" type="button">📷 Take Snapshot</button><input id="ocrCameraFile" type="file" accept="image/*" capture="environment" style="display:none"></div>
-<div class="importTopAction">
-  <button id="ocrImportImagesTopBtn" class="good full" type="button">Import as Image</button>
-</div>
+      <section id="ocrPanel" class="panel ocrPanel collapsed"><div class="panelHead"><h3>Import Board Photo</h3><button id="toggleOcrPanel" class="secondary miniTopBtn" type="button">Open</button></div><div class="ocrBody"><div class="field"><label>Upload Board Image</label><label class="filePickBtn" for="ocrFile">📁 Choose Photo from Phone</label><input id="ocrFile" class="visuallyHiddenFile" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif"></div><div class="field"><label>Or Take Snapshot</label><button id="ocrCameraBtn" class="secondary full" type="button">📷 Take Snapshot</button><input id="ocrCameraFile" type="file" accept="image/*" capture="environment" style="display:none"></div>
 <canvas id="ocrStageCanvas" class="ocrCanvas" width="700" height="700"></canvas>
-<div id="ocrProgress" class="progressText">Upload an image, set the grid dots, then import as an image.</div>
-<div class="ocrButtonsFour imageOnly bottomImportBackup"><button id="ocrImportImagesBtn" class="good full" type="button">Import as Image</button></div>
+<button id="ocrScanBtn" class="full" type="button" disabled>Review Filled and Open Squares</button>
+<div id="ocrProgress" class="progressText" role="status">Choose a photo, then align the four dots with the corners of the 10 × 10 squares.</div>
+<div id="ocrReview" hidden>
+  <p class="tiny">Green = open. Amber = filled. Tap any square to change it.</p>
+  <div id="ocrReviewGrid" role="group" aria-label="Review the 100 photo squares"></div>
+  <div id="ocrImportOptions" role="group" aria-label="Save imported board">
+    <div class="photoImportFields">
+      <div class="field"><label for="photoBoardName">Board Name</label><input id="photoBoardName" type="text" placeholder="Name this board" required></div>
+      <div class="field"><label for="photoBoardPrice">Sq ($)</label><input id="photoBoardPrice" type="text" inputmode="decimal" value="5"></div>
+    </div>
+    <label id="photoFullBoardNotice" hidden><input id="photoFullBoardConfirm" type="checkbox"> All 100 squares are filled. Save this board as complete and locked.</label>
+    <div id="photoImportMessage" role="status"></div>
+    <button id="ocrImportImagesBtn" class="good full" type="button">Import &amp; Save Board</button>
+  </div>
+</div>
 </div></section>
-      <section id="shareCard" class="shareCard" style="display:none"><h3>Share This Board</h3><div class="shareId" id="shareBoardId"></div><div class="shareUrl" id="shareBoardUrl">Share Board sends an interactive board so others can pick open squares. PNG saves an image copy.</div><div class="shareBtns"><button id="copyShareBtn" type="button">Copy Share Link</button><button id="openShareBtn" class="secondary" type="button">Save PNG</button><button id="qrShareBtn" class="gold" type="button">Hide</button></div><div id="qrBox" class="qrBox"></div><div id="liveStatus" class="liveStatus"></div></section>
-      <section class="panel publicPickPanel"><h3>Pick Your Squares</h3><div class="pickRow"><div class="field"><label>Your Name</label><input id="publicPlayerName" placeholder="Enter your name"></div><div class="publicWheelField"><label>Color</label><canvas id="publicColorWheelCanvas" width="126" height="126" aria-label="Choose player color"></canvas><input id="publicPlayerColor" type="hidden" value="#1d74d8"><div id="publicColorPreview" class="publicColorPreview"><i></i><span>Tap the wheel</span></div></div><button id="publicSavePicks" class="good" type="button">Confirm Picks</button></div><div class="hint" id="publicPickHint">Enter your name, tap a color, choose open squares, then confirm.</div></section>
+      <section id="shareCard" class="shareCard" style="display:none"><h3>Share This Board</h3><div class="shareId" id="shareBoardId"></div><p id="photoShareNote" class="tiny" hidden>Guests can pick open squares. A camera icon marks each filled photo square online.</p><div class="shareUrl" id="shareBoardUrl">Share Board sends an interactive board so others can pick open squares. PNG saves an image copy.</div><div class="shareBtns"><button id="copyShareBtn" type="button">Copy Share Link</button><button id="openShareBtn" class="secondary" type="button">Save PNG</button><button id="qrShareBtn" class="gold" type="button">Hide</button></div><div id="qrBox" class="qrBox"></div><div id="liveStatus" class="liveStatus"></div></section>
+      <section class="panel publicPickPanel"><h3>Pick Your Squares</h3><div class="pickRow"><div class="field"><label>Your Name</label><input id="publicPlayerName" placeholder="Enter your name"></div><div class="publicWheelField"><label>Color</label><canvas id="publicColorWheelCanvas" width="126" height="126" aria-label="Choose player color"></canvas><input id="publicPlayerColor" type="hidden" value="#1d74d8"><div id="publicColorPreview" class="publicColorPreview"><i></i><span>Tap the wheel</span></div></div><button id="publicUndoBtn" class="secondary" type="button">Undo Last Pick</button></div><div class="publicRandomRow"><label for="publicRandomQty">Random Qty</label><input id="publicRandomQty" type="number" min="1" max="100" value="1" inputmode="numeric"><button id="publicRandomBtn" class="secondary" type="button">🎲 Random Pick</button></div><div class="publicRandomRow"><button id="publicSaveBoardBtn" class="secondary" type="button">Save Board</button><button id="publicRetryBtn" class="good" type="button" hidden>Retry Save</button></div><div class="hint" id="publicPickHint" role="status" aria-live="polite">Enter your name and tap a square. Picks save automatically.</div></section>
       <section class="panel boardInfoStack"><div class="miniStats"><div class="miniStat"><span class="lab">Claimed</span><b id="claimedCount">0</b></div><div class="miniStat"><span class="lab">Open</span><b id="remainCount">100</b></div><div class="miniStat"><span class="lab">Pot</span><b id="pot" class="money">$0</b></div><div class="miniStat"><span class="lab">Total</span><b>100</b></div></div></section>
       <section class="panel combinedPlayerPanel">
         <div class="combinedHead"><h3>Players / Fill</h3><span class="playerPickNote">Enter or tap a name below to make it active</span></div>
@@ -544,7 +584,7 @@ body:not(.playerShareMode) .randomPairRow{grid-template-columns:92px minmax(0,1f
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const APP_VERSION='MSA v1.3';
+const APP_VERSION='MSA v1.10.0';
 const $=id=>document.getElementById(id);
 const STORE_KEY='square_up_saved_v6';
 const AUTO_KEY='square_up_auto_current_v6';
@@ -571,12 +611,12 @@ const LOGO_URL=(function(){
 
 let savedCache=[];let idbReady=false;
 let board=emptyBoard();let topNums=[];let leftNums=[];
-let selectionOn=false;let subtractMode=false;let dragging=false;let undoStack=[];
+let selectionOn=false;let dragging=false;let undoStack=[];
 let activeBoardId='';let activeShareToken=publicToken;let activeBoardLocked=false;
 let completionSaveScheduled=false;
 let pendingRenameSaveFinal=false;let renameChoiceBypass=false;
 let lastCloudPromise=Promise.resolve(true);
-let ocrState={img:null,file:null,crop:{x:0,y:0,size:0},quad:null,stageMap:null,dragCorner:-1};
+let ocrState={img:null,file:null,crop:{x:0,y:0,size:0},quad:null,stageMap:null,dragCorner:-1,review:null};
 
 /* ---------- 2. Helpers ---------- */
 function emptyBoard(){return Array.from({length:100},(_,i)=>({slot:i+1,player:null,color:null,img:null,time:null}))}
@@ -585,14 +625,26 @@ function status(msg){const s=$('status');if(s)s.textContent=msg}
 function esc(v){return String(v??'').replace(/[&<>'"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[m]))}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function clamp(v,min,max){return Math.max(min,Math.min(max,v))}
+// Money: never negative, at most 2 decimals. Counts: whole numbers in a range.
+function cleanMoney(v){const raw=String(v??'').trim();if(/^-/.test(raw))return 0;const n=parseFloat(raw.replace(/[^0-9.]/g,''));return Number.isFinite(n)&&n>0?Math.round(n*100)/100:0}
+function cleanCount(v,min,max){const n=parseInt(String(v??'').replace(/[^0-9]/g,''),10);return Number.isFinite(n)?clamp(n,min,max):min}
+// Keeps a number box from ever showing a minus sign or other junk while typing.
+function guardNumberBox(el,kind){
+  if(!el)return;el.setAttribute('inputmode',kind==='money'?'decimal':'numeric');
+  el.addEventListener('keydown',e=>{if(['-','+','e','E'].includes(e.key))e.preventDefault()});
+  el.addEventListener('input',()=>{const raw=el.value;if(raw==='')return;
+    const fixed=kind==='money'?String(raw).replace(/[^0-9.]/g,''):String(raw).replace(/[^0-9]/g,'');
+    if(fixed!==raw||String(raw).includes('-')){el.value=fixed;toast(kind==='money'?'Amounts can’t be negative.':'Use a whole number of squares.')}});
+  el.addEventListener('change',()=>{el.value=kind==='money'?String(cleanMoney(el.value)):String(cleanCount(el.value,1,100))});
+}
 // Security: only real hex colors / safe image URLs / plain numbers ever reach HTML.
 function safeColor(c){const s=String(c||'').trim();return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(s)?s.toLowerCase():null}
 function safeImg(u){const s=String(u||'');return /^(blob:|https:)/i.test(s)?s:null}
-function safeNums(a){return Array.isArray(a)&&a.length===10&&a.every(n=>Number.isInteger(+n)&&+n>=0&&+n<=9)?a.map(Number):[]}
+function safeNums(a){return Array.isArray(a)&&a.length===10&&a.every(n=>Number.isInteger(+n)&&+n>=0&&+n<=9)&&new Set(a.map(Number)).size===10?a.map(Number):[]}
 function sanitizeCell(x,i){
   x=x||{};const player=x.player!=null&&String(x.player).trim()?String(x.player):null;
   const c={slot:i+1,player,color:player?(safeColor(x.color)||'#8a8f98'):null,imgRef:x.imgRef?String(x.imgRef):null,
-    img:safeImg(x.img),time:x.time||null};
+    img:safeImg(x.img),time:x.time||null,claimRequestId:x.claimRequestId?String(x.claimRequestId):null};
   // A "removed" marker: the square was cleared on purpose, so other devices clear it too.
   if(!player&&!c.imgRef&&x.cleared){c.cleared=true;c.clearedPlayer=x.clearedPlayer!=null?String(x.clearedPlayer):null}
   return c;
@@ -603,6 +655,34 @@ function isClaimedCell(s){return !!(s&&(s.player||s.img||s.imgRef))}
 function boardFull(){return board.every(isClaimedCell)}
 function boardHasContent(){return board.some(isClaimedCell)}
 
+
+// Min-cost row/column matching. Minimize repeated rows/columns for this player,
+// including their existing picks; randomized ties keep equally good layouts varied.
+function spreadRandomSquares(available,quantity,name){
+  const open=shuffle([...new Set(available)].filter(i=>Number.isInteger(i)&&i>=0&&i<100));
+  const count=Math.min(Math.max(0,Math.trunc(quantity)),open.length);if(!count)return[];
+  const rowCounts=Array(10).fill(0),colCounts=Array(10).fill(0),key=String(name||'').trim().toLowerCase();
+  board.forEach((cell,i)=>{if(key&&String(cell.player||'').trim().toLowerCase()===key){rowCounts[Math.floor(i/10)]++;colCounts[i%10]++}});
+  if(typeof guestOutbox!=='undefined')guestOutbox.filter(a=>a.kind==='pick'&&String(a.name).trim().toLowerCase()===key).forEach(a=>a.indices.forEach(i=>{if(pendingPicks.has(i)&&!isClaimedCell(board[i])){rowCounts[Math.floor(i/10)]++;colCounts[i%10]++}}));
+  const graph=Array.from({length:22},()=>[]),source=20,sink=21;
+  function edge(a,b,cap,cost){const f={to:b,cap,cost,rev:graph[b].length},r={to:a,cap:0,cost:-cost,rev:graph[a].length};graph[a].push(f);graph[b].push(r);return f}
+  for(let i=0;i<10;i++)for(let k=0;k<10;k++){
+    edge(source,i,1,(2*(rowCounts[i]+k)+1)*100000);
+    edge(i+10,sink,1,(2*(colCounts[i]+k)+1)*100000);
+  }
+  const choices=open.map(i=>({index:i,edge:edge(Math.floor(i/10),10+i%10,1,Math.floor(Math.random()*100))}));
+  for(let flow=0;flow<count;flow++){
+    const dist=Array(22).fill(Infinity),prev=Array(22),inQueue=Array(22).fill(false),queue=[source];dist[source]=0;inQueue[source]=true;
+    for(let q=0;q<queue.length;q++){
+      const at=queue[q];inQueue[at]=false;
+      graph[at].forEach((e,j)=>{if(e.cap>0&&dist[e.to]>dist[at]+e.cost){dist[e.to]=dist[at]+e.cost;prev[e.to]=[at,j];if(!inQueue[e.to]){queue.push(e.to);inQueue[e.to]=true}}});
+    }
+    if(!prev[sink])break;
+    for(let at=sink;at!==source;){const [from,j]=prev[at],e=graph[from][j];e.cap--;graph[at][e.rev].cap++;at=from}
+  }
+  return choices.filter(c=>c.edge.cap===0).map(c=>c.index);
+}
+function boardNameKey(value){return String(value||'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ')}
 
 /* ---------- 3. Color math + wheel (drawn once, then only the marker moves) ---------- */
 function hexToRgb(hex){hex=String(hex||'#000000').replace('#','');if(hex.length===3)hex=hex.split('').map(x=>x+x).join('');const n=parseInt(hex,16)||0;return{r:(n>>16)&255,g:(n>>8)&255,b:n&255}}
@@ -653,12 +733,17 @@ function renderColorWheel(){drawWheel($('colorWheelCanvas'),$('playerColor').val
 // so undoing never erases picks that arrived from another device or player in the meantime.
 function saveSnapshot(){
   if(activeBoardLocked)return;
-  const entry={before:JSON.stringify(board),after:null};undoStack.push(entry);if(undoStack.length>75)undoStack.shift();
+  const entry={boardKey:undoKey(),before:JSON.stringify(board),after:null};undoStack.push(entry);if(undoStack.length>75)undoStack.shift();
   queueMicrotask(()=>{entry.after=JSON.stringify(board)});
 }
 function sameOwner(a,b){return String(a&&a.player||'')===String(b&&b.player||'')&&String(a&&a.imgRef||'')===String(b&&b.imgRef||'')}
+// Undo history is kept per board: switching boards never lets Undo touch the other board.
+function undoKey(){return String(activeBoardId||'unsaved')}
+function hasUndoForThisBoard(){return undoStack.some(e=>e.boardKey===undoKey())}
 function undoLast(){
-  const entry=undoStack.pop();if(!entry)return false;
+  let at=-1;for(let k=undoStack.length-1;k>=0;k--)if(undoStack[k].boardKey===undoKey()){at=k;break}
+  if(at<0)return false;
+  const entry=undoStack.splice(at,1)[0]; // other boards' history is left alone
   const before=JSON.parse(entry.before),after=entry.after?JSON.parse(entry.after):board,now=Date.now();
   let changed=0;
   board=board.map((cur,i)=>{
@@ -674,11 +759,14 @@ function undoLast(){
 function ensureNumbers(){
   if(publicToken)return false; // players only ever see the numbers the owner drew
   if(boardFull()&&(topNums.length!==10||leftNums.length!==10)){
+    if(activeBoardLocked){status('This completed board is missing its original number rows. Load the original saved board before exporting.');return false}
     topNums=shuffle([0,1,2,3,4,5,6,7,8,9]);leftNums=shuffle([0,1,2,3,4,5,6,7,8,9]);
     if(!completionSaveScheduled&&!activeBoardLocked&&!publicToken){
       completionSaveScheduled=true;
+      const completingBoard=board;
       setTimeout(()=>{
         completionSaveScheduled=false;
+        if(board!==completingBoard)return;
         finishFullBoard();
       },80);
     }
@@ -689,14 +777,17 @@ function ensureNumbers(){
 // Before a full board locks, check the online copy once: if another device finished first,
 // use its result; if someone picked a square online first, they keep it. Then lock.
 async function finishFullBoard(){
+  const finishingId=activeBoardId;
   const s=activeSaved();
   if(s&&s.shareToken&&!activeBoardLocked){
     try{
       const remote=await cloudGetBoard(s.shareToken);
+      if(activeBoardId!==finishingId||activeBoardLocked)return;
       if(remoteLockWins(getState(),remote)){adoptLockedRemote(s,remote);return}
       applyRemoteToScreen(remote);
     }catch(e){}
   }
+  if(activeBoardId!==finishingId||activeBoardLocked)return;
   const name=($('gameName')?.value||'').trim();
   if(boardFull()&&name&&!activeBoardLocked)persistManualSave(true);else autoSaveCurrent();
 }
@@ -709,7 +800,7 @@ function updateControls(){
   $('selectToggle').className=locked?'lockedControl full':(selectionOn?'good full':'secondary full');
   $('selectToggle').disabled=locked;$('actionToggle').disabled=locked;$('undoBtn').disabled=locked;$('randomBtn').disabled=locked;
   $('board').classList.toggle('selectionOn',selectionOn&&!locked);
-  ['gameName','cost','playerName','playerColor','randomQty'].forEach(id=>{const el=$(id);if(el)el.disabled=locked});
+  ['gameName','gameDate','cost','playerName','playerColor','randomQty'].forEach(id=>{const el=$(id);if(el)el.disabled=locked});
   $('colorWheelCanvas').style.pointerEvents=locked?'none':'';
   $('playerPickGrid').classList.toggle('lockedPickGrid',locked);
 }
@@ -745,11 +836,11 @@ function render(){
     for(let c=0;c<10;c++){
       const i=r*10+c,s=board[i];
       const style=s.img?'':(s.player?'--cell-bg:'+s.color+';--cell-fg:'+textColor(s.color)+';--cell-shadow:'+shadowFor(s.color)+';background:'+s.color+';color:'+textColor(s.color)+';text-shadow:'+shadowFor(s.color):'');
-      html+=`<div class="cell ${isClaimedCell(s)?'claimed':''} ${s.img?'hasImage':''}" data-index="${i}" style="${style}">${s.img?`<img class="cellImg" src="${esc(s.img)}" alt="square ${i+1}">`:''}<span class="slot">${i+1}</span><span class="name">${s.player?esc(s.player):''}</span></div>`;
+      html+=`<div class="cell ${isClaimedCell(s)?'claimed':''} ${s.img?'hasImage':''}" data-index="${i}" style="${style}">${s.img?`<img class="cellImg" src="${esc(s.img)}" alt="square ${i+1}">`:''}<span class="slot">${i+1}</span><span class="name">${s.player?esc(s.player):(s.imgRef&&!s.img?'<span class="photoTag" title="Taken (photo square)">📷</span>':'')}</span></div>`;
     }
   }
   $('board').innerHTML=html;
-  const claimed=board.filter(isClaimedCell).length,cost=parseFloat($('cost').value)||0;
+  const claimed=board.filter(isClaimedCell).length,cost=cleanMoney($('cost').value);
   $('claimedCount').textContent=claimed;$('remainCount').textContent=100-claimed;$('pot').textContent='$'+(claimed*cost).toLocaleString();
   renderPlayers();autoSaveCurrent();
 }
@@ -762,31 +853,32 @@ function squareAction(i,allowToggle=true){
   const cell=board[i];
   if(isClaimedCell(cell)){
     if(allowToggle&&active.name&&cell.player===active.name){clearSquare(i);status('Square unselected for '+active.name);render();scheduleAutoSync();toast('Square unselected.');return}
+    if(allowToggle&&!cell.player&&cell.imgRef){clearSquare(i);status('Photo square cleared — it is open now.');render();scheduleAutoSync();toast('Photo square cleared — tap Undo to bring it back.');return}
     toast(cell.player?'That square belongs to '+cell.player+'. Select that player to unselect it.':'That square is already claimed.');return;
   }
   if(!active.name){toast('Enter or select a player name first.');$('playerName').focus();return}
   claimSquare(i,getActive());status('Square selected for '+active.name);
   const wasFull=boardFull();render();scheduleAutoSync();
-  if(wasFull){saveNamed(true);toast('Board full — numbers auto populated and board auto saved.')}
+  if(wasFull)toast('Board full — checking and saving the completed board…');
 }
 // Random Fill works without Select mode (V1.2 behavior).
 function randomFill(){
   if(activeBoardLocked){toast('This board is locked and cannot be changed.');return}
-  const qty=Math.max(1,parseInt($('randomQty').value)||1),active=getActive();
+  const qty=cleanCount($('randomQty').value,1,100);$('randomQty').value=qty;const active=getActive();
   if(!active.name){toast('Enter or select a name first.');return}
   if(!validateActivePlayerColor(true))return;
   const open=board.map((s,i)=>isClaimedCell(s)?null:i).filter(v=>v!==null);
   if(open.length<qty){toast('Not enough open squares.');return}
   saveSnapshot();const a=getActive();
-  shuffle(open).slice(0,qty).forEach(i=>board[i]={slot:i+1,player:a.name,color:a.color,imgRef:null,img:null,time:Date.now()});
+  spreadRandomSquares(open,qty,a.name).forEach(i=>board[i]={slot:i+1,player:a.name,color:a.color,imgRef:null,img:null,time:Date.now()});
   dragging=false;status('Random filled '+qty+' square'+(qty===1?'':'s')+' for '+a.name);
   const fullNow=boardFull();render();scheduleAutoSync();
-  if(fullNow){saveNamed(true);toast('Board full — numbers auto populated and board auto saved.')}else toast('Random Fill complete.');
+  if(fullNow)toast('Board full — checking and saving the completed board…');else toast('Random Fill complete.');
 }
 
 /* ---------- 5. State ---------- */
 function serialBoard(){return board.map((x,i)=>{const c={slot:i+1,player:x.player||null,color:x.color||null,imgRef:x.imgRef||null,time:x.time||null};if(x.cleared&&!c.player&&!c.imgRef){c.cleared=true;c.clearedPlayer=x.clearedPlayer||null}return c})}
-function getState(){return{board:serialBoard(),topNums,leftNums,locked:activeBoardLocked,gameName:$('gameName').value,gameDate:$('gameDate').value||'',cost:$('cost').value,playerName:$('playerName').value,playerColor:$('playerColor').value,boardId:activeBoardId,shareToken:activeShareToken,updated:new Date().toISOString(),numbersPopulated:boardFull()}}
+function getState(){return{board:serialBoard(),topNums,leftNums,locked:activeBoardLocked,gameName:$('gameName').value,gameDate:$('gameDate').value||'',cost:String(cleanMoney($('cost').value)),playerName:$('playerName').value,playerColor:$('playerColor').value,boardId:activeBoardId,shareToken:activeShareToken,updated:new Date().toISOString(),numbersPopulated:boardFull()}}
 // opts.keepControls: keep what the person is typing/selecting (used by background sync).
 function setState(s,opts={}){
   s=s||{};
@@ -794,7 +886,7 @@ function setState(s,opts={}){
   topNums=safeNums(s.topNums);leftNums=safeNums(s.leftNums);
   activeBoardId=String(s.boardId||s.id||'');activeShareToken=String(s.shareToken||publicToken||'');activeBoardLocked=!!(s.locked||s.final);
   if(!opts.keepControls){
-    $('gameName').value=s.gameName||'';$('gameDate').value=s.gameDate||'';$('cost').value=s.cost||0;
+    $('gameName').value=s.gameName||'';$('gameDate').value=s.gameDate||'';$('cost').value=String(cleanMoney(s.cost));
     $('playerName').value=s.playerName||'';$('playerColor').value=safeColor(s.playerColor)||'#219a12';
     selectionOn=false;dragging=false;
   }else if(activeBoardLocked){selectionOn=false;dragging=false}
@@ -833,7 +925,27 @@ function idbGet(key){
     req.onerror=()=>{db.close();reject(req.error||new Error('IndexedDB read failed'))};
   }))
 }
-function idbPutImage(id,blob){return openSavedDB().then(db=>new Promise((resolve,reject)=>{const tx=db.transaction(IDB_IMAGE_STORE,'readwrite');tx.objectStore(IDB_IMAGE_STORE).put({id,blob,updated:Date.now()});tx.oncomplete=()=>{db.close();resolve(true)};tx.onerror=()=>{db.close();reject(tx.error||new Error('Image write failed'))}}))}
+async function storePhotoTiles(tiles){
+  if(!tiles.length)return;
+  const db=await openSavedDB();
+  try{
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction(IDB_IMAGE_STORE,'readwrite');
+      tx.oncomplete=()=>resolve();
+      tx.onabort=()=>reject(tx.error||new Error('Photo storage transaction stopped'));
+      const store=tx.objectStore(IDB_IMAGE_STORE);
+      const updated=Date.now();
+      try{
+        tiles.forEach(({id,blob})=>store.put({id,blob,updated}));
+      }catch(err){
+        tx.abort();
+        reject(err);
+      }
+    });
+  }finally{
+    db.close();
+  }
+}
 function idbGetImage(id){return openSavedDB().then(db=>new Promise((resolve,reject)=>{const tx=db.transaction(IDB_IMAGE_STORE,'readonly');const req=tx.objectStore(IDB_IMAGE_STORE).get(id);req.onsuccess=()=>{db.close();resolve(req.result?req.result.blob:null)};req.onerror=()=>{db.close();reject(req.error||new Error('Image read failed'))}}))}
 function canvasToBlob(canvas,type='image/jpeg',quality=.80){return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Image conversion failed')),type,quality))}
 async function imageUrlFor(ref){if(!ref)return'';if(blobUrlCache.has(ref))return blobUrlCache.get(ref);const blob=await idbGetImage(ref);if(!blob)return'';const url=URL.createObjectURL(blob);blobUrlCache.set(ref,url);return url}
@@ -953,12 +1065,13 @@ async function verifySavedBoard(saved){if(!saved)return false;await idbSet(STORE
 /* ---------- 8. Saving ---------- */
 // saveNamed: the single local save. It also starts ONE online sync (kept in lastCloudPromise).
 function saveNamed(final=false){
+  if(publicToken){hint('Use Save Board to keep this shared board on your device.');return null}
   const gameName=($('gameName')?.value||'').trim();
   if(!gameName){status('Enter a Game Name before saving.');toast('Enter a Game Name before saving.');$('gameName')?.focus();return null}
   const locking=!!final;
   const state={...getState(),gameName,locked:!!(locking||activeBoardLocked)};
   const list=getSaved().slice();
-  const normalizeBoardName=v=>String(v||'').trim().toLowerCase().replace(/\s+/g,' ');
+  const normalizeBoardName=boardNameKey;
   const current=list.find(x=>String(x.boardId||x.id||'')===String(activeBoardId||''));
   if(current&&!renameChoiceBypass){
     const oldName=normalizedSavedBoardName(current);
@@ -971,7 +1084,9 @@ function saveNamed(final=false){
   const duplicate=list.find(x=>normalizeBoardName(x.gameName||String(x.title||'').replace(/\s+—\s+Completed$/i,''))===normalizeBoardName(gameName)&&String(x.boardId||x.id||'')!==String(activeBoardId||''));
   if(duplicate){status('That Game Name is already saved. Choose a different board name.');toast('Board name already exists — choose a different Game Name.');$('gameName')?.focus();return null}
   if(state.boardId&&deletedIds.has(String(state.boardId))){state.boardId='';state.shareToken='';activeBoardId='';activeShareToken=''}
-  const id=makeSaveId(state,list);activeBoardId=id;state.boardId=id;
+  const id=makeSaveId(state,list);
+  if(!activeBoardId)undoStack.forEach(e=>{if(e.boardKey==='unsaved')e.boardKey=String(id)}); // picks made before the first save stay undoable
+  activeBoardId=id;state.boardId=id;
   activeShareToken=state.shareToken||makeShareToken();state.shareToken=activeShareToken;
   const existing=list.find(x=>(x.boardId||x.id)===id);
   state.shareCode=(existing&&existing.shareCode)||state.shareCode||makeShareCode(list);
@@ -1009,6 +1124,8 @@ async function verifiedManualSave(){
   const btns=[$('saveBtn'),$('doneBtn')];btns.forEach(b=>{if(b)b.disabled=true});
   status('Saving and verifying board…');
   try{
+    try{await checkOnlineBoardName($('gameName').value,activeBoardId,activeShareToken)}
+    catch(err){if(/DUPLICATE_BOARD_NAME/.test(err.message)){status(err.message);toast('Choose a different board name before saving.');return false}}
     const saved=saveNamed(boardFull());
     if(!saved)return false;
     if(!await verifySavedBoard(saved))throw new Error('Saved board could not be read back.');
@@ -1032,19 +1149,40 @@ function backendBase(){
   return DEFAULT_BACKEND;
 }
 function apiUrl(params){const u=new URL(backendBase());Object.entries(params||{}).forEach(([k,v])=>u.searchParams.set(k,String(v)));return u.toString()}
-async function apiGet(params){const r=await fetch(apiUrl(params),{cache:'no-store',redirect:'follow'});const j=await r.json();if(!j.ok){const e=new Error(j.error||'Backend request failed');e.fromBackend=true;throw e}return j}
-async function apiPost(data){const r=await fetch(apiUrl({action:'post'}),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data),redirect:'follow'});const j=await r.json();if(!j.ok)throw new Error(j.error||'Backend request failed');return j}
+async function requestBackend(params,body){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+  try{
+    const options={cache:'no-store',redirect:'follow',signal:controller.signal};
+    if(body){options.method='POST';options.headers={'Content-Type':'text/plain;charset=utf-8'};options.body=JSON.stringify(body)}
+    const response=await fetch(apiUrl(params),options);
+    if(response.ok===false)throw new Error('Board service returned HTTP '+response.status+'. Please retry.');
+    const result=await response.json();
+    if(!result.ok){const error=new Error(result.error||'Board service request failed');error.fromBackend=true;throw error}
+    return result;
+  }catch(err){if(err.name==='AbortError')throw new Error('The board service took too long to respond. Your unsaved picks are kept for retry.');throw err}
+  finally{clearTimeout(timer)}
+}
+function apiGet(params){return requestBackend(params)}
+function apiPost(data){return requestBackend({action:'post'},data)}
 function liveShareUrl(saved){const t=saved&&(saved.shareToken||saved.shareCode);return t?LIVE_ROOT+'/index.html?board='+encodeURIComponent(t):''}
 // Upload a board WITHOUT erasing picks other people made online.
 // Old builds uploaded this device's copy as-is, which replaced the online board and wiped
 // every pick made since the last refresh. Now: read the online board, fold its picks in,
 // then upload. A locked board is final, so it is uploaded exactly as it is.
+async function checkOnlineBoardName(name,boardId,token){
+  const registry=await apiPost({action:'listBoards'});
+  if(!Array.isArray(registry.boards))throw new Error('Board names could not be checked. Try again before sharing.');
+  const duplicate=registry.boards.find(b=>boardNameKey(b.gameName)===boardNameKey(name)&&String(b.boardId)!==String(boardId)&&b.shareToken!==token);
+  if(duplicate)throw new Error('DUPLICATE_BOARD_NAME: that name is already used online. Choose a different board name.');
+}
+const onlineReadyTokens=new Set();
 let uploadChain=Promise.resolve();
 function cloudSave(saved){const run=()=>cloudSaveNow(saved);uploadChain=uploadChain.then(run,run);return uploadChain}
 async function cloudSaveNow(saved){
   if(!saved)return false;
   let toPush=saved;
   try{
+    await checkOnlineBoardName(saved.gameName,saved.boardId||saved.id,saved.shareToken);
     if(saved.shareToken){
       let remote=null;
       try{remote=await cloudGetBoard(saved.shareToken)}
@@ -1061,10 +1199,13 @@ async function cloudSaveNow(saved){
         }
       }
     }
-    await apiPost({action:'saveBoard',board:toPush,publicPath:liveShareUrl(toPush),version:APP_VERSION});
+    const result=await apiPost({action:'saveBoard',board:toPush,publicPath:liveShareUrl(toPush),version:APP_VERSION});
+    onlineReadyTokens.add(toPush.shareToken);
+    if(result.board&&isActiveRecord(toPush))applyRemoteToScreen(result.board);
+    if($('shareCard').dataset.token===toPush.shareToken)$('shareBoardUrl').textContent=liveShareUrl(toPush);
     if(isActiveRecord(toPush))liveStatus('Live ✓ uploaded '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'})+' — '+toPush.board.filter(c=>c&&c.player).length+' named squares online');
     return true;
-  }catch(err){console.error(err);status('Saved on this device. Online sync error: '+err.message+' — nothing online was changed.');liveStatus('⚠ Upload failed: '+err.message);return false}
+  }catch(err){onlineReadyTokens.delete(saved.shareToken);if($('shareCard').dataset.token===saved.shareToken)$('shareBoardUrl').textContent='Share link is not ready. '+err.message;console.error(err);status('Saved on this device. Online sync error: '+err.message+' — nothing online was changed.');liveStatus('⚠ Upload failed: '+err.message);return false}
 }
 async function cloudGetBoard(token){
   if(!token)throw new Error('This board does not have a share link yet.');
@@ -1089,20 +1230,22 @@ function copyText(text){
 }
 async function shareHosted(saved){
   if(!saved)return false;
+  if(!await cloudSave(findSaved(saved.id)||saved)){toast('Board could not be shared. Check the message above.');return false}
   const url=liveShareUrl(saved);
   if(!url){toast('Save this board first.');return false}
   let copied=copyText(url);
   if(!copied&&navigator.clipboard&&window.isSecureContext){try{await navigator.clipboard.writeText(url);copied=true}catch(e){}}
   $('shareBoardUrl').textContent=url;
   toast(copied?'Share link copied.':'Share link is shown above. Press and hold it to copy.');
-  cloudSave(findSaved(saved.id)||saved); // makes sure the board is online; keeps everyone's picks
   return copied;
 }
 // Shows the share card. Never copies or uploads by itself.
 function showShareFor(saved){
   if(!saved)return;const card=$('shareCard');
   $('shareBoardId').textContent='Share Code: '+(saved.shareCode||'—')+' • Board ID: '+(saved.boardId||saved.id||'—');
-  $('shareBoardUrl').textContent=liveShareUrl(saved)||'Save this board first to create its hosted link.';
+  card.dataset.token=saved.shareToken||'';
+  $('shareBoardUrl').textContent=onlineReadyTokens.has(saved.shareToken)?liveShareUrl(saved):'Checking the saved board before its share link is available…';
+  $('photoShareNote').hidden=!(saved.board||[]).some(c=>c.imgRef);
   card.style.display='block';
   $('copyShareBtn').textContent='Copy Share Link';$('copyShareBtn').onclick=()=>shareHosted(saved);
   $('openShareBtn').textContent='Save PNG';$('openShareBtn').onclick=()=>exportSaved(saved.id,'download');
@@ -1129,7 +1272,9 @@ function onSavedAction(e){
 }
 // Load: refresh from the live board first (picks made by others), then open it.
 async function loadState(id){
+  flushAutoSync();
   const local=findSaved(id);if(!local)return false;
+  if(local.viewerCopy){location.assign(liveShareUrl(local));return true}
   let state=local;
   if(local.shareToken&&!isLockedRecord(local)){ // a locked board is final: never pull changes into it
     try{state=mergeLinkedRemote(local,await cloudGetBoard(local.shareToken));replaceSavedRecord(state);toast('Linked board refreshed and loaded.')}
@@ -1160,7 +1305,7 @@ function deleteBoardImages(rec){
   openSavedDB().then(db=>{const tx=db.transaction(IDB_IMAGE_STORE,'readwrite');const st=tx.objectStore(IDB_IMAGE_STORE);refs.forEach(r=>{if(!stillUsed.has(r))st.delete(r)});tx.oncomplete=tx.onerror=()=>db.close()}).catch(()=>{});
 }
 let exporting=false;
-function exportSaved(id,action='download'){const cur=getState(),f=findSaved(id);if(f){exporting=true;setState(f,{quiet:true});setTimeout(()=>{exportPNG(action);setTimeout(()=>{setState(cur,{quiet:true});exporting=false},120)},60)}}
+function exportSaved(id,action='download'){const saved=findSaved(id);return saved?exportPNG(action,saved):Promise.resolve(false)}
 
 /* ---------- 12. Linked-board sync (owner side) ---------- */
 function liveStatus(t){const el=$('liveStatus');if(el)el.textContent=t}
@@ -1185,7 +1330,7 @@ function mergeCell(l,rRaw,i){
   }
   if(l.cleared){
     if(r.player)return(r.player===l.clearedPlayer&&!(rt>lt))?l:r;
-    if(r.imgRef)return r;
+    if(r.imgRef)return(rt>lt)?r:l; // a photo square cleared here stays cleared
     return(r.cleared&&rt>lt)?r:l;
   }
   if(r.player||r.imgRef||r.cleared)return r;
@@ -1194,7 +1339,6 @@ function mergeCell(l,rRaw,i){
 function remoteLockWins(local,remote){
   if(!isLockedRecord(remote)||!Array.isArray(remote.board)||remote.board.length!==100)return false;
   if(!isLockedRecord(local))return true;
-  if(JSON.stringify(safeNums(remote.topNums))===JSON.stringify(safeNums(local.topNums))&&JSON.stringify(safeNums(remote.leftNums))===JSON.stringify(safeNums(local.leftNums)))return false;
   const ra=tms(remote.lockedAt),la=tms(local.lockedAt);
   return !!(ra&&la&&ra<la); // both locked: the one locked first wins; unknown → this device wins
 }
@@ -1256,6 +1400,8 @@ function scheduleAutoSync(){
   if(publicToken)return;const s=activeSaved();if(!s||!s.shareToken||isLockedRecord(s))return;
   clearTimeout(autoSyncTimer);autoSyncTimer=setTimeout(autoSyncNow,1500);
 }
+// Save a just-made tap right away (instead of waiting 1.5 s) before switching boards.
+function flushAutoSync(){if(!autoSyncTimer)return;clearTimeout(autoSyncTimer);autoSyncTimer=0;const s=activeSaved();if(!s||activeBoardLocked||isLockedRecord(s))return;const rec={...s,board:serialBoard(),claimed:board.filter(isClaimedCell).length};persistSavedRecord(rec);cloudSave({...findSaved(rec.id)||rec})}
 async function autoSyncNow(){
   autoSyncTimer=0;const s=activeSaved();if(!s||activeBoardLocked||isLockedRecord(s))return;
   const rec={...s,board:serialBoard(),claimed:board.filter(isClaimedCell).length};
@@ -1308,9 +1454,29 @@ function resetPolling(){pollDelay=POLL_MIN;schedulePoll()}
 
 
 /* ---------- 13. PNG export ---------- */
-const imgCache={};function cacheBoardImages(){board.forEach(s=>{if(s.img&&!imgCache[s.img]){const im=new Image();im.src=s.img;imgCache[s.img]=im}})}
-function exportPNG(action='download'){
-  cacheBoardImages();
+async function exportPNG(action='download',saved=null){
+  if(exporting){toast('The board image is still being prepared.');return false}
+  exporting=true;
+  try{
+  // Freeze the selected board before waiting; never switch or modify the live board.
+  const snapshot=saved?structuredClone(saved):{...getState(),board:board.map(c=>({...c}))};
+  const exportBoard=snapshot.board.map(c=>({...c}));
+  const topNums=safeNums(snapshot.topNums),leftNums=safeNums(snapshot.leftNums);
+  if(exportBoard.every(isClaimedCell)&&(topNums.length!==10||leftNums.length!==10))throw new Error('This completed board is missing its original number rows. Open the original saved board before exporting.');
+  status('Preparing complete board image…');
+  const loadImage=src=>new Promise((resolve,reject)=>{
+    const im=new Image();
+    const timer=setTimeout(()=>reject(new Error('A board image took too long to load. Try again.')),15000);
+    im.onload=()=>{clearTimeout(timer);resolve(im)};
+    im.onerror=()=>{clearTimeout(timer);reject(new Error('A board image could not be loaded. Reopen the saved board and try again.'))};
+    im.src=src;
+  });
+  const exportImages=new Map();
+  await Promise.all(exportBoard.map(async cell=>{
+    if(cell.imgRef&&!cell.img)cell.img=await imageUrlFor(cell.imgRef);
+    if(cell.imgRef&&!cell.img)throw new Error('A photo square is missing on this device. Open this board on the device where the photo was imported.');
+    if(cell.img)exportImages.set(cell.img,await loadImage(cell.img));
+  }));
   const c=$('exportCanvas'),ctx=c.getContext('2d'),size=1500,margin=70,header=230,footer=110,grid=size-margin*2;
   const unit=grid/11;
   c.width=size;c.height=header+grid+footer;
@@ -1320,7 +1486,7 @@ function exportPNG(action='download'){
   ctx.fillStyle=bg;ctx.fillRect(0,0,c.width,c.height);
   ctx.fillStyle='rgba(46,119,190,.10)';round(ctx,26,18,size-52,c.height-36,34,true);
 
-  const claimed=board.filter(isClaimedCell).length,cost=parseFloat($('cost').value)||0,total=(claimed*cost).toLocaleString();
+  const claimed=exportBoard.filter(isClaimedCell).length,cost=parseFloat(snapshot.cost)||0,total=(claimed*cost).toLocaleString();
 
   const hGrad=ctx.createLinearGradient(margin,30,margin+grid,185);
   hGrad.addColorStop(0,'#050609');hGrad.addColorStop(.28,'#102034');hGrad.addColorStop(.62,'#08111d');hGrad.addColorStop(1,'#5b390b');
@@ -1342,11 +1508,11 @@ function exportPNG(action='download'){
   ctx.fillText("MATT'S SQUARE APP",size/2+35,82);
   ctx.shadowBlur=0;ctx.shadowOffsetY=0;
   ctx.fillStyle='#ffe08b';ctx.font='bold 30px Arial';
-  ctx.fillText($('gameName').value||"Matt's Square App Board",size/2+35,124);
+  ctx.fillText(snapshot.gameName||"Matt's Square App Board",size/2+35,124);
   ctx.fillStyle='#f6fbff';ctx.font='bold 24px Arial';
   ctx.fillText(`Cost Per Square: $${cost.toLocaleString()}   •   Claimed: ${claimed}/100   •   Remaining: ${100-claimed}   •   Total Pot: $${total}`,size/2+35,162);
 
-  const full=boardFull(),x0=margin,y0=header;
+  const full=exportBoard.length===100&&exportBoard.every(isClaimedCell),x0=margin,y0=header;
   for(let r=0;r<11;r++){
     for(let col=0;col<11;col++){
       const x=x0+col*unit,y=y0+r*unit;
@@ -1368,9 +1534,9 @@ function exportPNG(action='download'){
         ctx.fillStyle=lg;ctx.fillRect(x,y,unit,unit);
         if(full){ctx.fillStyle='#fff';ctx.font='bold 30px Arial';ctx.textAlign='center';ctx.fillText(String(leftNums[r-1]),x+unit/2,y+unit/2+10)}
       }else{
-        const s=board[(r-1)*10+(col-1)];
+        const s=exportBoard[(r-1)*10+(col-1)];
         if(s.img){
-          const im=imgCache[s.img]||null;ctx.fillStyle='#fff';ctx.fillRect(x,y,unit,unit);if(im&&im.complete){ctx.drawImage(im,x+2,y+2,unit-4,unit-4)}ctx.fillStyle='#111';ctx.textAlign='left';ctx.font='bold 18px Arial';
+          const im=exportImages.get(s.img)||null;ctx.fillStyle='#fff';ctx.fillRect(x,y,unit,unit);if(im&&im.complete){ctx.drawImage(im,x+2,y+2,unit-4,unit-4)}ctx.fillStyle='#111';ctx.textAlign='left';ctx.font='bold 18px Arial';
         }else{
           if(s.player){ctx.fillStyle=s.color;ctx.fillRect(x,y,unit,unit)}
           else{const sg=ctx.createLinearGradient(x,y,x+unit,y+unit);sg.addColorStop(0,'#f8fdff');sg.addColorStop(.45,'#dcefff');sg.addColorStop(.7,'#f5fbff');sg.addColorStop(1,'#fff1c2');ctx.fillStyle=sg;ctx.fillRect(x,y,unit,unit)}
@@ -1389,9 +1555,10 @@ function exportPNG(action='download'){
   ctx.fillText('© 2026 SRL - AMB',size/2,c.height-42);
   ctx.shadowBlur=0;
   
-const fileName=(($('gameName').value||'matts-square-app-board').replace(/[^a-z0-9]+/gi,'_').toLowerCase())+'.png';
+const fileName=((snapshot.gameName||'matts-square-app-board').replace(/[^a-z0-9]+/gi,'_').toLowerCase())+'.png';
 // Standalone-safe export: PNG saves locally; Share sends the actual PNG file.
-c.toBlob(async blob=>{
+const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));
+await (async ()=>{
   if(!blob){
     const s=$('status'); if(s)s.textContent='PNG could not be created.';
     toast('PNG could not be created.');
@@ -1402,7 +1569,7 @@ c.toBlob(async blob=>{
   if(action==='share'){
     if(navigator.canShare && navigator.canShare({files:[file]}) && navigator.share){
       try{
-        await navigator.share({title:($('gameName').value||"Matt's Square App Board"),text:'Matt\'s Square App board',files:[file]});
+        await navigator.share({title:(snapshot.gameName||"Matt's Square App Board"),text:'Matt\'s Square App board',files:[file]});
         const s=$('status'); if(s)s.textContent='Board shared: '+fileName;
         toast('Board image ready to share.');
         return;
@@ -1428,8 +1595,10 @@ c.toBlob(async blob=>{
   setTimeout(()=>URL.revokeObjectURL(url),2500);
   const st=$('status'); if(st)st.textContent='PNG saved/downloaded: '+fileName;
   toast(action==='share'?'PNG saved — use Android Share from Downloads/Files.':'PNG saved/downloaded — check Files or Downloads.');
-},'image/png');
-
+})();
+  return !!blob;
+  }catch(err){status('PNG not saved: '+err.message);toast(err.message);return false}
+  finally{exporting=false}
 }
 function fit(ctx,text,x,y,max,startSize=24){let size=startSize;do{ctx.font='bold '+size+'px Arial';size--}while(ctx.measureText(text).width>max&&size>10);ctx.fillText(text,x,y)}
 function round(ctx,x,y,w,h,r,fill){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();if(fill)ctx.fill()}
@@ -1439,12 +1608,13 @@ function releaseBoardImageUrls(){board.forEach(c=>{if(c.imgRef&&blobUrlCache.has
 function resetCurrentBoard(preserveSettings=true,clearOcr=true){
   releaseBoardImageUrls();
   board=emptyBoard();topNums=[];leftNums=[];activeBoardId='';activeShareToken='';activeBoardLocked=false;
-  selectionOn=false;subtractMode=false;dragging=false;undoStack=[];lastRemoteStamp='';
+  selectionOn=false;dragging=false;undoStack=[];lastRemoteStamp='';
   if(clearOcr)clearOcrState(true);
   if(!preserveSettings){$('gameName').value='';$('gameDate').value='';$('cost').value='0';$('playerName').value='';$('playerColor').value='#219a12'}
   render();status('New blank board ready.');
 }
 function startNewBoard(){
+  flushAutoSync();
   const currentSaved=activeBoardId&&getSaved().some(x=>String(x.boardId||x.id||'')===String(activeBoardId));
   if(!(activeBoardLocked&&currentSaved)&&boardHasContent()){
     if(!persistManualSave(boardFull())){toast('Save did not complete. Board was not cleared.');return}
@@ -1455,129 +1625,426 @@ function startNewBoard(){
 
 /* ---------- 15. Photo import (“OCR” panel: imports each square as an image) ---------- */
 function clearOcrState(clearFiles=true){
-  ocrState={img:null,file:null,crop:{x:0,y:0,size:0},quad:null,stageMap:null,dragCorner:-1};
-  $('ocrProgress').textContent='Upload an image, set the grid dots, then import as an image.';
-  const st=$('ocrStageCanvas');st.getContext('2d').clearRect(0,0,st.width,st.height);st.style.display='none';st.classList.remove('dragging');
+  ocrState={img:null,file:null,crop:{x:0,y:0,size:0},quad:null,stageMap:null,dragCorner:-1,review:null};
+  clearOcrReview();
+  $('ocrScanBtn').disabled=true;
+  $('ocrProgress').textContent='Choose a photo, then align the four dots with the corners of the 10 × 10 squares.';
+  const st=$('ocrStageCanvas');st.getContext('2d').clearRect(0,0,st.width,st.height);st.style.display='none';st.classList.remove('hasPhoto');st.classList.remove('dragging');
   ['ocrWorkCanvas','ocrCellCanvas','ocrSourceCanvas'].forEach(id=>{const c=$(id);c.getContext('2d').clearRect(0,0,c.width,c.height)});
   if(clearFiles){$('ocrFile').value='';$('ocrCameraFile').value=''}
+}
+// Measure ink against this square's paper color, away from the printed grid lines.
+function cellLooksBlank(ctx){
+  const edge=7,size=100-edge*2,data=ctx.getImageData(edge,edge,size,size).data;
+  const pixels=size*size,levels=new Uint8Array(pixels),histogram=new Uint32Array(256);
+  let saturation=0;
+  for(let i=0;i<pixels;i++){
+    const offset=i*4,r=data[offset],g=data[offset+1],b=data[offset+2],max=Math.max(r,g,b);
+    const lum=Math.round(.299*r+.587*g+.114*b);
+    levels[i]=lum;histogram[lum]++;
+    if(max)saturation+=(max-Math.min(r,g,b))/max;
+  }
+  if(saturation/pixels>.28)return false;
+  let median=0,seen=0;
+  while((seen+=histogram[median])<pixels/2)median++;
+  if(median<105)return false;
+  let ink=0,strongInk=0;
+  for(const level of levels){
+    if(median-level>=26)ink++;
+    if(median-level>=45)strongInk++;
+  }
+  return ink/pixels<.009&&strongInk/pixels<.003;
+}
+function clearOcrReview(){
+  ocrState.review=null;
+  $('ocrReview').hidden=true;
+  $('photoFullBoardConfirm').checked=false;
+  $('photoImportMessage').textContent='';
+  $('ocrReviewGrid').replaceChildren();
+  $('ocrReviewGrid').style.removeProperty('--photo-preview');
+}
+function setPhotoSquareButton(button,i,taken){
+  button.setAttribute('aria-label','Square '+(i+1)+' is '+(taken?'filled':'open'));
+  button.setAttribute('aria-pressed',String(taken));
+}
+function showPhotoSquareCounts(){
+  const filled=ocrState.review.filter(Boolean).length;
+  const full=filled===100;
+  $('photoFullBoardNotice').hidden=!full;
+  if(!full)$('photoFullBoardConfirm').checked=false;
+  $('photoImportMessage').textContent='';
+  const summary=filled+' filled · '+(100-filled)+' open.';
+  setOcrProgress(summary+(filled===100
+    ?' Tap any empty photo squares to reopen them, or confirm the full board below.'
+    :' Review the squares before importing.'));
+}
+function scanPhotoSquares(){
+  if(!ocrState.img)return;
+  clearOcrReview();
+  const projection=photoGridProjection(ocrState.quad);
+  if(!projection){setOcrProgress('Move the four dots to the corners of the 10 × 10 grid, then review again.');return}
+  try{
+    const work=buildRectifiedBoard(projection);
+    const cell=$('ocrCellCanvas');cell.width=100;cell.height=100;
+    const ctx=cell.getContext('2d',{willReadFrequently:true});
+    const photo=work.toDataURL('image/jpeg',.82);
+    const buttons=[],review=[];
+    for(let i=0;i<100;i++){
+      const col=i%10,row=Math.floor(i/10);
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,100,100);
+      ctx.drawImage(work,col*100,row*100,100,100,0,0,100,100);
+      const filled=!cellLooksBlank(ctx);
+      const button=document.createElement('button');
+      button.type='button';button.dataset.square=String(i);
+      button.style.setProperty('--tile-position',(col*100/9)+'% '+(row*100/9)+'%');
+      const number=document.createElement('span');
+      number.textContent=String(i+1);button.append(number);
+      setPhotoSquareButton(button,i,filled);
+      buttons.push(button);review.push(filled);
+    }
+    ocrState.review=review;
+    $('ocrReviewGrid').style.setProperty('--photo-preview','url("'+photo+'")');
+    $('ocrReviewGrid').replaceChildren(...buttons);
+    $('ocrReview').hidden=false;
+    if(!$('photoBoardPrice').dataset.edited)$('photoBoardPrice').value=$('cost').value||'5';
+    showPhotoSquareCounts();
+    $('ocrReview').scrollIntoView({block:'nearest'});
+  }catch(err){
+    console.error('Photo scan failed',err);
+    setOcrProgress('Could not scan that photo. Try a smaller JPG or PNG.');
+  }
 }
 function getOcrFile(){return $('ocrFile').files?.[0]||$('ocrCameraFile').files?.[0]||null}
 function setOcrProgress(msg){$('ocrProgress').textContent=msg||'';if(msg)status(msg)}
 function makeSquareQuad(x,y,size){return[{x,y},{x:x+size,y},{x:x+size,y:y+size},{x,y:y+size}]}
-function bilerpPoint(quad,u,v){const tl=quad[0],tr=quad[1],br=quad[2],bl=quad[3];return{x:(1-u)*(1-v)*tl.x+u*(1-v)*tr.x+u*v*br.x+(1-u)*v*bl.x,y:(1-u)*(1-v)*tl.y+u*(1-v)*tr.y+u*v*br.y+(1-u)*v*bl.y}}
+// Map the square grid onto a photographed quadrilateral while keeping grid lines straight.
+function photoGridProjection(quad){
+  const [tl,tr,br,bl]=quad;
+  const dx1=tr.x-br.x,dx2=bl.x-br.x,dx3=tl.x-tr.x+br.x-bl.x;
+  const dy1=tr.y-br.y,dy2=bl.y-br.y,dy3=tl.y-tr.y+br.y-bl.y;
+  const det=dx1*dy2-dx2*dy1;
+  if(Math.abs(det)<1e-6)return null;
+  const g=(dx3*dy2-dx2*dy3)/det,h=(dx1*dy3-dx3*dy1)/det;
+  if(1+g<=0||1+h<=0||1+g+h<=0)return null;
+  return {
+    a:tr.x*(1+g)-tl.x,b:bl.x*(1+h)-tl.x,c:tl.x,
+    d:tr.y*(1+g)-tl.y,e:bl.y*(1+h)-tl.y,f:tl.y,g,h
+  };
+}
 function imageToStage(pt){const m=ocrState.stageMap;if(!m)return{x:pt.x,y:pt.y};return{x:m.ox+pt.x*m.scale,y:m.oy+pt.y*m.scale}}
 function stageToImage(pt){const m=ocrState.stageMap;if(!m)return{x:pt.x,y:pt.y};return{x:(pt.x-m.ox)/m.scale,y:(pt.y-m.oy)/m.scale}}
 function ensureQuadFromCrop(){if(!ocrState.img)return;const c=ocrState.crop;ocrState.quad=makeSquareQuad(c.x,c.y,c.size)}
-function drawOcrStage(){const canvas=$('ocrStageCanvas'),ctx=canvas.getContext('2d');if(!ocrState.img){canvas.style.display='none';return}canvas.style.display='block';const img=ocrState.img;const scale=Math.min(canvas.width/img.width,canvas.height/img.height);const w=img.width*scale,h=img.height*scale;const ox=(canvas.width-w)/2,oy=(canvas.height-h)/2;ocrState.stageMap={scale,ox,oy};ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#050508';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,ox,oy,w,h);if(!ocrState.quad)ensureQuadFromCrop();const quad=ocrState.quad.map(imageToStage);ctx.fillStyle='rgba(255,74,74,.10)';ctx.beginPath();ctx.moveTo(quad[0].x,quad[0].y);for(let i=1;i<quad.length;i++)ctx.lineTo(quad[i].x,quad[i].y);ctx.closePath();ctx.fill();ctx.strokeStyle='#ff4a4a';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(quad[0].x,quad[0].y);for(let i=1;i<quad.length;i++)ctx.lineTo(quad[i].x,quad[i].y);ctx.closePath();ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=1;for(let i=1;i<10;i++){const t=i/10;const a={x:quad[0].x+(quad[3].x-quad[0].x)*t,y:quad[0].y+(quad[3].y-quad[0].y)*t};const b={x:quad[1].x+(quad[2].x-quad[1].x)*t,y:quad[1].y+(quad[2].y-quad[1].y)*t};ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();const c={x:quad[0].x+(quad[1].x-quad[0].x)*t,y:quad[0].y+(quad[1].y-quad[0].y)*t};const d={x:quad[3].x+(quad[2].x-quad[3].x)*t,y:quad[3].y+(quad[2].y-quad[3].y)*t};ctx.beginPath();ctx.moveTo(c.x,c.y);ctx.lineTo(d.x,d.y);ctx.stroke()}['TL','TR','BR','BL'].forEach((lab,i)=>{const p=quad[i];ctx.fillStyle='#ff4a4a';ctx.beginPath();ctx.arc(p.x,p.y,14,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.fillText(lab,p.x,p.y-19)});setOcrProgress('Grid preview ready. Drag the four dots to line up the board, then import as an image.')}
-function buildRectifiedBoard(){const img=ocrState.img,quad=ocrState.quad;if(!img||!quad)return null;const src=$('ocrSourceCanvas'),sctx=src.getContext('2d',{willReadFrequently:true});src.width=img.width;src.height=img.height;sctx.clearRect(0,0,src.width,src.height);sctx.drawImage(img,0,0);const srcData=sctx.getImageData(0,0,src.width,src.height).data;const out=$('ocrWorkCanvas'),octx=out.getContext('2d');const size=1000;out.width=size;out.height=size;const outImg=octx.createImageData(size,size);const dst=outImg.data;for(let y=0;y<size;y++){const v=y/(size-1);for(let x=0;x<size;x++){const u=x/(size-1);const p=bilerpPoint(quad,u,v);const sx=clamp(Math.round(p.x),0,src.width-1), sy=clamp(Math.round(p.y),0,src.height-1);const si=(sy*src.width+sx)*4, di=(y*size+x)*4;dst[di]=srcData[si];dst[di+1]=srcData[si+1];dst[di+2]=srcData[si+2];dst[di+3]=255}}octx.putImageData(outImg,0,0);return out}
+function drawOcrStage(){const canvas=$('ocrStageCanvas'),ctx=canvas.getContext('2d');if(!ocrState.img){canvas.style.display='none';canvas.classList.remove('hasPhoto');return}canvas.style.display='block';canvas.classList.add('hasPhoto');const img=ocrState.img;const scale=Math.min(canvas.width/img.width,canvas.height/img.height);const w=img.width*scale,h=img.height*scale;const ox=(canvas.width-w)/2,oy=(canvas.height-h)/2;ocrState.stageMap={scale,ox,oy};ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#050508';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,ox,oy,w,h);if(!ocrState.quad)ensureQuadFromCrop();const quad=ocrState.quad.map(imageToStage);ctx.fillStyle='rgba(255,74,74,.10)';ctx.beginPath();ctx.moveTo(quad[0].x,quad[0].y);for(let i=1;i<quad.length;i++)ctx.lineTo(quad[i].x,quad[i].y);ctx.closePath();ctx.fill();ctx.strokeStyle='#ff4a4a';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(quad[0].x,quad[0].y);for(let i=1;i<quad.length;i++)ctx.lineTo(quad[i].x,quad[i].y);ctx.closePath();ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=1;
+  const projection=photoGridProjection(quad);
+  if(projection){
+    const {a,b,c,d,e,f,g,h}=projection;
+    const guidePoint=(u,v)=>{
+      const depth=g*u+h*v+1;
+      return {x:(a*u+b*v+c)/depth,y:(d*u+e*v+f)/depth};
+    };
+    ctx.beginPath();
+    for(let i=1;i<10;i++){
+      const t=i/10, left=guidePoint(0,t),right=guidePoint(1,t),top=guidePoint(t,0),bottom=guidePoint(t,1);
+      ctx.moveTo(left.x,left.y);ctx.lineTo(right.x,right.y);
+      ctx.moveTo(top.x,top.y);ctx.lineTo(bottom.x,bottom.y);
+    }
+    ctx.stroke();
+  }
+  ['TL','TR','BR','BL'].forEach((lab,i)=>{const p=quad[i];ctx.fillStyle='#ff4a4a';ctx.beginPath();ctx.arc(p.x,p.y,14,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.fillText(lab,p.x,p.y-19)});setOcrProgress('Align the dots with the outside corners of the 10 × 10 playing area, then review the squares.')}
+function buildRectifiedBoard(projection){
+  const img=ocrState.img;
+  const source=$('ocrSourceCanvas'),srcCtx=source.getContext('2d',{willReadFrequently:true});
+  const scale=Math.min(1,2400/Math.max(img.width,img.height));
+  source.width=Math.max(1,Math.round(img.width*scale));
+  source.height=Math.max(1,Math.round(img.height*scale));
+  srcCtx.fillStyle='#fff';srcCtx.fillRect(0,0,source.width,source.height);
+  srcCtx.drawImage(img,0,0,source.width,source.height);
+  const pixels=srcCtx.getImageData(0,0,source.width,source.height).data;
+  const out=$('ocrWorkCanvas'),ctx=out.getContext('2d');
+  const size=1000;
+  out.width=size;out.height=size;
+  const rectified=ctx.createImageData(size,size),result=rectified.data;
+  const scaleX=source.width/img.width,scaleY=source.height/img.height;
+  const {a,b,c,d,e,f,g,h}=projection;
+  for(let y=0;y<size;y++){
+    const v=(y+.5)/size;
+    for(let x=0;x<size;x++){
+      const u=(x+.5)/size,depth=g*u+h*v+1;
+      const sx=clamp(Math.round((a*u+b*v+c)*scaleX/depth),0,source.width-1);
+      const sy=clamp(Math.round((d*u+e*v+f)*scaleY/depth),0,source.height-1);
+      const from=(sy*source.width+sx)*4,to=(y*size+x)*4;
+      result[to]=pixels[from];result[to+1]=pixels[from+1];result[to+2]=pixels[from+2];result[to+3]=255;
+    }
+  }
+  ctx.putImageData(rectified,0,0);
+  return out;
+}
 function ocrCanvasPoint(evt){const canvas=$('ocrStageCanvas');const rect=canvas.getBoundingClientRect();const clientX=evt.clientX ?? (evt.touches&&evt.touches[0]?.clientX) ?? 0;const clientY=evt.clientY ?? (evt.touches&&evt.touches[0]?.clientY) ?? 0;return{x:(clientX-rect.left)*(canvas.width/rect.width),y:(clientY-rect.top)*(canvas.height/rect.height)}}
 function nearestOcrCorner(canvasPoint){if(!ocrState.img||!ocrState.quad)return-1;const stageQuad=ocrState.quad.map(imageToStage);let best=-1,bestD=99999;stageQuad.forEach((q,i)=>{const d=Math.hypot(q.x-canvasPoint.x,q.y-canvasPoint.y);if(d<bestD){bestD=d;best=i}});return bestD<=44?best:-1}
 function beginOcrCornerDrag(evt){if(!ocrState.img||!ocrState.quad)return;const canvas=$('ocrStageCanvas');const p=ocrCanvasPoint(evt);const corner=nearestOcrCorner(p);if(corner<0)return;evt.preventDefault();ocrState.dragCorner=corner;canvas.classList.add('dragging');try{canvas.setPointerCapture(evt.pointerId)}catch(e){} }
-function moveOcrCornerDrag(evt){if(ocrState.dragCorner<0||!ocrState.img||!ocrState.quad)return;evt.preventDefault();const p=ocrCanvasPoint(evt);const imgPt=stageToImage(p);ocrState.quad[ocrState.dragCorner]={x:clamp(imgPt.x,0,ocrState.img.width),y:clamp(imgPt.y,0,ocrState.img.height)};drawOcrStage()}
+function moveOcrCornerDrag(evt){if(ocrState.dragCorner<0||!ocrState.img||!ocrState.quad)return;evt.preventDefault();const p=ocrCanvasPoint(evt);const imgPt=stageToImage(p);if(ocrState.review){clearOcrReview();setOcrProgress('Grid alignment changed. Review the squares again.')}ocrState.quad[ocrState.dragCorner]={x:clamp(imgPt.x,0,ocrState.img.width),y:clamp(imgPt.y,0,ocrState.img.height)};drawOcrStage()}
 function endOcrCornerDrag(evt){ocrState.dragCorner=-1;const canvas=$('ocrStageCanvas');if(canvas)canvas.classList.remove('dragging')}
 function previewOcrFile(){
-  const file=getOcrFile();if(!file)return;clearOcrState(false);ocrState.file=file;
-  const objectUrl=URL.createObjectURL(file);const img=new Image();
-  img.onload=()=>{URL.revokeObjectURL(objectUrl);ocrState.img=img;ocrState.file=file;const minDim=Math.min(img.width,img.height);ocrState.crop={x:(img.width-minDim*0.9)/2,y:(img.height-minDim*0.9)/2,size:minDim*0.9};ensureQuadFromCrop();drawOcrStage();setOcrProgress('Board image loaded. Set the grid dots, then import as an image.')};
-  img.onerror=()=>{URL.revokeObjectURL(objectUrl);toast('That photo could not be opened. Try another camera photo, JPG, or PNG.')};
+  const file=getOcrFile();if(!file)return;
+  clearOcrState(false);
+  const preview=ocrState;
+  const objectUrl=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{
+    URL.revokeObjectURL(objectUrl);
+    if(ocrState!==preview)return;
+    ocrState.img=img;ocrState.file=file;
+    const minDim=Math.min(img.width,img.height);
+    ocrState.crop={x:(img.width-minDim*.9)/2,y:(img.height-minDim*.9)/2,size:minDim*.9};
+    ensureQuadFromCrop();drawOcrStage();$('ocrScanBtn').disabled=false;
+    setOcrProgress('Line up the four dots, then tap Review Filled and Open Squares.');
+  };
+  img.onerror=()=>{
+    URL.revokeObjectURL(objectUrl);
+    if(ocrState===preview)toast('That photo could not be opened. Try another camera photo, JPG, or PNG.');
+  };
   img.src=objectUrl;
 }
+function photoImportError(message,field){
+  $('photoImportMessage').textContent=message;
+  if(field)$(field).focus();
+}
 async function importGridAsImages(){
-  if(!ocrState.img){toast('Load a board image first.');return}
-  const currentName=($('gameName').value||'').trim();
-  const enteredName=prompt('Board Name:','');
-  if(enteredName===null){toast('Import cancelled.');return}
-  let finalName=String(enteredName).trim();
-  if(!finalName){toast('Please enter a board name.');return}
-  const enteredCost=prompt('Sq ($) for this imported board:',$('cost').value||'5');
-  if(enteredCost===null){toast('Import cancelled.');return}
-  const finalCost=String(enteredCost).trim()===''?'0':String(enteredCost).trim();
-  // Save the current board first so the import does not wipe it.
-  try{if(boardHasContent()&&currentName&&!activeBoardLocked)saveNamed(boardFull())}catch(e){}
-  // Never overwrite a saved board with the same name.
-  try{const used=new Set(getSaved().map(s=>makeSaveId({gameName:s.gameName||s.title||''})));let testName=finalName,n=2;while(used.has(makeSaveId({gameName:testName}))){testName=finalName+' Import '+n;n++}finalName=testName}catch(e){}
-  $('gameName').value=finalName;$('cost').value=finalCost;
-  drawOcrStage();const work=buildRectifiedBoard();if(!work){toast('Line up the board first.');return}
-  saveSnapshot();board=emptyBoard();topNums=[];leftNums=[];
-  // This is a new board: it must get its own id/link, not reuse the board saved above.
-  activeBoardId='';activeShareToken='';activeBoardLocked=false;
-  const cellCanvas=$('ocrCellCanvas'),cctx=cellCanvas.getContext('2d');cellCanvas.width=180;cellCanvas.height=180;
-  const unit=100;let imported=0;
-  for(let r=0;r<10;r++)for(let c=0;c<10;c++){
-    const idx=r*10+c,pad=3,sx=c*unit+pad,sy=r*unit+pad,sw=unit-pad*2,sh=unit-pad*2;
-    cctx.clearRect(0,0,180,180);cctx.fillStyle='#fff';cctx.fillRect(0,0,180,180);cctx.drawImage(work,sx,sy,sw,sh,0,0,180,180);
-    const blob=await canvasToBlob(cellCanvas,'image/jpeg',0.78);
-    const ref='matt-img-'+Date.now().toString(36)+'-'+idx+'-'+Math.random().toString(36).slice(2,8);
-    await idbPutImage(ref,blob);const url=URL.createObjectURL(blob);blobUrlCache.set(ref,url);
-    board[idx]={slot:idx+1,player:null,color:null,imgRef:ref,img:url,time:Date.now()};imported++;
+  const app=$('ocrPanel').closest('.app');
+  if(!ocrState.review||app.inert)return;
+  const name=$('photoBoardName').value.trim(),cost=$('photoBoardPrice').value.trim();
+  if(!name){photoImportError('Enter a board name to import the photo.','photoBoardName');return}
+  if(cost&&!/^(?:\d+(?:\.\d{1,2})?|\.\d{1,2})$/.test(cost)){
+    photoImportError('Enter a price of zero or more, with up to two decimal places.','photoBoardPrice');return;
   }
-  render();
-  const importedSaved=saveNamed(boardFull());
-  if(importedSaved){try{if(!await verifySavedBoard(importedSaved))throw new Error('verify')}catch(e){setOcrProgress('Photo imported, but save verification failed. Tap Save before closing.');toast('Photo imported — tap Save again before closing.');return}}
-  setOcrProgress(`Imported ${imported} square images. Saved as "${finalName}" with Sq ($) ${finalCost}.`);
-  toast('Imported board saved as '+finalName+'.');
+  if(ocrState.review.every(Boolean)&&!$('photoFullBoardConfirm').checked){
+    photoImportError('Check the box to import this board as complete, or tap a square above to mark it open.','photoFullBoardConfirm');
+    return;
+  }
+  if(boardHasContent()&&!activeBoardLocked){
+    if(!saveNamed(boardFull())){
+      photoImportError('Save the current board before importing a new one. Your photo review is still here.');
+      if($('renameBoardModal').classList.contains('show')||!$('gameName').value.trim())toggleOcr();
+      return;
+    }
+  }
+  if(getSaved().some(s=>boardNameKey(s.gameName||s.title)===boardNameKey(name))){photoImportError('That board name is already saved. Use a different name.','photoBoardName');return}
+  try{await checkOnlineBoardName(name,'','')}catch(err){if(/DUPLICATE_BOARD_NAME/.test(err.message)){photoImportError('That board name is already used online. Choose a different name.','photoBoardName');return}}
+  const finalName=name;
+  const reviewed=ocrState.review.slice(),next=Array.from({length:100},(_,i)=>openCell(i));
+  const tiles=[];
+  app.inert=true;
+  const button=$('ocrImportImagesBtn');
+  button.disabled=true;
+  $('photoImportMessage').textContent='Preparing photo squares…';
+  try{
+    const work=$('ocrWorkCanvas'),cell=$('ocrCellCanvas');
+    cell.width=180;cell.height=180;
+    const ctx=cell.getContext('2d');
+    for(let i=0;i<100;i++){
+      if(!reviewed[i])continue;
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,180,180);
+      ctx.drawImage(work,(i%10)*100+3,Math.floor(i/10)*100+3,94,94,0,0,180,180);
+      const blob=await canvasToBlob(cell,'image/jpeg',.78);
+      const ref='matt-img-'+Date.now().toString(36)+'-'+i+'-'+Math.random().toString(36).slice(2,8);
+      tiles.push({id:ref,blob});
+      const url=URL.createObjectURL(blob);
+      blobUrlCache.set(ref,url);
+      next[i]={...next[i],imgRef:ref,img:url,time:Date.now()};
+    }
+    $('photoImportMessage').textContent='Saving reviewed board photo…';
+    await storePhotoTiles(tiles);
+  }catch(err){
+    console.error('Photo import failed',err);
+    deleteBoardImages({board:next});
+    next.forEach(c=>{if(c.img){URL.revokeObjectURL(c.img);blobUrlCache.delete(c.imgRef)}});
+    photoImportError('This browser could not save the photo squares. Your review is still here. If you are in a preview, download the HTML and open it in a regular browser tab, then try again.');
+    app.inert=false;
+    button.disabled=false;
+    return;
+  }
+  try{
+    resetCurrentBoard(true,false);
+    board=next;
+    $('gameName').value=finalName;$('cost').value=String(cleanMoney(cost));
+    render();
+    const saved=saveNamed(boardFull());
+    writeAutoSave();
+    if(!saved||!await verifySavedBoard(saved))throw new Error('Save verification failed');
+    const filled=reviewed.filter(Boolean).length,open=100-filled;
+    clearOcrState(true);
+    $('photoBoardName').value='';
+    delete $('photoBoardPrice').dataset.edited;
+    toggleOcr();
+    status(open?'Imported '+filled+' photo squares. '+open+' squares open for picks.':'Completed board saved and locked in Saved Boards.');
+    toast(open?open+' open squares · board saved.':'Completed board saved and locked.');
+  }catch(err){
+    console.error('Photo board save could not be verified',err);
+    toggleOcr();
+    status('The board is open, but its save could not be verified. Tap Save before closing.');
+    toast('Board open. Tap Save to verify it before closing.');
+  }finally{
+    app.inert=false;
+    button.disabled=false;
+  }
 }
 
-/* ---------- 16. Shared-player mode (index.html?board=TOKEN) ---------- */
-const pendingPicks=new Set();let liveLoadedOnce=false,liveWasLocked=null;
+/* ---------- 16. Shared-player mode: immediate, verified saves ---------- */
+const pendingPicks=new Set();
+let liveLoadedOnce=false,guestBusy=false,guestDrain=null;
+const guestStoreKey='msa_guest_v1_'+publicToken;
+let guestHistory=[],guestOutbox=[];
+try{const data=JSON.parse(sessionStorage.getItem(guestStoreKey)||'{}');guestHistory=Array.isArray(data.history)?data.history:[];guestOutbox=Array.isArray(data.outbox)?data.outbox:[]}catch(_){}
 function hint(t){$('publicPickHint').textContent=t}
+function rememberGuest(){try{sessionStorage.setItem(guestStoreKey,JSON.stringify({history:guestHistory.slice(-75),outbox:guestOutbox}))}catch(_){}}
+function updateGuestControls(){
+  $('publicUndoBtn').disabled=guestBusy||!guestHistory.length||guestHistory.at(-1)?.canUndo===false||activeBoardLocked;
+  $('publicRetryBtn').hidden=!guestOutbox.length||guestBusy;
+  $('publicRandomBtn').disabled=activeBoardLocked;
+}
+function markPending(){
+  document.querySelectorAll('#board .cell').forEach(el=>el.classList.toggle('publicPending',pendingPicks.has(+el.dataset.index)));
+  updateGuestControls();
+}
+function applyGuestBoard(state){
+  if(!state||!Array.isArray(state.board)||state.board.length!==100)throw new Error('The shared board data was incomplete.');
+  const before=JSON.stringify(serialBoard());
+  setState(state,{keepControls:liveLoadedOnce,quiet:true});
+  liveLoadedOnce=true;markPending();
+  return JSON.stringify(serialBoard())!==before;
+}
 async function loadLive(quiet){
-  if(!publicToken)return false;
+  if(!publicToken||guestBusy)return false;
   try{
-    const j=await apiGet({action:'board',token:publicToken,_:Date.now()});
-    if(!j.board||!Array.isArray(j.board.board))throw new Error('Board data was incomplete.');
-    const before=JSON.stringify(serialBoard());
-    setState(j.board,{keepControls:liveLoadedOnce,quiet:true});
-    const changed=JSON.stringify(serialBoard())!==before;
-    pendingPicks.forEach(i=>{if(isClaimedCell(board[i]))pendingPicks.delete(i)});
-    markPending();
-    const locked=!!(j.board.locked||j.board.final);
-    if(!liveLoadedOnce||locked!==liveWasLocked)hint(locked?'This board is complete and locked.':'Enter your name, tap open squares, then Confirm Picks.');
-    liveLoadedOnce=true;liveWasLocked=locked;
-    if(!quiet)status('Live board loaded. '+(j.claimed||0)+'/100 claimed.');
+    const state=await cloudGetBoard(publicToken),changed=applyGuestBoard(state);
+    if(!quiet)hint(activeBoardLocked?'This board is complete and locked.':'Enter your name and tap a square. Each pick saves automatically.');
     return changed;
-  }catch(err){console.error(err);hint('Unable to load the live board: '+err.message);return false}
+  }catch(err){if(!quiet)hint('Could not refresh the board. Check your connection and try again.');return false}
 }
-function markPending(){document.querySelectorAll('#board .cell').forEach(el=>el.classList.toggle('publicPending',pendingPicks.has(+el.dataset.index)))}
-async function confirmPicks(){
+function guestPlayer(){
   const name=$('publicPlayerName').value.trim();
-  if(!name){hint('Enter your name first.');return}
-  if(!pendingPicks.size){hint('Tap at least one open square first.');return}
-  let color=safeColor($('publicPlayerColor').value)||'#1d74d8';
-  const existing=playerAssignedColor(name);
-  let note='';
-  if(existing)color=existing;
-  else if(colorAssignedTo(color,name)){color=freeColor(color);setPublicColor(color);note=' Your color was already taken, so you got a new one.'}
-  const tried=[...pendingPicks];let errMsg='';
-  const btn=$('publicSavePicks');btn.disabled=true;hint('Saving your picks…');
-  for(const index of tried){
-    try{await apiPost({action:'claimSquare',token:publicToken,squareIndex:index,playerName:name,playerColor:color,requestId:(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+index)})}
-    catch(e){errMsg=errMsg||String(e&&e.message||e)}
-  }
-  pendingPicks.clear();await loadLive(true);resetPolling();
-  // Re-read the online board and count what actually stuck under this name.
-  const stuck=tried.filter(i=>board[i]&&board[i].player===name).length,missing=tried.length-stuck;
-  hint(missing?`${stuck} of ${tried.length} saved online. ${missing} did not save${errMsg?' — server said: '+errMsg:' (someone may have taken them first)'}.`:`✓ ${stuck} pick${stuck===1?'':'s'} saved online and verified.${note}`);
-  btn.disabled=false;
+  if(!name){hint('Enter your name first.');$('publicPlayerName').focus();return null}
+  let color=playerAssignedColor(name)||safeColor($('publicPlayerColor').value)||'#1d74d8';
+  if(colorAssignedTo(color,name))color=freeColor(color);
+  setPublicColor(color);return{name,color};
 }
-// A color nobody on this board is using (keeps the picked shade, turns the hue).
+function guestId(){return crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(36)).join('-')}
+async function queueGuestPick(indices,random=false){
+  if(!liveLoadedOnce){hint('Wait for the live board to load before choosing squares.');return false}
+  if(activeBoardLocked){hint('This board is complete and locked.');return false}
+  const player=guestPlayer();if(!player)return false;
+  const unique=[...new Set(indices)].filter(i=>Number.isInteger(i)&&i>=0&&i<100&&!isClaimedCell(board[i])&&!pendingPicks.has(i));
+  if(!unique.length){hint('Those squares are already taken or being saved.');return false}
+  const action={kind:'pick',indices:unique,random,...player,requestId:guestId(),claimKey:guestId()};
+  guestOutbox.push(action);unique.forEach(i=>pendingPicks.add(i));rememberGuest();markPending();
+  hint('Saving your '+(unique.length===1?'pick':'picks')+'…');
+  return drainGuestOutbox();
+}
+async function saveGuestPick(action){
+  let response;
+  for(let attempt=0;attempt<4;attempt++){
+    try{
+      response=await apiPost({action:'claimSquares',token:publicToken,squareIndexes:action.indices,playerName:action.name,playerColor:action.color,requestId:action.requestId,claimKey:action.claimKey});
+      break;
+    }catch(err){
+      if(!/SQUARE_ALREADY_CLAIMED|SQUARE_TAKEN/i.test(err.message))throw err;
+      const state=await cloudGetBoard(publicToken);applyGuestBoard(state);
+      if(!action.random||attempt===3){
+        action.indices.forEach(i=>pendingPicks.delete(i));
+        hint('Someone took that square first. Choose another open square.');return false;
+      }
+      const open=board.map((c,i)=>!isClaimedCell(c)&&(!pendingPicks.has(i)||action.indices.includes(i))?i:-1).filter(i=>i>=0);
+      if(open.length<action.indices.length)throw new Error('There are not enough open squares for that random quantity.');
+      action.indices.forEach(i=>pendingPicks.delete(i));
+      action.indices=spreadRandomSquares(open,action.indices.length,action.name);
+      action.indices.forEach(i=>pendingPicks.add(i));action.requestId=guestId();rememberGuest();markPending();
+    }
+  }
+  const state=response&&response.board&&Array.isArray(response.board.board)?response.board:await cloudGetBoard(publicToken);
+  applyGuestBoard(state);
+  const verified=action.indices.every(i=>board[i]&&board[i].player===action.name);
+  if(!verified)throw new Error('Your pick could not be verified yet. Retry Save to check it again.');
+  action.canUndo=response?.undoSupported===true;
+  guestHistory.push({...action});action.indices.forEach(i=>pendingPicks.delete(i));
+  hint('Saved ✓ '+action.indices.length+' '+(action.indices.length===1?'pick':'picks')+' for '+action.name+(action.canUndo?'. Undo is available.':'. Undo needs the updated board service.'));
+  return true;
+}
+async function releaseGuestPick(action){
+  let response;
+  try{response=await apiPost({action:'releaseSquares',token:publicToken,squareIndexes:action.indices,playerName:action.name,claimKey:action.claimKey,claimRequestId:action.requestId})}
+  catch(err){if(/UNKNOWN_ACTION/i.test(err.message))throw new Error('Undo needs the updated board service. Your saved picks are unchanged.');throw err}
+  const state=response&&response.board&&Array.isArray(response.board.board)?response.board:await cloudGetBoard(publicToken);
+  applyGuestBoard(state);
+  if(action.indices.some(i=>board[i]&&board[i].claimRequestId===action.requestId&&!board[i].cleared))throw new Error('Undo could not be verified. Retry Save to check again.');
+  guestHistory=guestHistory.filter(a=>a.requestId!==action.requestId);
+  hint('Undone ✓ Choose a different square or use Random Pick.');return true;
+}
+async function drainGuestOutbox(){
+  if(!guestOutbox.length)return true;
+  if(guestDrain)return guestDrain;
+  guestDrain=(async()=>{
+    guestBusy=true;updateGuestControls();
+    try{
+      while(guestOutbox.length){
+        const action=guestOutbox[0];
+        if(action.kind==='undo')await releaseGuestPick(action);else await saveGuestPick(action);
+        guestOutbox.shift();rememberGuest();markPending();
+      }
+      return true;
+    }catch(err){
+      const message=/UNKNOWN_ACTION/i.test(err.message)?'This board needs its updated save service. Your unsaved picks are kept here.':err.message;
+      hint('Not saved yet — '+message+' Tap Retry Save when ready.');rememberGuest();return false;
+    }finally{guestBusy=false;guestDrain=null;markPending();resetPolling()}
+  })();
+  return guestDrain;
+}
+function undoGuestPick(){
+  if(guestBusy||guestOutbox.length){hint('Finish saving your current pick before using Undo.');return Promise.resolve(false)}
+  if(activeBoardLocked){hint('This board is complete and locked.');return Promise.resolve(false)}
+  const action=guestHistory.at(-1);if(!action){hint('There is no pick to undo on this device yet.');return Promise.resolve(false)}
+  guestOutbox.push({...action,kind:'undo'});rememberGuest();hint('Undoing your last pick…');return drainGuestOutbox();
+}
 function freeColor(start){const hsv=rgbToHsv(start);for(let k=1;k<36;k++){const c=hsvToHex((hsv.h+k*47)%360,Math.max(55,hsv.s),100);if(!colorAssignedTo(c,''))return c}return '#'+Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0')}
+function publicRandomPick(){
+  if(activeBoardLocked){hint('This board is complete and locked.');return Promise.resolve(false)}
+  const player=guestPlayer();if(!player)return Promise.resolve(false);
+  const qty=cleanCount($('publicRandomQty').value,1,100);$('publicRandomQty').value=qty;
+  const open=board.map((c,i)=>!isClaimedCell(c)&&!pendingPicks.has(i)?i:-1).filter(i=>i>=0);
+  if(open.length<qty){hint('Only '+open.length+' open squares remain. Lower the random quantity.');return Promise.resolve(false)}
+  return queueGuestPick(spreadRandomSquares(open,qty,player.name),true);
+}
 function setPublicColor(hex){$('publicPlayerColor').value=hex;drawWheel($('publicColorWheelCanvas'),hex);const p=document.querySelector('#publicColorPreview i');if(p)p.style.background=hex;const l=document.querySelector('#publicColorPreview span');if(l)l.textContent=hex.toUpperCase()}
+async function saveSharedBoardLocal(){
+  if(!liveLoadedOnce){hint('Load the shared board before saving it.');return false}
+  try{
+    const state=await cloudGetBoard(publicToken);applyGuestBoard(state);
+    const list=getSaved().slice(),same=list.find(s=>s.shareToken===publicToken);
+    const duplicate=list.find(s=>s.shareToken!==publicToken&&boardNameKey(s.gameName||s.title)===boardNameKey(state.gameName||state.title));
+    if(duplicate){hint('That board name is already saved with a different share link. Open the existing board instead.');return false}
+    const id=same?.id||String(state.boardId||state.id||'shared_'+publicToken);
+    if(list.some(s=>String(s.id)===id&&s.shareToken!==publicToken))throw new Error('A different board already uses that ID. Ask the owner for its correct share link.');
+    const rec={...state,id,boardId:state.boardId||id,shareToken:publicToken,viewerCopy:same?!same.ownerCopy:true,title:state.gameName||state.title,claimed:state.board.filter(isClaimedCell).length,updated:new Date().toISOString()};
+    if(same)list[list.indexOf(same)]={...same,...rec,viewerCopy:!!same.viewerCopy};else list.unshift(rec);
+    safeStoreSaved(list);if(!await verifySavedBoard(rec))throw new Error('This device could not verify the saved board.');
+    hint('Board saved on this device. Open it from Saved Boards to return to the live link.');return true;
+  }catch(err){hint('Board was not saved: '+err.message);return false}
+}
 function startPlayerMode(){
-  document.body.classList.add('playerShareMode');status('Shared board mode. Connecting to the live board…');
-  drawWheel($('publicColorWheelCanvas'),$('publicPlayerColor').value);
-  attachWheel($('publicColorWheelCanvas'),setPublicColor);
+  document.body.classList.add('playerShareMode');status('Loading shared board…');
+  drawWheel($('publicColorWheelCanvas'),$('publicPlayerColor').value);attachWheel($('publicColorWheelCanvas'),setPublicColor);
   $('publicPlayerName').addEventListener('input',()=>{const ex=playerAssignedColor($('publicPlayerName').value);if(ex)setPublicColor(ex)});
   $('board').addEventListener('click',e=>{
     const cell=e.target.closest('.cell');if(!cell)return;e.preventDefault();e.stopImmediatePropagation();
     const idx=Number(cell.dataset.index);if(!Number.isInteger(idx)||idx<0||idx>99)return;
-    if(activeBoardLocked||isClaimedCell(board[idx])){hint('That square is already taken or the board is locked.');return}
-    if(pendingPicks.has(idx))pendingPicks.delete(idx);else pendingPicks.add(idx);markPending();
-    hint(pendingPicks.size?`${pendingPicks.size} square${pendingPicks.size===1?'':'s'} selected. Tap Confirm Picks to save.`:'Tap any open squares you want, then Confirm Picks.');
+    queueGuestPick([idx]);
   },true);
-  $('publicSavePicks').addEventListener('click',confirmPicks);
-  loadLive(false).then(()=>schedulePoll());
+  $('publicUndoBtn').addEventListener('click',undoGuestPick);
+  $('publicRetryBtn').addEventListener('click',drainGuestOutbox);
+  $('publicSaveBoardBtn').addEventListener('click',saveSharedBoardLocal);
+  guardNumberBox($('publicRandomQty'),'count');$('publicRandomBtn').addEventListener('click',publicRandomPick);
+  guestOutbox.filter(a=>a.kind==='pick').forEach(a=>a.indices.forEach(i=>pendingPicks.add(i)));
+  loadLive(false).then(()=>{if(guestOutbox.length&&liveLoadedOnce)drainGuestOutbox();schedulePoll()});markPending();
 }
+
 
 /* ---------- 17. Boot ---------- */
 function toggleOcr(){const p=$('ocrPanel');const closed=p.classList.toggle('collapsed');$('toggleOcrPanel').textContent=closed?'Open':'Hide';if(!closed)p.scrollIntoView({behavior:'smooth',block:'start'})}
@@ -1589,21 +2056,39 @@ function wireOwnerControls(){
   window.addEventListener('pointerup',()=>dragging=false);
   $('playerPickGrid').addEventListener('click',e=>{const row=e.target.closest('.playerPickBtn');if(!row)return;if(activeBoardLocked){toast('This board is locked and cannot be changed.');return}$('playerName').value=row.dataset.name;$('playerColor').value=row.dataset.color;render();toast('Selected '+row.dataset.name)});
   $('selectToggle').onclick=()=>{if(activeBoardLocked){toast('This board is locked and cannot be changed.');return}selectionOn=!selectionOn;if(!selectionOn)dragging=false;render();toast(selectionOn?'Selection on.':'Selection off. Scroll is safe.')};
-  $('actionToggle').onclick=()=>{if(activeBoardLocked){toast('This board is locked and cannot be changed.');return}subtractMode=false;if(!selectionOn){toast('Turn Select ON before choosing squares.');return}render();toast('Add mode ready.')};
-  $('undoBtn').onclick=()=>{if(activeBoardLocked){toast('This board is locked and cannot be changed.');return}if(!undoStack.length){toast('Nothing to undo yet.');return}undoLast();render();scheduleAutoSync();toast('Undo applied.')};
+  $('actionToggle').onclick=()=>{if(activeBoardLocked){toast('This board is locked and cannot be changed.');return}if(!selectionOn){toast('Turn Select ON before choosing squares.');return}render();toast('Add mode ready.')};
+  $('undoBtn').onclick=()=>{if(activeBoardLocked){toast('This board is locked and cannot be changed.');return}if(!hasUndoForThisBoard()){toast('Nothing to undo on this board yet.');return}undoLast();render();scheduleAutoSync();toast('Undo applied.')};
   $('saveBtn').onclick=verifiedManualSave;$('doneBtn').onclick=verifiedManualSave;
   $('randomBtn').onclick=randomFill;$('newBtn').onclick=startNewBoard;
   $('loadBtn').onclick=()=>{renderModal();$('loadModal').classList.add('show')};$('closeModal').onclick=()=>$('loadModal').classList.remove('show');
   $('pngBtn').onclick=()=>exportPNG('download');
   $('replaceBoardNameBtn').onclick=resolveReplaceSavedName;$('startNewFromNameBtn').onclick=resolveStartNewBoardFromRenamedName;$('cancelRenameBoardBtn').onclick=hideRenameBoardPrompt;
   $('savedList').addEventListener('click',onSavedAction);
+  guardNumberBox($('cost'),'money');guardNumberBox($('randomQty'),'count');
   $('linkBoardBtn').onclick=linkBoardFromInput;$('linkBoardInput').addEventListener('keydown',e=>{if(e.key==='Enter')linkBoardFromInput()});$('modalSaved').addEventListener('click',onSavedAction);
   $('topOcrBtn').onclick=()=>{if($('ocrPanel').classList.contains('collapsed'))toggleOcr()};
   $('toggleOcrPanel').onclick=toggleOcr;
   $('ocrFile').addEventListener('change',()=>{if($('ocrPanel').classList.contains('collapsed'))toggleOcr();if($('ocrFile').files?.[0])$('ocrCameraFile').value='';previewOcrFile()});
   $('ocrCameraBtn').onclick=()=>$('ocrCameraFile').click();
   $('ocrCameraFile').addEventListener('change',()=>{if($('ocrPanel').classList.contains('collapsed'))toggleOcr();if($('ocrCameraFile').files?.[0])$('ocrFile').value='';previewOcrFile()});
-  $('ocrImportImagesBtn').onclick=importGridAsImages;$('ocrImportImagesTopBtn').onclick=importGridAsImages;
+  $('ocrScanBtn').onclick=scanPhotoSquares;
+  // File previews can block form submissions, so save directly from the button.
+  $('ocrImportImagesBtn').onclick=importGridAsImages;
+  $('ocrImportOptions').addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&!e.isComposing&&(e.target===$('photoBoardName')||e.target===$('photoBoardPrice'))){
+      e.preventDefault();
+      importGridAsImages();
+    }
+  });
+  $('photoBoardPrice').addEventListener('input',()=>{$('photoBoardPrice').dataset.edited='true'});
+  $('ocrReviewGrid').addEventListener('click',e=>{
+    const button=e.target.closest('button[data-square]');
+    if(!button||!ocrState.review)return;
+    const i=Number(button.dataset.square);
+    ocrState.review[i]=!ocrState.review[i];
+    setPhotoSquareButton(button,i,ocrState.review[i]);
+    showPhotoSquareCounts();
+  });
   const st=$('ocrStageCanvas');st.addEventListener('pointerdown',beginOcrCornerDrag,{passive:false});st.addEventListener('pointermove',moveOcrCornerDrag,{passive:false});['pointerup','pointercancel','pointerleave'].forEach(t=>st.addEventListener(t,endOcrCornerDrag));
   ['gameName','gameDate','cost','playerName','playerColor'].forEach(id=>$(id).addEventListener('input',()=>{
     if(activeBoardLocked)return;
@@ -1616,6 +2101,10 @@ function wireOwnerControls(){
 }
 async function boot(){
   const v=$('appVersion');if(v)v.textContent=APP_VERSION;
+  fetch(apiUrl({action:'health',_:Date.now()}),{cache:'no-store',redirect:'follow'}).then(r=>r.json()).then(j=>{
+    const name=j&&j.ok&&j.version?j.version:(j&&(j.appVersion||j.version)?'old backend '+(j.appVersion||j.version):'backend ?');
+    if(v)v.textContent=APP_VERSION+' · '+name;
+  }).catch(()=>{if(v)v.textContent=APP_VERSION+' · backend unreachable'});
   document.title="Matt's Square App — "+APP_VERSION;
   // Flush the debounced auto-save when the app is backgrounded or closed.
   document.addEventListener('visibilitychange',()=>{if(document.hidden){if(autoSaveTimer)writeAutoSave()}else if(pollTimer||publicToken||activeSaved()){resetPolling()}});

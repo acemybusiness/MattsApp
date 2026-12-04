@@ -1,0 +1,321 @@
+{
+  "date": "2026-12-04",
+  "source": "MSA v1.10.0",
+  "environment": "JSDOM DOM, native Skia canvas, fake-indexeddb, simulated backend. Not a real browser or production backend.",
+  "passed": 78,
+  "failed": 0,
+  "tests": [
+    {
+      "name": "Boot creates 100 squares and 20 number headers",
+      "status": "PASS"
+    },
+    {
+      "name": "Every referenced element ID exists",
+      "status": "PASS"
+    },
+    {
+      "name": "No duplicate element IDs",
+      "status": "PASS"
+    },
+    {
+      "name": "Currency parses dollars and cents",
+      "status": "PASS"
+    },
+    {
+      "name": "Negative price sanitizes to zero",
+      "status": "PASS"
+    },
+    {
+      "name": "Counts clamp to 1–100",
+      "status": "PASS"
+    },
+    {
+      "name": "Names escape HTML",
+      "status": "PASS"
+    },
+    {
+      "name": "Unsafe colors and javascript image URLs rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Number rows reject duplicate digits",
+      "status": "PASS"
+    },
+    {
+      "name": "Selection OFF blocks square picks",
+      "status": "PASS"
+    },
+    {
+      "name": "Select button toggles selection ON",
+      "status": "PASS"
+    },
+    {
+      "name": "Pointer selection assigns active player",
+      "status": "PASS"
+    },
+    {
+      "name": "Own square toggles open and Undo restores it",
+      "status": "PASS"
+    },
+    {
+      "name": "Other player cannot overwrite occupied square",
+      "status": "PASS"
+    },
+    {
+      "name": "Duplicate player color blocked",
+      "status": "PASS"
+    },
+    {
+      "name": "Returning player keeps assigned color",
+      "status": "PASS"
+    },
+    {
+      "name": "Random fill adds exact count without selection mode",
+      "status": "PASS"
+    },
+    {
+      "name": "Random fill cannot exceed available squares",
+      "status": "PASS"
+    },
+    {
+      "name": "Random fill undoes as a single action",
+      "status": "PASS"
+    },
+    {
+      "name": "Pot and remaining counts match $2.00 price",
+      "status": "PASS"
+    },
+    {
+      "name": "Save verifies IndexedDB and simulated backend",
+      "status": "PASS"
+    },
+    {
+      "name": "Repeat save updates existing board without duplicates",
+      "status": "PASS"
+    },
+    {
+      "name": "Saved list Load/Share/PNG/Delete buttons wired",
+      "status": "PASS"
+    },
+    {
+      "name": "New board preserves saved board and clears working board",
+      "status": "PASS"
+    },
+    {
+      "name": "Load restores selected board picks and price",
+      "status": "PASS"
+    },
+    {
+      "name": "Rename prompts before overwriting saved identity",
+      "status": "PASS"
+    },
+    {
+      "name": "Rename Replace preserves ID and picks",
+      "status": "PASS"
+    },
+    {
+      "name": "Autosave restores working data from local storage",
+      "status": "PASS"
+    },
+    {
+      "name": "Saved cache reloads from IndexedDB",
+      "status": "PASS"
+    },
+    {
+      "name": "Share URL includes selected board token",
+      "status": "PASS"
+    },
+    {
+      "name": "Share card opens and Hide closes it",
+      "status": "PASS"
+    },
+    {
+      "name": "Named board PNG exports a real PNG",
+      "status": "PASS"
+    },
+    {
+      "name": "Photo image round trip through IndexedDB",
+      "status": "PASS"
+    },
+    {
+      "name": "Photo PNG awaits decoding of stored photo tiles",
+      "status": "PASS"
+    },
+    {
+      "name": "Missing photo prevents partial PNG download",
+      "status": "PASS"
+    },
+    {
+      "name": "Saving unnamed board is refused",
+      "status": "PASS"
+    },
+    {
+      "name": "Full named board auto saves, locks and draws permutations",
+      "status": "PASS"
+    },
+    {
+      "name": "Locked board ignores picks, random fill and color changes",
+      "status": "PASS"
+    },
+    {
+      "name": "Locked board disables every editable setup field",
+      "status": "PASS"
+    },
+    {
+      "name": "Saved-board export leaves active board identity unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "Delete removes test saved board without resurrection",
+      "status": "PASS"
+    },
+    {
+      "name": "Sync picks earliest timestamp for competing names",
+      "status": "PASS"
+    },
+    {
+      "name": "Sync retains local picks against empty remote",
+      "status": "PASS"
+    },
+    {
+      "name": "Sync accepts newer removal of same player",
+      "status": "PASS"
+    },
+    {
+      "name": "Sync rejects stale removal",
+      "status": "PASS"
+    },
+    {
+      "name": "Sync preserves photo squares",
+      "status": "PASS"
+    },
+    {
+      "name": "First remote lock wins even with identical number rows",
+      "status": "PASS"
+    },
+    {
+      "name": "Malformed 99-cell state cannot replace board",
+      "status": "PASS"
+    },
+    {
+      "name": "Photo blank detection recognizes empty white square",
+      "status": "PASS"
+    },
+    {
+      "name": "Photo blank detection recognizes handwritten mark",
+      "status": "PASS"
+    },
+    {
+      "name": "Photo projection accepts rectangle and rejects collapsed corners",
+      "status": "PASS"
+    },
+    {
+      "name": "Photo review toggles filled/open classification",
+      "status": "PASS"
+    },
+    {
+      "name": "Photo review accessible label reflects open status",
+      "status": "PASS"
+    },
+    {
+      "name": "Photo import rejects missing board name",
+      "status": "PASS"
+    },
+    {
+      "name": "Photo import rejects invalid price",
+      "status": "PASS"
+    },
+    {
+      "name": "Full photo import requires completion confirmation",
+      "status": "PASS"
+    },
+    {
+      "name": "Partial photo import persists photos and leaves empty squares selectable",
+      "status": "PASS"
+    },
+    {
+      "name": "Partial imported board can add named pick to open square",
+      "status": "PASS"
+    },
+    {
+      "name": "New board preserves unsaved photo-board edits",
+      "status": "PASS"
+    },
+    {
+      "name": "Full photo import saves and locks all 100 tiles",
+      "status": "PASS"
+    },
+    {
+      "name": "Full photo PNG contains all 100 decoded tiles",
+      "status": "PASS"
+    },
+    {
+      "name": "Export busy flag releases after render exception",
+      "status": "PASS"
+    },
+    {
+      "name": "Export rejects concurrent second export",
+      "status": "PASS"
+    },
+    {
+      "name": "PNG share cancellation exits cleanly",
+      "status": "PASS"
+    },
+    {
+      "name": "PNG unsupported sharing falls back to download",
+      "status": "PASS"
+    },
+    {
+      "name": "Owner board can save locally while backend is offline",
+      "status": "PASS"
+    },
+    {
+      "name": "Storage readback failure produces a visible save warning",
+      "status": "PASS"
+    },
+    {
+      "name": "Local storage quota failure falls back to IndexedDB",
+      "status": "PASS"
+    },
+    {
+      "name": "Duplicate board name blocked across separate boards",
+      "status": "PASS"
+    },
+    {
+      "name": "Rename Start New keeps the original saved record",
+      "status": "PASS"
+    },
+    {
+      "name": "Open/Close Load modal controls work",
+      "status": "PASS"
+    },
+    {
+      "name": "Photo panel Open/Hide controls work",
+      "status": "PASS"
+    },
+    {
+      "name": "Invalid board link rejected without network request",
+      "status": "PASS"
+    },
+    {
+      "name": "Valid shared link imports remote board",
+      "status": "PASS"
+    },
+    {
+      "name": "Owner refresh pulls a remote pick without erasing local pick",
+      "status": "PASS"
+    },
+    {
+      "name": "Owner autosync uploads new picks to simulated backend",
+      "status": "PASS"
+    },
+    {
+      "name": "Undo history cannot alter another board",
+      "status": "PASS"
+    },
+    {
+      "name": "Completing board A cannot lock board B after switching",
+      "status": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,357 @@
+/**
+ * Matt's Square App — Live Google Backend v1.10.0
+ * Compatible with MSA v1.10.0 and existing batch-claim clients.
+ *
+ * Preserves the existing Boards, Picks, and Share_Links sheet structure.
+ * Supports JSON POST, form POST, JSON reads, and JSONP public-board reads.
+ */
+const APP_VERSION='MSA v1.10.0';
+const BACKEND_VERSION='1.10.0';
+const PUBLIC_BOARD_URL='https://matts.acemybusiness.app/shared.html?board=';
+const FALLBACK_SPREADSHEET_ID=''; // Configure MASTER_SPREADSHEET_ID in Script Properties.
+const SHEETS={
+  Boards:['Board ID','Game Name','Status','Cost','Board JSON','Public Token','Public Path','Created At','Updated At','Owner','Final','Claimed Count','Metadata JSON'],
+  Picks:['Pick ID','Board ID','Square Index','Player Name','Player Color','Action','Claimed At','Source','Request ID','Active'],
+  Share_Links:['Board ID','Public Token','Public Path','Enabled','Expires At','Created At','Updated At','Views','Last Access','Notes'],
+  Deleted_Boards:['Board ID','Game Name','Status','Cost','Board JSON','Public Token','Public Path','Created At','Updated At','Owner','Final','Claimed Count','Deleted At','Deleted By','Metadata JSON']
+};
+
+function doGet(e){
+  try{
+    const p=(e&&e.parameter)||{};
+    const action=String(p.action||'health');
+    let payload;
+    if(action==='health'||action==='ping'){
+      payload={ok:true,service:"Matt's Square App Live Backend",appVersion:APP_VERSION,version:BACKEND_VERSION,capabilities:['claimSquares','releaseSquares','uniqueNames','metadata']};
+    }else if(action==='board'){
+      payload=getPublicBoardObject_(String(p.token||''));
+    }else{
+      payload={ok:false,error:'UNKNOWN_ACTION',appVersion:APP_VERSION,version:BACKEND_VERSION};
+    }
+    return respond_(payload,String(p.callback||''));
+  }catch(err){
+    return respond_({ok:false,error:String(err),appVersion:APP_VERSION,version:BACKEND_VERSION},String((e&&e.parameter&&e.parameter.callback)||''));
+  }
+}
+
+function doPost(e){
+  try{
+    const b=parseRequestBody_(e);
+    const action=String(b.action||'');
+    if(action==='saveBoard'){
+      const incoming=b.board&&typeof b.board==='object'?b.board:{};
+      const board=Object.assign({},incoming,{
+        owner:b.owner||incoming.owner||'Matt',
+        publicPath:b.publicPath||incoming.publicPath||''
+      });
+      return json_(saveBoardObject_(board));
+    }
+    if(action==='claimSquares'||action==='claimSquare'){if(action==='claimSquare')b.squareIndexes=[b.squareIndex];return json_(claimSquaresObject_(b));}
+    if(action==='releaseSquares')return json_(releaseSquaresObject_(b));
+    if(action==='listBoards')return json_(listBoardsObject_(b.owner||''));
+    if(action==='deleteBoard')return json_(deleteBoardObject_(b));
+    return json_({ok:false,error:'UNKNOWN_ACTION',appVersion:APP_VERSION,version:BACKEND_VERSION});
+  }catch(err){
+    return json_({ok:false,error:String(err),appVersion:APP_VERSION,version:BACKEND_VERSION});
+  }
+}
+
+function parseRequestBody_(e){
+  let body={};
+  const raw=(e&&e.postData&&e.postData.contents)||'';
+  if(raw){
+    try{body=JSON.parse(raw);}catch(_){body={};}
+  }
+  if(!body.action&&e&&e.parameter){
+    const p=e.parameter;
+    let board={};
+    if(p.board){
+      try{board=JSON.parse(String(p.board));}catch(_){board={};}
+    }
+    body={
+      action:String(p.action||''),
+      board:board,
+      token:String(p.token||''),
+      playerName:String(p.playerName||''),
+      playerColor:String(p.playerColor||''),
+      requestId:String(p.requestId||''),
+      squareIndexes:parseIndexes_(p.squareIndexes),
+      owner:String(p.owner||''),
+      publicPath:String(p.publicPath||''),
+      boardId:String(p.boardId||''),
+      deletedBy:String(p.deletedBy||''),
+      claimKey:String(p.claimKey||''),claimRequestId:String(p.claimRequestId||''),squareIndex:p.squareIndex
+    };
+  }
+  return body;
+}
+
+function setupMattSquareBackend(){
+  const ss=ss_();
+  Object.keys(SHEETS).forEach(name=>{
+    let sh=ss.getSheetByName(name);
+    if(!sh)sh=ss.insertSheet(name);
+    ensureHeaders_(sh,SHEETS[name]);
+  });
+  return {ok:true,spreadsheetId:ss.getId(),sheets:Object.keys(SHEETS),appVersion:APP_VERSION,version:BACKEND_VERSION};
+}
+
+function ensureHeaders_(sh,headers){
+  if(sh.getLastRow()===0){
+    sh.getRange(1,1,1,headers.length).setValues([headers]);
+    sh.setFrozenRows(1);
+    return;
+  }
+  const current=sh.getRange(1,1,1,Math.max(sh.getLastColumn(),headers.length)).getValues()[0];
+  for(let i=0;i<headers.length;i++){
+    if(!current[i])sh.getRange(1,i+1).setValue(headers[i]);
+  }
+  sh.setFrozenRows(1);
+}
+
+function saveBoard_(b){return json_(saveBoardObject_(b));}
+function saveBoardObject_(b){
+  if(!b.boardId||!b.shareToken)throw new Error('boardId and shareToken required');
+  if(!Array.isArray(b.board)||b.board.length!==100)throw new Error('INVALID_BOARD');
+  const name=String(b.gameName||'').trim();if(!name)throw new Error('BOARD_NAME_REQUIRED');
+  const lock=LockService.getScriptLock();lock.waitLock(10000);
+  try{
+    setupMattSquareBackend();const sh=ss_().getSheetByName('Boards');
+    const row=findRow_(sh,1,b.boardId),tokenRow=findRow_(sh,6,b.shareToken);
+    if(tokenRow&&tokenRow!==row)throw new Error('BOARD_TOKEN_IN_USE');
+    const all=sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,13).getValues():[];
+    if(all.some((r,i)=>i+2!==row&&boardNameKey_(r[1])===boardNameKey_(name)))throw new Error('DUPLICATE_BOARD_NAME');
+    const prior=row?sh.getRange(row,1,1,13).getValues()[0]:null;
+    if(prior&&String(prior[5])!==String(b.shareToken))throw new Error('BOARD_ID_IN_USE');
+    if(prior&&isLockedValues_(prior)){
+      const meta=safeParse_(prior[12],{}),oldBoard=safeParse_(prior[4],[]);
+      const matches=oldBoard.length===100&&b.board.every((c,i)=>String(c&&c.player||'')===String(oldBoard[i]&&oldBoard[i].player||'')&&String(c&&c.imgRef||'')===String(oldBoard[i]&&oldBoard[i].imgRef||''));
+      if(matches&&validNumbers_(meta.topNums).length!==10&&validNumbers_(b.topNums).length===10&&validNumbers_(b.leftNums).length===10){
+        prior[12]=JSON.stringify(Object.assign({},meta,{topNums:validNumbers_(b.topNums),leftNums:validNumbers_(b.leftNums),gameDate:b.gameDate||'',shareCode:b.shareCode||'',locked:true,lockedAt:meta.lockedAt||b.lockedAt||null}));
+        sh.getRange(row,13).setValue(prior[12]);
+      }
+      return {ok:true,board:boardResponse_(prior),boardId:b.boardId,unchanged:true,version:BACKEND_VERSION};
+    }
+    const previous=prior?safeParse_(prior[4],[]):[];
+    const board=b.board.map((c,i)=>mergeSavedCell_(previous[i],c,i));
+    const now=new Date(),claimed=board.filter(isClaimed_).length,final=!!(b.locked||b.final);
+    if(final&&claimed!==100)throw new Error('CANNOT_LOCK_INCOMPLETE_BOARD');
+    const meta=Object.assign({},prior?safeParse_(prior[12],{}):{}, {gameDate:b.gameDate||'',shareCode:b.shareCode||'',topNums:validNumbers_(b.topNums),leftNums:validNumbers_(b.leftNums),locked:final,lockedAt:final?(b.lockedAt||now.toISOString()):null});
+    if(final&&(meta.topNums.length!==10||meta.leftNums.length!==10))throw new Error('NUMBER_ROWS_REQUIRED');
+    const path=String(b.publicPath||PUBLIC_BOARD_URL+encodeURIComponent(b.shareToken));
+    const values=[String(b.boardId),name,final?'LOCKED':'OPEN',Math.max(0,Number(b.cost)||0),JSON.stringify(board),String(b.shareToken),path,prior?prior[7]:(b.createdAt||now),now,b.owner||'Matt',final,claimed,JSON.stringify(meta)];
+    if(row)sh.getRange(row,1,1,13).setValues([values]);else sh.appendRow(values);
+    upsertShare_(b.boardId,b.shareToken,path,now);
+    return {ok:true,boardId:b.boardId,shareToken:b.shareToken,publicPath:path,claimedCount:claimed,operation:row?'update':'create',board:boardResponse_(values),version:BACKEND_VERSION};
+  }finally{lock.releaseLock()}
+}
+
+function getPublicBoard_(token){return json_(getPublicBoardObject_(token));}
+function getPublicBoardObject_(token){
+  if(!token)return {ok:false,error:'TOKEN_REQUIRED',appVersion:APP_VERSION,version:BACKEND_VERSION};
+  setupMattSquareBackend();
+  const sh=ss_().getSheetByName('Boards');
+  const row=findBoardRow_(sh,token);
+  if(!row)return {ok:false,error:'BOARD_NOT_FOUND',appVersion:APP_VERSION,version:BACKEND_VERSION};
+  const v=sh.getRange(row,1,1,13).getValues()[0];
+  if(String(v[2]).toUpperCase()==='CLOSED')return {ok:false,error:'BOARD_CLOSED',appVersion:APP_VERSION,version:BACKEND_VERSION};
+  touchShare_(token);
+  return {ok:true,board:boardResponse_(v),appVersion:APP_VERSION,version:BACKEND_VERSION};
+}
+
+function claimSquares_(b){return json_(claimSquaresObject_(b));}
+function claimSquaresObject_(b){
+  const token=String(b.token||''),name=String(b.playerName||'').trim(),requestId=String(b.requestId||'');
+  const indexes=normalizeIndexes_(b.squareIndexes);
+  if(!token||!name||!requestId||!indexes.length||indexes.some(i=>i<0||i>99))throw new Error('INVALID_PICK');
+  const lock=LockService.getScriptLock();lock.waitLock(10000);
+  try{
+    setupMattSquareBackend();const sh=ss_().getSheetByName('Boards'),row=findBoardRow_(sh,token);
+    if(!row)throw new Error('BOARD_NOT_FOUND');
+    const v=sh.getRange(row,1,1,13).getValues()[0];if(isLockedValues_(v)||String(v[2]).toUpperCase()!=='OPEN')throw new Error('BOARD_NOT_OPEN');
+    const board=safeParse_(v[4],[]);if(board.length!==100)throw new Error('INVALID_BOARD');
+    const claimHash=b.claimKey?keyHash_(b.claimKey):'',conflicts=[],available=[];
+    indexes.forEach(i=>{const c=board[i]||{};
+      if(isClaimed_(c)){if(c.claimRequestId!==requestId||c.player!==name||(c._claimHash||'')!==claimHash)conflicts.push(i)}else available.push(i);
+    });
+    if(conflicts.length)return {ok:false,error:'SQUARE_ALREADY_CLAIMED',conflicts};
+    const now=new Date();
+    const existing=board.find(c=>c&&String(c.player||'').trim().toLowerCase()===name.toLowerCase());
+    const color=existing&&existing.color||(/^#[0-9a-f]{6}$/i.test(String(b.playerColor))?b.playerColor:'#219a12');
+    available.forEach(i=>{board[i]={slot:i+1,player:name,color,time:now.toISOString(),claimRequestId:requestId,_claimHash:claimHash};appendPick_(v[0],i,name,color,requestId,now)});
+    v[4]=JSON.stringify(board);v[8]=now;v[11]=board.filter(isClaimed_).length;
+    sh.getRange(row,1,1,13).setValues([v]);
+    return {ok:true,claimed:indexes,claimedCount:v[11],boardFull:v[11]===100,undoSupported:!!claimHash,repeated:!available.length,board:boardResponse_(v),version:BACKEND_VERSION};
+  }finally{lock.releaseLock()}
+}
+function releaseSquaresObject_(b){
+  const indexes=normalizeIndexes_(b.squareIndexes),claimId=String(b.claimRequestId||''),name=String(b.playerName||'').trim();
+  if(!b.token||!b.claimKey||!claimId||!name||!indexes.length||indexes.some(i=>i<0||i>99))throw new Error('INVALID_UNDO');
+  const hash=keyHash_(b.claimKey),lock=LockService.getScriptLock();lock.waitLock(10000);
+  try{
+    setupMattSquareBackend();const sh=ss_().getSheetByName('Boards'),row=findBoardRow_(sh,String(b.token));if(!row)throw new Error('BOARD_NOT_FOUND');
+    const v=sh.getRange(row,1,1,13).getValues()[0];if(isLockedValues_(v)||String(v[2]).toUpperCase()!=='OPEN')throw new Error('BOARD_NOT_OPEN');
+    const board=safeParse_(v[4],[]);if(board.length!==100)throw new Error('INVALID_BOARD');
+    if(indexes.some(i=>{const c=board[i]||{};return !(c.cleared&&c.releasedClaimRequestId===claimId&&c._releasedHash===hash)&&!(c.player===name&&c.claimRequestId===claimId&&c._claimHash===hash)}))throw new Error('UNDO_CONFLICT');
+    const now=new Date();indexes.forEach(i=>{board[i]={slot:i+1,player:null,color:null,imgRef:null,time:now.toISOString(),cleared:true,clearedPlayer:name,releasedClaimRequestId:claimId,_releasedHash:hash}});
+    const meta=safeParse_(v[12],{});meta.topNums=[];meta.leftNums=[];meta.locked=false;
+    v[4]=JSON.stringify(board);v[8]=now;v[11]=board.filter(isClaimed_).length;v[12]=JSON.stringify(meta);sh.getRange(row,1,1,13).setValues([v]);
+    const picks=ss_().getSheetByName('Picks');if(picks.getLastRow()>1){const rows=picks.getRange(2,1,picks.getLastRow()-1,10).getValues();let changed=false;rows.forEach(r=>{if(String(r[1])===String(v[0])&&String(r[8])===claimId&&indexes.includes(Number(r[2]))){r[9]='NO';changed=true}});if(changed)picks.getRange(2,1,rows.length,10).setValues(rows)}
+    return {ok:true,released:indexes,board:boardResponse_(v),version:BACKEND_VERSION};
+  }finally{lock.releaseLock()}
+}
+
+function listBoards_(owner){return json_(listBoardsObject_(owner));}
+function listBoardsObject_(owner){
+  setupMattSquareBackend();
+  const sh=ss_().getSheetByName('Boards');
+  if(sh.getLastRow()<2)return {ok:true,boards:[],appVersion:APP_VERSION,version:BACKEND_VERSION};
+  const rows=sh.getRange(2,1,sh.getLastRow()-1,12).getValues();
+  const out=rows.filter(r=>!owner||String(r[9])===String(owner)).map(r=>({boardId:r[0],gameName:r[1],status:r[2],cost:r[3],shareToken:r[5],publicPath:r[6],updatedAt:r[8],final:!!r[10],claimedCount:Number(r[11]||0)}));
+  return {ok:true,boards:out,appVersion:APP_VERSION,version:BACKEND_VERSION};
+}
+
+function deleteBoard_(b){return json_(deleteBoardObject_(b));}
+function deleteBoardObject_(b){
+  const boardId=String((b&&b.boardId)||'').trim();
+  const token=String((b&&b.token)||'').trim();
+  if(!boardId&&!token)throw new Error('boardId or token required');
+  const lock=LockService.getScriptLock();
+  lock.waitLock(10000);
+  try{
+    setupMattSquareBackend();
+    const ss=ss_();
+    const boards=ss.getSheetByName('Boards');
+    let row=boardId?findRow_(boards,1,boardId):0;
+    if(!row&&token)row=findRow_(boards,6,token);
+    if(!row){
+      return {ok:true,deleted:false,alreadyDeleted:true,boardId:boardId,appVersion:APP_VERSION,version:BACKEND_VERSION};
+    }
+    const fullValues=boards.getRange(row,1,1,13).getValues()[0];
+    const values=fullValues.slice(0,12);
+    const actualBoardId=String(values[0]);
+    const actualToken=String(values[5]);
+    const now=new Date();
+    const deletedBy=String((b&&b.deletedBy)||'Matt');
+    ss.getSheetByName('Deleted_Boards').appendRow(values.concat([now,deletedBy,fullValues[12]||'']));
+    boards.deleteRow(row);
+
+    const shares=ss.getSheetByName('Share_Links');
+    const shareRow=actualToken?findRow_(shares,2,actualToken):findRow_(shares,1,actualBoardId);
+    if(shareRow){
+      shares.getRange(shareRow,4).setValue('NO');
+      shares.getRange(shareRow,7).setValue(now);
+      shares.getRange(shareRow,10).setValue('Deleted by '+deletedBy+'; recoverable in Deleted_Boards');
+    }
+
+    const picks=ss.getSheetByName('Picks');
+    if(picks.getLastRow()>=2){
+      const pickRows=picks.getRange(2,1,picks.getLastRow()-1,10).getValues();
+      let changed=false;
+      pickRows.forEach(r=>{
+        if(String(r[1])===actualBoardId&&String(r[9]).toUpperCase()!=='NO'){
+          r[9]='NO';
+          changed=true;
+        }
+      });
+      if(changed)picks.getRange(2,1,pickRows.length,10).setValues(pickRows);
+    }
+    return {ok:true,deleted:true,archived:true,boardId:actualBoardId,shareToken:actualToken,appVersion:APP_VERSION,version:BACKEND_VERSION};
+  }finally{
+    lock.releaseLock();
+  }
+}
+
+function boardResponse_(v){
+  const meta=safeParse_(v[12],{}),board=safeParse_(v[4],[]).map(c=>{const out=Object.assign({},c);delete out._claimHash;delete out._releasedHash;return out});
+  return {boardId:v[0],gameName:v[1],status:v[2],cost:v[3],board,shareToken:v[5],publicPath:v[6],final:!!v[10],locked:isLockedValues_(v),claimedCount:Number(v[11]||0),claimed:Number(v[11]||0),updated:v[8],gameDate:meta.gameDate||'',shareCode:meta.shareCode||'',topNums:validNumbers_(meta.topNums),leftNums:validNumbers_(meta.leftNums),lockedAt:meta.lockedAt||null};
+}
+function boardNameKey_(name){return String(name||'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ')}
+function isClaimed_(c){return !!(c&&(c.player||c.img||c.imgRef))}
+function isLockedValues_(v){return !!v[10]||String(v[2]).toUpperCase()==='LOCKED'||!!safeParse_(v[12],{}).locked}
+function validNumbers_(a){return Array.isArray(a)&&a.length===10&&a.every(n=>Number.isInteger(+n)&&+n>=0&&+n<10)&&new Set(a.map(Number)).size===10?a.map(Number):[]}
+function keyHash_(value){return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,String(value)))}
+function findBoardRow_(sh,token){
+  const row=findRow_(sh,6,token);if(row)return row;
+  if(sh.getLastRow()<2)return 0;const rows=sh.getRange(2,1,sh.getLastRow()-1,13).getValues();
+  const at=rows.findIndex(r=>String(safeParse_(r[12],{}).shareCode||'').toUpperCase()===String(token).toUpperCase());return at<0?0:at+2;
+}
+function mergeSavedCell_(prior,incoming,i){
+  const raw=incoming||{},r={slot:i+1,player:raw.player?String(raw.player):null,color:raw.color||null,imgRef:raw.imgRef||null,time:raw.time||null};
+  if(raw.cleared){r.cleared=true;r.clearedPlayer=raw.clearedPlayer||null}if(raw.img)r.img=raw.img;
+  if(!prior)return r;const l=prior,lt=new Date(l.time||0).getTime()||0,rt=new Date(r.time||0).getTime()||0;
+  if(l.imgRef)return l;
+  if(l.player){if(r.player){if(r.player===l.player)return l;return lt&&rt&&rt<lt?r:l}if(r.cleared&&r.clearedPlayer===l.player&&rt>lt)return r;return l}
+  if(l.cleared){if(r.player)return r.player===l.clearedPlayer&&!(rt>lt)?l:r;if(r.imgRef)return rt>lt?r:l;return r.cleared&&rt>lt?r:l}
+  return isClaimed_(r)||r.cleared?r:l;
+}
+
+function appendPick_(boardId,i,name,color,requestId,now){
+  ss_().getSheetByName('Picks').appendRow(['PICK-'+Utilities.getUuid().slice(0,8).toUpperCase(),boardId,i,name,color,'CLAIM',now,'PUBLIC_LINK',requestId,'YES']);
+}
+
+function pickRequestExists_(boardId,index,requestId){
+  if(!requestId)return false;
+  const sh=ss_().getSheetByName('Picks');
+  if(sh.getLastRow()<2)return false;
+  const rows=sh.getRange(2,1,sh.getLastRow()-1,10).getValues();
+  return rows.some(r=>String(r[1])===String(boardId)&&Number(r[2])===Number(index)&&String(r[8])===String(requestId)&&String(r[9]).toUpperCase()!=='NO');
+}
+
+function upsertShare_(boardId,token,path,now){
+  const sh=ss_().getSheetByName('Share_Links');
+  const row=findRow_(sh,2,token);
+  if(row){
+    sh.getRange(row,1).setValue(boardId);
+    sh.getRange(row,3).setValue(path);
+    sh.getRange(row,4).setValue('YES');
+    sh.getRange(row,7).setValue(now);
+  }else{
+    sh.appendRow([boardId,token,path,'YES','',now,now,0,'','']);
+  }
+}
+
+function touchShare_(token){
+  const sh=ss_().getSheetByName('Share_Links');
+  const row=findRow_(sh,2,token);
+  if(row){
+    const enabled=String(sh.getRange(row,4).getValue()||'YES').toUpperCase();
+    if(enabled==='NO')return;
+    const views=Number(sh.getRange(row,8).getValue()||0)+1;
+    sh.getRange(row,8).setValue(views);
+    sh.getRange(row,9).setValue(new Date());
+  }
+}
+
+function parseIndexes_(value){
+  if(Array.isArray(value))return value;
+  const text=String(value||'').trim();
+  if(!text)return [];
+  if(text.charAt(0)==='['){
+    try{return JSON.parse(text);}catch(_){}
+  }
+  return text.split(',').filter(Boolean).map(Number);
+}
+
+function normalizeIndexes_(value){
+  const indexes=parseIndexes_(value).map(Number).filter(Number.isFinite).map(Math.trunc);
+  return indexes.filter((n,i,a)=>a.indexOf(n)===i);
+}
+
+function findRow_(sh,col,value){
+  if(sh.getLastRow()<2)return 0;
+  const vals=sh.getRange(2,col,sh.getLastRow()-1,1).getValues();
+  for(let i=0;i<vals.length;i++)if(String(vals[i][0])===String(value))return i+2;
+  return 0;
+}
+
+function safeParse_(s,fallback){try{return JSON.parse(String(s||''));}catch(_){return fallback;}}
+function ss_(){const id=PropertiesService.getScriptProperties().getProperty('MASTER_SPREADSHEET_ID')||FALLBACK_SPREADSHEET_ID;return SpreadsheetApp.openById(id);}
+function json_(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);}
+function respond_(o,callback){
+  const cb=String(callback||'').trim();
+  if(cb&&/^[A-Za-z_$][A-Za-z0-9_$\.]*$/.test(cb)){
+    return ContentService.createTextOutput(cb+'('+JSON.stringify(o)+');').setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return json_(o);
+}

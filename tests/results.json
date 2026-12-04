@@ -1,0 +1,261 @@
+{
+  "date": "2026-12-04",
+  "version": "MSA v1.10.0",
+  "environment": "Actual frontend + actual Apps Script code in JSDOM/native canvas/fake-indexeddb and in-memory Spreadsheet/Lock harness. Not production or physical device testing.",
+  "passed": 63,
+  "failed": 0,
+  "tests": [
+    {
+      "name": "Backend health advertises release and uniqueness support",
+      "status": "PASS"
+    },
+    {
+      "name": "Backend ping remains compatible with older clients",
+      "status": "PASS"
+    },
+    {
+      "name": "Server creates a board under a lock",
+      "status": "PASS"
+    },
+    {
+      "name": "Server rejects duplicate names with whitespace and letter-case differences",
+      "status": "PASS"
+    },
+    {
+      "name": "Server rejects Unicode-equivalent duplicate names",
+      "status": "PASS"
+    },
+    {
+      "name": "Updating the same board does not count as duplicate name",
+      "status": "PASS"
+    },
+    {
+      "name": "A second board cannot reuse a share token",
+      "status": "PASS"
+    },
+    {
+      "name": "A different share token cannot overwrite an existing board ID",
+      "status": "PASS"
+    },
+    {
+      "name": "Batch claim saves all picks and returns the updated board",
+      "status": "PASS"
+    },
+    {
+      "name": "Claim retry is idempotent and does not add duplicate pick records",
+      "status": "PASS"
+    },
+    {
+      "name": "Public board response never exposes private Undo hashes",
+      "status": "PASS"
+    },
+    {
+      "name": "Claim with a conflicting square cannot overwrite or partly fill a batch",
+      "status": "PASS"
+    },
+    {
+      "name": "Photo-reference squares count as occupied on the server",
+      "status": "PASS"
+    },
+    {
+      "name": "Invalid and out-of-range pick requests are rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Undo cannot release another action using only a player name",
+      "status": "PASS"
+    },
+    {
+      "name": "Undo releases exactly the saved batch and keeps other players",
+      "status": "PASS"
+    },
+    {
+      "name": "Undo retry is idempotent",
+      "status": "PASS"
+    },
+    {
+      "name": "A stale Undo cannot clear a newer claim in the same square",
+      "status": "PASS"
+    },
+    {
+      "name": "An old owner upload cannot resurrect an undone guest pick",
+      "status": "PASS"
+    },
+    {
+      "name": "Server save merges concurrent guest picks instead of replacing them",
+      "status": "PASS"
+    },
+    {
+      "name": "Completed board metadata and number permutations survive backend round trip",
+      "status": "PASS"
+    },
+    {
+      "name": "Locked board rejects guest picks and Undo",
+      "status": "PASS"
+    },
+    {
+      "name": "Old save cannot unlock or replace a completed board",
+      "status": "PASS"
+    },
+    {
+      "name": "Incomplete boards cannot be marked complete",
+      "status": "PASS"
+    },
+    {
+      "name": "Server rejects invalid number rows before completing a board",
+      "status": "PASS"
+    },
+    {
+      "name": "Guest interface has Undo, Random and Save Board without Confirm Picks",
+      "status": "PASS"
+    },
+    {
+      "name": "Guest must enter a name before any automatic save",
+      "status": "PASS"
+    },
+    {
+      "name": "Guest tap saves immediately through the actual backend batch endpoint",
+      "status": "PASS"
+    },
+    {
+      "name": "Guest Undo clears its own pick and permits a replacement random pick",
+      "status": "PASS"
+    },
+    {
+      "name": "Random batch uses different rows and columns when feasible",
+      "status": "PASS"
+    },
+    {
+      "name": "Guest Undo removes the complete random action in one operation",
+      "status": "PASS"
+    },
+    {
+      "name": "Rapid taps serialize saves without losing either pick",
+      "status": "PASS"
+    },
+    {
+      "name": "Save Board stores a verified shared viewer copy locally",
+      "status": "PASS"
+    },
+    {
+      "name": "Saving the same shared board twice updates one record",
+      "status": "PASS"
+    },
+    {
+      "name": "A shared save refuses a different token with the same board name",
+      "status": "PASS"
+    },
+    {
+      "name": "Network failure preserves an unsaved action and offers Retry Save",
+      "status": "PASS"
+    },
+    {
+      "name": "Retry Save persists the action once, then clears the outbox",
+      "status": "PASS"
+    },
+    {
+      "name": "Persisted guest history contains Undo proof only on the guest device",
+      "status": "PASS"
+    },
+    {
+      "name": "Unsupported Undo action is reported without deleting saved picks",
+      "status": "PASS"
+    },
+    {
+      "name": "Backend conflict during a manual pick does not overwrite another player",
+      "status": "PASS"
+    },
+    {
+      "name": "Random layout avoids occupied squares and has no duplicate indices",
+      "status": "PASS"
+    },
+    {
+      "name": "Ten random picks form a row/column matching over 100 trials",
+      "status": "PASS"
+    },
+    {
+      "name": "Later random picks account for the same player’s existing rows/columns",
+      "status": "PASS"
+    },
+    {
+      "name": "Random matching finds a perfect spread on a board where greedy choices can fail",
+      "status": "PASS"
+    },
+    {
+      "name": "Crowded-board random picker chooses the least-repeat row/column layout",
+      "status": "PASS"
+    },
+    {
+      "name": "More than ten random picks balance unavoidable row/column reuse",
+      "status": "PASS"
+    },
+    {
+      "name": "One hundred random picks complete within a practical computation time",
+      "status": "PASS"
+    },
+    {
+      "name": "Owner save checks names and writes a new unique board",
+      "status": "PASS"
+    },
+    {
+      "name": "Owner duplicate local name is blocked before saving",
+      "status": "PASS"
+    },
+    {
+      "name": "Owner duplicate remote name is blocked and its link is not shared",
+      "status": "PASS"
+    },
+    {
+      "name": "Photo import refuses an existing name rather than inventing a suffixed duplicate",
+      "status": "PASS"
+    },
+    {
+      "name": "Guest save action calls only the backend’s supported plural claim action",
+      "status": "PASS"
+    },
+    {
+      "name": "Each function is defined once; old replacement implementations are removed",
+      "status": "PASS"
+    },
+    {
+      "name": "Locks are released after failures as well as successful mutations",
+      "status": "PASS"
+    },
+    {
+      "name": "Verified Save rejects a remote duplicate before creating a local record",
+      "status": "PASS"
+    },
+    {
+      "name": "Both public entry pages contain the exact same implementation",
+      "status": "PASS"
+    },
+    {
+      "name": "Service worker cache matches the release and caches the app icon",
+      "status": "PASS"
+    },
+    {
+      "name": "A lost response after server commit remains pending instead of claiming success",
+      "status": "PASS"
+    },
+    {
+      "name": "Retry after a lost response verifies the same claim without duplicate history or records",
+      "status": "PASS"
+    },
+    {
+      "name": "That retried claim is still reversible with Undo",
+      "status": "PASS"
+    },
+    {
+      "name": "Locked boards with missing number metadata do not draw new random numbers",
+      "status": "PASS"
+    },
+    {
+      "name": "Export refuses a completed board with missing original number rows",
+      "status": "PASS"
+    },
+    {
+      "name": "Legacy completed metadata can be restored from a matching original board without changing picks",
+      "status": "PASS"
+    }
+  ]
+}
