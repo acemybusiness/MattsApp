@@ -1,0 +1,29 @@
+// No user photograph is stored in this repository. Optionally supply one locally:
+// node photo-alignment.cjs /absolute/path/to/Thanksgiving-photo.jpg
+const {setup}=require('./dom-harness.cjs');
+const {createCanvas,loadImage}=require('@napi-rs/canvas');
+const assert=require('node:assert/strict');
+(async()=>{
+ const h=await setup();
+ const canvas=createCanvas(1000,1000),ctx=canvas.getContext('2d');
+ ctx.fillStyle='#ddd';ctx.fillRect(0,0,1000,1000);
+ const point=(r,c)=>({x:c*99+Math.sin(r*Math.PI/10)*18,y:r*99+Math.sin(c*Math.PI/10)*10});
+ ctx.strokeStyle='#222';ctx.lineWidth=4;
+ for(let r=0;r<=10;r++){ctx.beginPath();for(let c=0;c<=10;c++){const p=point(r,c);c?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)}ctx.stroke()}
+ for(let c=0;c<=10;c++){ctx.beginPath();for(let r=0;r<=10;r++){const p=point(r,c);r?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)}ctx.stroke()}
+ const open=[5,8,16,32,50,51,62,70,89,92,96];
+ ctx.fillStyle='#222';ctx.font='20px Arial';for(let i=0;i<100;i++){if(open.includes(i+1))continue;const p=point(Math.floor(i/10)+.5,i%10+.15);ctx.fillText('Name',p.x,p.y)}
+ h.w.__ctx=ctx;h.w.__pixels=ctx.getImageData(0,0,1000,1000);h.e('straightenPhotoGrid(__ctx,__pixels)');
+ const cell=createCanvas(100,100),cc=cell.getContext('2d');h.w.__cell=cc;
+ const detected=[];for(let i=0;i<100;i++){cc.drawImage(canvas,i%10*100,Math.floor(i/10)*100,100,100,0,0,100,100);if(h.e('cellLooksBlank(__cell)'))detected.push(i+1)}
+ assert.deepEqual(detected,open);console.log('PASS curved grid preserves all 89 names and 11 open squares');
+ cc.fillStyle='#ddd';cc.fillRect(0,0,100,100);cc.strokeStyle='#e6c400';cc.lineWidth=12;cc.beginPath();cc.moveTo(15,0);cc.lineTo(45,100);cc.stroke();assert(h.e('cellLooksBlank(__cell)'));cc.fillStyle='#222';cc.font='22px Arial';cc.fillText('Sam',20,55);assert(!h.e('cellLooksBlank(__cell)'));console.log('PASS yellow marker is ignored while overlaid names remain occupied');
+ if(process.argv[2]){
+ h.w.__photo=await loadImage(process.argv[2]);const {width,height}=h.w.__photo;
+ // Pre-size canvas bridges before contexts are acquired by the real frontend.
+ for(const [id,w,ht]of [['ocrSourceCanvas',width,height],['ocrWorkCanvas',1000,1000],['ocrCellCanvas',100,100]]){const c=h.w.document.getElementById(id);c.width=w;c.height=ht}
+ h.e('ocrState.img=__photo;ocrState.quad=[{x:145,y:428},{x:1051,y:415},{x:1103,y:1034},{x:158,y:1117}];scanPhotoSquares()');
+ const actual=Array.from(h.e('ocrState.review.map((v,i)=>v?null:i+1).filter(Boolean)'));assert.deepEqual(actual,open);console.log('PASS supplied Thanksgiving photo: 89 filled, 11 open, exact square positions');
+ }
+ h.dom.window.close();
+})().catch(e=>{console.error(e);process.exit(1)});

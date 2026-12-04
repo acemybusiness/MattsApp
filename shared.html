@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Matt's Square App — MSA v1.10.1</title>
-<meta name="app-version" content="MSA v1.10.1">
+<title>Matt's Square App — MSA v1.10.2</title>
+<meta name="app-version" content="MSA v1.10.2">
 <link rel="icon" type="image/png" href="./msa-logo.png" />
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#071321">
 <link rel="apple-touch-icon" href="msa-logo.png">
 <style id="msa-v1-styles">
-/* MSA v1.10.1 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+/* MSA v1.10.2 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -584,7 +584,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const APP_VERSION='MSA v1.10.1';
+const APP_VERSION='MSA v1.10.2';
 const $=id=>document.getElementById(id);
 const STORE_KEY='square_up_saved_v6';
 const AUTO_KEY='square_up_auto_current_v6';
@@ -1639,18 +1639,23 @@ function cellLooksBlank(ctx){
   const edge=7,size=100-edge*2,data=ctx.getImageData(edge,edge,size,size).data;
   const pixels=size*size,levels=new Uint8Array(pixels),histogram=new Uint32Array(256);
   let saturation=0;
+  const marker=new Uint8Array(pixels);
   for(let i=0;i<pixels;i++){
     const offset=i*4,r=data[offset],g=data[offset+1],b=data[offset+2],max=Math.max(r,g,b);
     const lum=Math.round(.299*r+.587*g+.114*b);
     levels[i]=lum;histogram[lum]++;
-    if(max)saturation+=(max-Math.min(r,g,b))/max;
+    // Yellow highlighter crosses open squares on handwritten boards.
+    marker[i]=r>110&&g>90&&b<Math.min(r,g)*.78?1:0;
+    if(max&&!marker[i])saturation+=(max-Math.min(r,g,b))/max;
   }
   if(saturation/pixels>.28)return false;
   let median=0,seen=0;
   while((seen+=histogram[median])<pixels/2)median++;
   if(median<105)return false;
   let ink=0,strongInk=0;
-  for(const level of levels){
+  for(let i=0;i<levels.length;i++){
+    if(marker[i])continue;
+    const level=levels[i];
     if(median-level>=26)ink++;
     if(median-level>=45)strongInk++;
   }
@@ -1778,7 +1783,48 @@ function buildRectifiedBoard(projection){
     }
   }
   ctx.putImageData(rectified,0,0);
+  straightenPhotoGrid(ctx,rectified);
   return out;
+}
+// Follow the printed lines after perspective correction. Curled paper does not
+// have evenly spaced rows in a photograph, even when its four corners align.
+function straightenPhotoGrid(ctx,image){
+  const size=image.width,data=image.data,step=size/10;
+  const darkness=(x,y)=>{const p=(clamp(y,0,size-1)*size+clamp(x,0,size-1))*4;return Math.min(data[p],data[p+1],data[p+2])<95?1:0};
+  function linePosition(horizontal,line,along){
+    const expected=line*step,center=along*step;
+    const radius=32;
+    let best=expected,bestScore=0;
+    for(let offset=-radius;offset<=radius;offset++){
+      const candidate=Math.round(clamp(expected+offset,0,size-1));
+      let hits=0,total=0;
+      // Sample on both sides of the crossing, skipping the perpendicular line.
+      for(let t=-45;t<=45;t++){
+        if(Math.abs(t)<9||center+t<0||center+t>=size)continue;
+        for(let d=-1;d<=1;d++){
+          const x=horizontal?Math.round(center+t):candidate+d;
+          const y=horizontal?candidate+d:Math.round(center+t);
+          hits+=darkness(x,y);total++;
+        }
+      }
+      const score=hits/Math.max(total,1)-Math.abs(offset)*.0015;
+      if(score>bestScore){bestScore=score;best=candidate}
+    }
+    return bestScore>.28?best:clamp(expected,0,size-1);
+  }
+  const mesh=Array.from({length:11},(_,r)=>Array.from({length:11},(_,c)=>({x:linePosition(false,c,r),y:linePosition(true,r,c)})));
+  const output=ctx.createImageData(size,size),dest=output.data;
+  for(let r=0;r<10;r++)for(let c=0;c<10;c++){
+    const tl=mesh[r][c],tr=mesh[r][c+1],bl=mesh[r+1][c],br=mesh[r+1][c+1];
+    for(let y=0;y<step;y++)for(let x=0;x<step;x++){
+      const u=(x+.5)/step,v=(y+.5)/step;
+      const sx=Math.round((1-v)*((1-u)*tl.x+u*tr.x)+v*((1-u)*bl.x+u*br.x));
+      const sy=Math.round((1-v)*((1-u)*tl.y+u*tr.y)+v*((1-u)*bl.y+u*br.y));
+      const from=(clamp(sy,0,size-1)*size+clamp(sx,0,size-1))*4,to=((r*step+y)*size+c*step+x)*4;
+      dest[to]=data[from];dest[to+1]=data[from+1];dest[to+2]=data[from+2];dest[to+3]=255;
+    }
+  }
+  ctx.putImageData(output,0,0);
 }
 function ocrCanvasPoint(evt){const canvas=$('ocrStageCanvas');const rect=canvas.getBoundingClientRect();const clientX=evt.clientX ?? (evt.touches&&evt.touches[0]?.clientX) ?? 0;const clientY=evt.clientY ?? (evt.touches&&evt.touches[0]?.clientY) ?? 0;return{x:(clientX-rect.left)*(canvas.width/rect.width),y:(clientY-rect.top)*(canvas.height/rect.height)}}
 function nearestOcrCorner(canvasPoint){if(!ocrState.img||!ocrState.quad)return-1;const stageQuad=ocrState.quad.map(imageToStage);let best=-1,bestD=99999;stageQuad.forEach((q,i)=>{const d=Math.hypot(q.x-canvasPoint.x,q.y-canvasPoint.y);if(d<bestD){bestD=d;best=i}});return bestD<=44?best:-1}

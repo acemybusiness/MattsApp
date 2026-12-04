@@ -1,12 +1,12 @@
 {
   "name": "matts-app-tests",
-  "version": "1.10.1",
+  "version": "1.10.2",
   "private": true,
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "test": "node features.cjs && node regression.cjs"
+    "test": "node features.cjs && node regression.cjs && node photo-alignment.cjs"
   },
   "dependencies": {
     "jsdom": "31.0.1",
