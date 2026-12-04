@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Matt's Square App — MSA v3.0.0</title>
-<meta name="app-version" content="MSA v3.0.0">
+<title>Matt's Square App — MSA v4.0.0</title>
+<meta name="app-version" content="MSA v4.0.0">
 <link rel="icon" type="image/png" href="./msa-logo.png" />
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#071321">
 <link rel="apple-touch-icon" href="msa-logo.png">
 <style id="msa-v1-styles">
-/* MSA v3.0.0 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+/* MSA v4.0.0 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -508,6 +508,9 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
 .matchupBoardFrame{width:100%;min-width:0}.boardAxisLabel{display:none;color:#ffe08b;font-weight:900;text-align:center;overflow-wrap:anywhere}
 .matchupBoardFrame.hasTeamLabels{display:grid;grid-template-columns:28px minmax(0,1fr);grid-template-rows:auto auto;gap:4px}.hasTeamLabels .topTeam{display:block;grid-column:2;grid-row:1;padding-left:9.09%;font-size:clamp(18px,4vw,32px)}.hasTeamLabels .leftTeam{display:flex;align-items:center;justify-content:center;grid-column:1;grid-row:2;writing-mode:vertical-rl;transform:rotate(180deg);font-size:clamp(16px,3.6vw,28px)}.hasTeamLabels>.boardShell{grid-column:2;grid-row:2;min-width:0;width:100%}
 .playerShareMode #matchupSetup{display:none}
+
+/* Remembered picks and checked quarter winners */
+#gameCheckPanel{padding:12px}.gameCheckRow{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.gameCheckRow label{flex:1;min-width:170px;font-weight:700}.gameCheckRow input{display:block;width:100%;margin-top:5px;color-scheme:dark}.gameCheckRow button{min-height:46px;font-weight:900}#gameChoices{width:100%;margin-top:8px}#gameCheckStatus{margin-top:8px;color:#e7eef8;font-size:14px}#quarterWinners{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}.quarterResult{background:#101f30;border:1px solid #d4a64a;border-radius:9px;padding:8px;color:#fff;font-size:14px}.quarterResult strong{color:#ffe08b}.quarterResult i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px}.cell{position:relative}.quarterBadges{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:space-around;justify-content:center;pointer-events:none;z-index:1;overflow:hidden;animation:quarterPulse 2.8s ease-in-out infinite;background:var(--winner-glow,#d4a64a)}.quarterBadges b{font:bold clamp(13px,3.2vw,34px) Arial;color:#fff;text-shadow:0 1px 2px #000}.cell>.name{position:relative;z-index:2}.cell.quarterWinner{outline:2px solid #ffe08b;outline-offset:-3px}#usualPickMessage{line-height:1.5;color:#f6fbff}#usualPickModal button{min-height:46px;font-weight:800}.usualActions{display:flex;gap:10px}.usualActions button{flex:1}@keyframes quarterPulse{0%,100%{opacity:.20}50%{opacity:.52}}@media(prefers-reduced-motion:reduce){.quarterBadges{animation:none;opacity:.32}}
 </style>
 </head>
 <body>
@@ -571,6 +574,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
         <div id="playerPickGrid" class="playerPickGrid combinedPickGrid"></div>
       </section>
       <section class="panel boardControlPanel"><div class="boardControlRow controlFour"><button id="selectToggle" class="secondary">Select</button><button id="actionToggle" class="blueAction">Add</button><button id="undoBtn" class="gold">Undo</button><button id="doneBtn" class="good saveNearBoard">Save</button></div></section>
+      <section class="panel" id="gameCheckPanel"><div class="gameCheckRow"><label for="scoreGameDate">NFL game date (optional)<input id="scoreGameDate" type="date"></label><button id="checkGameBtn" class="gold" type="button">🏈 Check Game</button></div><select id="gameChoices" aria-label="Choose the matching NFL game" hidden></select><div id="gameCheckStatus" role="status">Enter both teams, then Check Game. Without a date, checks the past 14 days.</div><div id="quarterWinners"></div></section>
       <div id="matchupBoardFrame" class="matchupBoardFrame"><div id="boardTopTeam" class="boardAxisLabel topTeam" aria-label="Team for top numbers"></div><div id="boardLeftTeam" class="boardAxisLabel leftTeam" aria-label="Team for left numbers"></div><div class="boardShell"><div id="board" class="boardGrid"></div></div></div>
       <div id="status" class="status" aria-hidden="true"></div>
       <section class="panel savedInlinePanel"><h3>Saved Boards</h3><div id="savedList" class="savedInlineList"></div></section>
@@ -583,6 +587,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
 <div id="loadModal" class="modal"><div class="modalBox"><button id="closeModal" class="secondary" style="float:right">Close</button><h2>Load Board</h2><div class="linkBoardBox"><label for="linkBoardInput">Open a board from your other device</label><div class="linkRow"><input id="linkBoardInput" type="url" inputmode="url" autocomplete="off" placeholder="Paste the board’s share link"><button id="linkBoardBtn" class="good" type="button">Open</button></div><p class="tiny">On the other device tap Share, copy the link, and paste it here. Both devices then stay in sync.</p></div><div id="modalSaved" class="savedList"></div></div></div>
 <div id="renameBoardModal" class="modal" aria-hidden="true"><div class="modalBox renameBoardBox"><h2>Board Name Changed</h2><p id="renameBoardMessage" class="renameBoardMessage"></p><div class="renameBoardActions"><button id="replaceBoardNameBtn" class="gold" type="button">Replace Saved Name</button><button id="startNewFromNameBtn" class="good" type="button">Start New Board</button><button id="cancelRenameBoardBtn" class="secondary" type="button">Cancel</button></div></div></div>
 <canvas id="exportCanvas" class="hiddenCanvas"></canvas><canvas id="ocrWorkCanvas" class="hiddenCanvas"></canvas><canvas id="ocrCellCanvas" class="hiddenCanvas"></canvas><canvas id="ocrSourceCanvas" class="hiddenCanvas"></canvas>
+<div class="modal" id="usualPickModal" role="dialog" aria-modal="true" aria-labelledby="usualPickTitle"><div class="modalBox"><h2 id="usualPickTitle">Use your last picks again?</h2><p id="usualPickMessage"></p><div class="usualActions"><button id="usualPickYes" class="good" type="button">Yes, use my spots</button><button id="usualPickNo" class="secondary" type="button">No, pick new spots</button></div></div></div>
 <script id="msa-v1-app">
 'use strict';
 /* ==========================================================================
@@ -595,7 +600,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const APP_VERSION='MSA v3.0.0';
+const APP_VERSION='MSA v4.0.0';
 const $=id=>document.getElementById(id);
 const STORE_KEY='square_up_saved_v6';
 const AUTO_KEY='square_up_auto_current_v6';
@@ -851,7 +856,7 @@ function renderMatchup(){
 }
 function flushMatchupEdit(){if(!matchupSaveTimer)return;clearTimeout(matchupSaveTimer);matchupSaveTimer=0;if(activeSaved())persistManualSave(activeBoardLocked||boardFull())}
 function saveMatchupEdit(){
-  if(publicToken)return;matchupUpdated=new Date().toISOString();renderMatchup();autoSaveCurrent();
+  if(publicToken)return;matchupUpdated=new Date().toISOString();renderMatchup();renderGameCheck();autoSaveCurrent();
   clearTimeout(matchupSaveTimer);const id=activeBoardId;
   matchupSaveTimer=setTimeout(()=>{matchupSaveTimer=0;if(activeBoardId!==id||!activeSaved())return;persistManualSave(activeBoardLocked||boardFull())},900);
 }
@@ -873,7 +878,7 @@ function render(){
   $('board').innerHTML=html;
   const claimed=board.filter(isClaimedCell).length,cost=cleanMoney($('cost').value);
   $('claimedCount').textContent=claimed;$('remainCount').textContent=100-claimed;$('pot').textContent='$'+(claimed*cost).toLocaleString();
-  renderPlayers();autoSaveCurrent();
+  renderPlayers();renderGameCheck();autoSaveCurrent();
 }
 function claimSquare(i,active){saveSnapshot();board[i]={slot:i+1,player:active.name,color:active.color,imgRef:null,img:null,time:Date.now()}}
 function clearSquare(i){const was=board[i].player;saveSnapshot();board[i]={...openCell(i),time:Date.now(),cleared:true,clearedPlayer:was};clearNumbersIfNeeded()}
@@ -907,14 +912,119 @@ function randomFill(){
   if(fullNow)toast('Board full — checking and saving the completed board…');else toast('Random Fill complete.');
 }
 
+/* ---------- Remembered positions (physical squares, not score digits) ---------- */
+let usualTimer=0,usualRequest=0,usualOffer=null,usualReturnFocus=null;
+const usualAsked=new Set(),PICK_MEMORY_KEY='msa_player_positions_v4';
+const playerKey=name=>String(name||'').trim().replace(/\s+/g,' ').toLowerCase();
+function rememberPlayerPositions(name,token,cells){
+  try{let all=JSON.parse(localStorage.getItem(PICK_MEMORY_KEY)||'[]');if(!Array.isArray(all))all=[];const key=playerKey(name),indices=cells.flatMap((c,i)=>playerKey(c.player)===key?[i]:[]);all=all.filter(x=>!(x.key===key&&x.token===token));if(indices.length)all.unshift({key,name,token,indices,color:cells[indices[0]].color,updated:new Date().toISOString()});localStorage.setItem(PICK_MEMORY_KEY,JSON.stringify(all.slice(0,500)))}catch(_){}
+}
+function previousPicks(name){
+  const key=playerKey(name),token=publicToken||activeShareToken;let rows=[];
+  for(const s of getSaved()){
+    if((token&&s.shareToken===token)||(activeBoardId&&String(s.id||s.boardId)===activeBoardId)||!Array.isArray(s.board))continue;
+    const indices=s.board.flatMap((c,i)=>playerKey(c.player)===key?[i]:[]);
+    if(indices.length)rows.push({name,indices,color:s.board[indices[0]].color,title:s.gameName||s.title||'your saved board',updated:s.updated||''});
+  }
+  try{rows.push(...JSON.parse(localStorage.getItem(PICK_MEMORY_KEY)||'[]').filter(x=>x.key===key&&x.token!==token))}catch(_){}
+  return rows.sort((a,b)=>tms(b.updated)-tms(a.updated))[0]||null;
+}
+function currentPickName(){return $(publicToken?'publicPlayerName':'playerName').value.trim()}
+function hideUsualPicks(){clearTimeout(usualTimer);usualRequest++;usualOffer=null;$('usualPickModal').classList.remove('show');if(usualReturnFocus?.isConnected)usualReturnFocus.focus();usualReturnFocus=null}
+async function offerUsualPicks(){
+  const name=currentPickName(),key=playerKey(name),context=(publicToken||activeBoardId||'new')+'|'+key,request=++usualRequest;
+  if(!key||activeBoardLocked||usualAsked.has(context)||board.some(c=>playerKey(c.player)===key)||(publicToken&&!liveLoadedOnce))return false;
+  let previous=previousPicks(name);
+  if(!previous&&(publicToken||activeShareToken)){
+    try{const response=await requestBackend({action:'playerPicks',token:publicToken||activeShareToken,name});previous=response.previous||null}catch(_){}
+  }
+  if(request!==usualRequest||playerKey(currentPickName())!==key||activeBoardLocked||board.some(c=>playerKey(c.player)===key))return false;
+  const indices=[...new Set(previous?.indices||[])].filter(i=>Number.isInteger(i)&&i>=0&&i<100);
+  if(!indices.length)return false;
+  usualAsked.add(context);usualOffer={name,key,indices,color:safeColor(previous.color),boardKey:publicToken||activeBoardId||'new'};usualReturnFocus=document.activeElement;
+  const available=indices.filter(i=>!isClaimedCell(board[i])).length;
+  $('usualPickTitle').textContent='Use '+name+'’s last picks again?';
+  $('usualPickMessage').textContent=indices.length+' remembered square'+(indices.length===1?'':'s')+' from '+(previous.title||'your last board')+'. '+available+' available'+(available<indices.length?' — '+(indices.length-available)+' already taken. Those will stay with their owners.':'.');
+  $('usualPickYes').disabled=!available;$('usualPickModal').classList.add('show');$('usualPickYes').disabled?$('usualPickNo').focus():$('usualPickYes').focus();return true;
+}
+function scheduleUsualPicks(){clearTimeout(usualTimer);usualRequest++;if(usualOffer&&usualOffer.key!==playerKey(currentPickName()))hideUsualPicks();usualTimer=setTimeout(offerUsualPicks,850)}
+async function useUsualPicks(yes){
+  const offer=usualOffer;hideUsualPicks();
+  if(!offer||offer.key!==playerKey(currentPickName())||offer.boardKey!==(publicToken||activeBoardId||'new')||activeBoardLocked)return false;
+  selectionOn=true;dragging=false;
+  if(!yes){render();const message='Select is on — choose new squares for '+offer.name+'.';publicToken?hint('Choose new squares, or use Random Pick.'):toast(message);return true}
+  const indices=offer.indices.filter(i=>!isClaimedCell(board[i])&&(!publicToken||!pendingPicks.has(i)));
+  if(!indices.length){render();publicToken?hint('Those spots have been taken. Choose new squares.'):toast('Those spots have been taken. Select is on for new picks.');return false}
+  if(publicToken)return queueGuestPick(indices);
+  const color=playerAssignedColor(offer.name)||(offer.color&&!colorAssignedTo(offer.color,offer.name)?offer.color:freeColor($('playerColor').value));$('playerColor').value=color;
+  saveSnapshot();indices.forEach(i=>board[i]={slot:i+1,player:offer.name,color,imgRef:null,img:null,time:Date.now()});render();scheduleAutoSync();toast(indices.length+' remembered spots filled. '+(indices.length<offer.indices.length?'Choose new spots for the unavailable picks.':'Undo is available.'));return true;
+}
+/* ---------- NFL scores and end-of-quarter winners ---------- */
+let gameCheck=null,gameCandidates=[],gameCheckBusy=false;
+const teamKey=name=>String(name||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+function teamMatches(name,team){const key=teamKey(name);return !!key&&[team.displayName,team.shortDisplayName,team.name,team.abbreviation].some(s=>teamKey(s)===key)}
+function sanitizeGameCheck(value){
+  if(!value||typeof value!=='object'||!/^\d+$/.test(String(value.eventId||''))||!Number.isFinite(Date.parse(value.checkedAt)))return null;
+  const quarters=(Array.isArray(value.quarters)?value.quarters:[]).filter(q=>['Q1','Q2','Q3','Q4','Final'].includes(q?.label)&&Number.isInteger(q.a)&&Number.isInteger(q.b)&&q.a>=0&&q.b>=0&&q.a<200&&q.b<200).map(q=>({label:q.label,a:q.a,b:q.b}));
+  return {eventId:String(value.eventId),teamA:cleanTeamName(value.teamA),teamB:cleanTeamName(value.teamB),name:String(value.name||'').slice(0,150),date:String(value.date||'').slice(0,40),requestedDate:String(value.requestedDate||'').slice(0,10),checkedAt:value.checkedAt,status:String(value.status||'').slice(0,100),source:'ESPN',quarters};
+}
+function newerGameCheck(a,b){return tms(b?.gameCheck?.checkedAt)>tms(a?.gameCheck?.checkedAt)?sanitizeGameCheck(b.gameCheck):sanitizeGameCheck(a?.gameCheck)}
+function checkedForBoard(state){const g=sanitizeGameCheck(state.gameCheck);return g&&teamKey(g.teamA)===teamKey(state.teamA)&&teamKey(g.teamB)===teamKey(state.teamB)&&(!state.scoreGameDate||state.scoreGameDate===g.requestedDate)?g:null}
+function quarterResults(state=getState()){
+  const g=checkedForBoard(state);if(!g)return[];const top=safeNums(state.topNums),left=safeNums(state.leftNums),hasNumbers=top.length===10&&left.length===10;
+  return g.quarters.map(q=>{const topScore=state.teamAEdge==='left'?q.b:q.a,leftScore=state.teamAEdge==='left'?q.a:q.b,c=top.indexOf(topScore%10),r=left.indexOf(leftScore%10),index=hasNumbers&&c>=0&&r>=0?r*10+c:-1;const cell=index>=0?state.board[index]:null;return{...q,index,name:cell?.player||(cell?.imgRef?'Photo square — row '+(r+1)+', column '+(c+1):index>=0?'Open square':'Numbers not drawn yet'),color:safeColor(cell?.color)||'#d4a64a',topDigit:topScore%10,leftDigit:leftScore%10}});
+}
+function renderGameCheck(){
+  const state=getState(),g=checkedForBoard(state),wins=quarterResults(state);$('quarterWinners').innerHTML=wins.map(w=>'<div class="quarterResult"><strong>'+esc(w.label)+'</strong> · '+esc(state.teamA)+' '+w.a+' – '+w.b+' '+esc(state.teamB)+'<br><i style="background:'+w.color+'"></i>'+esc(w.name)+'<br><small>Top '+w.topDigit+' · Left '+w.leftDigit+'</small></div>').join('');
+  document.querySelectorAll('#board .quarterBadges').forEach(e=>e.remove());document.querySelectorAll('#board .quarterWinner').forEach(e=>e.classList.remove('quarterWinner'));
+  for(const index of new Set(wins.filter(w=>w.index>=0).map(w=>w.index))){const cell=document.querySelector('#board .cell[data-index="'+index+'"]');if(!cell)continue;const tags=wins.filter(w=>w.index===index),badge=document.createElement('span');badge.className='quarterBadges';badge.style.setProperty('--winner-glow',tags[0].color);badge.setAttribute('aria-hidden','true');badge.innerHTML=tags.map(w=>'<b>'+w.label+'</b>').join('');cell.classList.add('quarterWinner');cell.setAttribute('aria-label',tags.map(w=>w.label+' winner: '+w.name).join('. '));cell.appendChild(badge)}
+  if(!gameCheckBusy)$('gameCheckStatus').textContent=g?g.name+' · '+g.status+' · ESPN · checked '+new Date(g.checkedAt).toLocaleString()+(g.quarters.some(q=>q.label==='Final')?' · Q4 is regulation; Final includes overtime.':''):(gameCheck?'Team or date changed — Check Game again.':'Enter both teams, then Check Game. Without a date, checks the past 14 days.');
+}
+function scoreDateRange(value){if(value)return value.replaceAll('-','');const end=new Date(),start=new Date(end);start.setUTCDate(start.getUTCDate()-14);const ymd=d=>d.toISOString().slice(0,10).replaceAll('-','');return ymd(start)+'-'+ymd(end)}
+function eventMatchesMatchup(event,state){const teams=event.competitions?.[0]?.competitors||[];return teams.length===2&&teams.some(a=>teamMatches(state.teamA,a.team||{}))&&teams.some(b=>teamMatches(state.teamB,b.team||{}))&&!teams.some(c=>teamMatches(state.teamA,c.team||{})&&teamMatches(state.teamB,c.team||{}))}
+function scoresFromEvent(event,state,requestedDate){
+  const comp=event.competitions?.[0],cs=comp?.competitors||[],a=cs.find(c=>teamMatches(state.teamA,c.team||{})),b=cs.find(c=>teamMatches(state.teamB,c.team||{}));if(!a||!b||a===b)throw Error('The game does not match both board teams.');
+  const status=event.status||comp.status||{},type=status.type||{},period=Number(status.period)||0,ended=type.completed===true,stopped=/postpon|suspend|cancel|delay/i.test(type.name||'');
+  const quarters=[];const points=(c,n)=>{const line=c.linescores?.find((q,i)=>(Number(q.period)||i+1)===n);return line&&line.value!==null&&line.value!==undefined&&line.value!==''&&Number.isInteger(Number(line.value))&&Number(line.value)>=0?Number(line.value):null};
+  for(let q=1;q<=4;q++){const boundary=Number(status.clock)===0&&/halftime|end of|end period/i.test([type.description,type.detail,type.shortDetail].join(' '));if(stopped||!(ended||period>q||period===q&&boundary))continue;const aa=Array.from({length:q},(_,i)=>points(a,i+1)),bb=Array.from({length:q},(_,i)=>points(b,i+1));if(aa.includes(null)||bb.includes(null))continue;quarters.push({label:'Q'+q,a:aa.reduce((x,y)=>x+y,0),b:bb.reduce((x,y)=>x+y,0)})}
+  if(ended&&period>4&&/^\d+$/.test(String(a.score))&&/^\d+$/.test(String(b.score)))quarters.push({label:'Final',a:Number(a.score),b:Number(b.score)});
+  return sanitizeGameCheck({eventId:event.id,teamA:state.teamA,teamB:state.teamB,name:event.name,date:event.date,requestedDate,checkedAt:new Date().toISOString(),status:type.detail||type.description||'Score available',quarters});
+}
+function gameContext(){return [publicToken||activeBoardId,teamKey($('teamA').value),teamKey($('teamB').value),$('scoreGameDate').value].join('|')}
+async function applyGameEvent(event,context=gameContext()){
+  if(context!==gameContext())return false;const result=scoresFromEvent(event,matchupState(),$('scoreGameDate').value);if(!result)throw Error('The score provider returned an incomplete game.');gameCheck=result;renderGameCheck();autoSaveCurrent();
+  if(!publicToken&&activeSaved()){const saved={...activeSaved(),...getState(),updated:new Date().toISOString()};replaceSavedRecord(saved);const online=await cloudSave(saved);if(context===gameContext()&&!online)$('gameCheckStatus').textContent+=' · Saved here; online sync needs retry.'}
+  return true;
+}
+async function checkGame(){
+  if(gameCheckBusy)return false;const state=matchupState();if(!state.teamA||!state.teamB||teamKey(state.teamA)===teamKey(state.teamB)){toast('Enter two different NFL teams first.');return false}
+  gameCheckBusy=true;$('checkGameBtn').disabled=true;$('gameCheckStatus').textContent='Checking ESPN for this matchup…';const context=gameContext();gameCandidates=[];$('gameChoices').hidden=true;
+  try{
+    const response=await fetch('https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates='+scoreDateRange($('scoreGameDate').value)+'&limit=1000',{cache:'no-store',signal:AbortSignal.timeout(18000)});if(response.ok===false)throw Error('Score service unavailable');const data=await response.json();if(context!==gameContext())return false;
+    gameCandidates=(Array.isArray(data.events)?data.events:[]).filter(e=>eventMatchesMatchup(e,state));if(!gameCandidates.length)throw Error('No matching NFL game found. Set the game date and check the team names.');
+    if(gameCandidates.length>1){$('gameChoices').innerHTML='<option value="">Choose the correct game…</option>'+gameCandidates.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.name)+' · '+esc(new Date(e.date).toLocaleString())+'</option>').join('');$('gameChoices').hidden=false;$('gameCheckStatus').textContent='More than one matching game — choose the date below.';return true}
+    await applyGameEvent(gameCandidates[0],context);return true;
+  }catch(err){if(context===gameContext())$('gameCheckStatus').textContent='Could not refresh: '+err.message+(checkedForBoard(getState())?' Previous results remain visible with their last-checked time.':'');return false}
+  finally{gameCheckBusy=false;$('checkGameBtn').disabled=false;if(context===gameContext()&&gameCandidates.length===1&&checkedForBoard(getState()))renderGameCheck()}
+}
+function wireV4Controls(){
+  $('checkGameBtn').onclick=checkGame;$('scoreGameDate').onchange=()=>{gameCandidates=[];$('gameChoices').hidden=true;renderGameCheck();autoSaveCurrent()};
+  $('gameChoices').onchange=async()=>{const event=gameCandidates.find(e=>String(e.id)===$('gameChoices').value);if(event){try{await applyGameEvent(event);renderGameCheck()}catch(err){$('gameCheckStatus').textContent='Could not check this game: '+err.message}}};
+  const field=$(publicToken?'publicPlayerName':'playerName');field.addEventListener('input',scheduleUsualPicks);field.addEventListener('change',offerUsualPicks);
+  $('usualPickYes').onclick=()=>useUsualPicks(true);$('usualPickNo').onclick=()=>useUsualPicks(false);
+  $('usualPickModal').addEventListener('keydown',e=>{if(e.key==='Escape')useUsualPicks(false);if(e.key==='Tab'){const buttons=[$('usualPickYes'),$('usualPickNo')].filter(b=>!b.disabled),i=buttons.indexOf(document.activeElement);e.preventDefault();buttons[(i+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus()}});
+}
+
 /* ---------- 5. State ---------- */
 function serialBoard(){return board.map((x,i)=>{const c={slot:i+1,player:x.player||null,color:x.color||null,imgRef:x.imgRef||null,time:x.time||null};if(x.cleared&&!c.player&&!c.imgRef){c.cleared=true;c.clearedPlayer=x.clearedPlayer||null}return c})}
 function effectiveBoardName(eventName=$('gameName').value,teams=matchupState()){const event=String(eventName||'').trim();return event&&event!=='Football'?event:(teams.teamA&&teams.teamB?cleanTeamName(teams.teamA)+' vs '+cleanTeamName(teams.teamB):'Football')}
-function getState(){return{...matchupState(),eventName:$('gameName').value.trim()||'Football',board:serialBoard(),topNums,leftNums,locked:activeBoardLocked,gameName:effectiveBoardName(),gameDate:$('gameDate').value||'',cost:String(cleanMoney($('cost').value)),playerName:$('playerName').value,playerColor:$('playerColor').value,boardId:activeBoardId,shareToken:activeShareToken,updated:new Date().toISOString(),numbersPopulated:boardFull()}}
+function getState(){return{...matchupState(),gameCheck,scoreGameDate:$('scoreGameDate').value,eventName:$('gameName').value.trim()||'Football',board:serialBoard(),topNums,leftNums,locked:activeBoardLocked,gameName:effectiveBoardName(),gameDate:$('gameDate').value||'',cost:String(cleanMoney($('cost').value)),playerName:$('playerName').value,playerColor:$('playerColor').value,boardId:activeBoardId,shareToken:activeShareToken,updated:new Date().toISOString(),numbersPopulated:boardFull()}}
 // opts.keepControls: keep what the person is typing/selecting (used by background sync).
 function setState(s,opts={}){
   s=s||{};
+  if(String(s.boardId||s.id||'')!==activeBoardId){hideUsualPicks();gameCandidates=[];$('gameChoices').hidden=true}
   setMatchupState(s);
+  gameCheck=sanitizeGameCheck(s.gameCheck);$('scoreGameDate').value=s.scoreGameDate||gameCheck?.requestedDate||'';
   if(Array.isArray(s.board)&&s.board.length===100)board=s.board.map(sanitizeCell);
   topNums=safeNums(s.topNums);leftNums=safeNums(s.leftNums);
   activeBoardId=String(s.boardId||s.id||'');activeShareToken=String(s.shareToken||publicToken||'');activeBoardLocked=!!(s.locked||s.final);
@@ -1263,8 +1373,8 @@ async function cloudSaveNow(saved){
       if(remote){
         // Another device already finished (locked) this board first → its result is final; don't overwrite it.
         if(remoteLockWins(saved,remote)){
-          const labels=newerMatchup(saved,remote);
-          if(tms(labels.matchupUpdated)>tms(remote.matchupUpdated)){toPush={...saved,...remote,...labels};adoptLockedRemote(saved,toPush)}
+          const labels={...newerMatchup(saved,remote),gameCheck:newerGameCheck(saved,remote)};
+          if(tms(labels.matchupUpdated)>tms(remote.matchupUpdated)||tms(labels.gameCheck?.checkedAt)>tms(remote.gameCheck?.checkedAt)){toPush={...saved,...remote,...labels};adoptLockedRemote(saved,toPush)}
           else{adoptLockedRemote(saved,remote);return true}
         }
         if(!isLockedRecord(saved)){
@@ -1423,17 +1533,17 @@ function remoteLockWins(local,remote){
 }
 function lockedRemoteState(local,remote){
   const lb=Array.isArray(local.board)?local.board:[];
-  return{...local,...newerMatchup(local,remote),board:remote.board.map((c,i)=>{const r=sanitizeCell(c,i),l=lb[i];return(l&&l.imgRef&&l.imgRef===r.imgRef)?l:r}),
+  return{...local,...newerMatchup(local,remote),gameCheck:newerGameCheck(local,remote),board:remote.board.map((c,i)=>{const r=sanitizeCell(c,i),l=lb[i];return(l&&l.imgRef&&l.imgRef===r.imgRef)?l:r}),
     topNums:safeNums(remote.topNums),leftNums:safeNums(remote.leftNums),locked:true,final:!!(remote.final||remote.locked),
     lockedAt:remote.lockedAt||null,title:remote.title||local.title,claimed:remote.board.filter(isClaimedCell).length};
 }
 function adoptLockedRemote(local,remote){
   const st=lockedRemoteState(local,remote);
   replaceSavedRecord(st);
-  if(isActiveRecord(st)){const keep=board.map(c=>c.img);setState({...getState(),...newerMatchup(getState(),st),board:st.board,topNums:st.topNums,leftNums:st.leftNums,locked:true},{keepControls:true,quiet:true});board.forEach((c,i)=>{if(c.imgRef&&!c.img&&keep[i])c.img=keep[i]});render();status('This board was completed on another device — showing the final board.')}
+  if(isActiveRecord(st)){const keep=board.map(c=>c.img);setState({...getState(),...newerMatchup(getState(),st),gameCheck:st.gameCheck,board:st.board,topNums:st.topNums,leftNums:st.leftNums,locked:true},{keepControls:true,quiet:true});board.forEach((c,i)=>{if(c.imgRef&&!c.img&&keep[i])c.img=keep[i]});render();status('This board was completed on another device — showing the final board.')}
 }
 function mergeLinkedRemote(localState,remoteState){
-  const out={...localState,...newerMatchup(localState,remoteState)};
+  const out={...localState,...newerMatchup(localState,remoteState),gameCheck:newerGameCheck(localState,remoteState)};
   out.shareToken=localState.shareToken||remoteState.shareToken;out.shareCode=localState.shareCode||remoteState.shareCode;
   if(isLockedRecord(localState))return out;
   if(remoteLockWins(localState,remoteState))return lockedRemoteState(localState,remoteState);
@@ -1446,6 +1556,7 @@ function persistSavedRecord(saved){const list=getSaved().slice();const idx=list.
 function replaceSavedRecord(saved){const list=getSaved().slice();const idx=list.findIndex(x=>String(x.id||x.boardId)===String(saved.id||saved.boardId));if(idx<0)return false;list[idx]={...list[idx],...saved,updated:new Date().toISOString()};safeStoreSaved(list);return true}
 // Put online changes on the screen without touching what the owner is typing or selecting.
 function applyRemoteToScreen(remote){
+  if(remote.gameCheck&&tms(remote.gameCheck.checkedAt)>tms(gameCheck?.checkedAt)){gameCheck=sanitizeGameCheck(remote.gameCheck);renderGameCheck();autoSaveCurrent()}
   if(activeBoardLocked)return false;
   const cur=getState();const merged=mergeLinkedRemote(cur,remote);
   if(JSON.stringify(merged.board)===JSON.stringify(cur.board)&&!merged.locked)return false;
@@ -1619,6 +1730,7 @@ async function exportPNG(action='download',saved=null){
           if(s.player){ctx.textAlign='center';fit(ctx,s.player,x+unit/2,y+unit/2+10,unit-12,19)}ctx.shadowBlur=0;
         }
       }
+      if(r>0&&col>0){const tags=quarterResults(snapshot).filter(w=>w.index===(r-1)*10+col-1).map(w=>w.label);if(tags.length){ctx.save();ctx.fillStyle='rgba(0,0,0,.8)';ctx.fillRect(x+3,y+3,unit-6,24);ctx.fillStyle='#ffe08b';ctx.font='bold 16px Arial';ctx.textAlign='center';ctx.fillText(tags.join(' / '),x+unit/2,y+21);ctx.restore()}}
       ctx.strokeRect(x,y,unit,unit);
     }
   }
@@ -1681,7 +1793,7 @@ function round(ctx,x,y,w,h,r,fill){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x
 /* ---------- 14. New board ---------- */
 function releaseBoardImageUrls(){board.forEach(c=>{if(c.imgRef&&blobUrlCache.has(c.imgRef)){try{URL.revokeObjectURL(blobUrlCache.get(c.imgRef))}catch(e){}blobUrlCache.delete(c.imgRef)}})}
 function resetCurrentBoard(preserveSettings=true,clearOcr=true){
-  clearTimeout(matchupSaveTimer);matchupSaveTimer=0;setMatchupState({});
+  clearTimeout(matchupSaveTimer);matchupSaveTimer=0;setMatchupState({});gameCheck=null;gameCandidates=[];$('scoreGameDate').value='';$('gameChoices').hidden=true;hideUsualPicks();usualAsked.clear();
   releaseBoardImageUrls();
   board=emptyBoard();topNums=[];leftNums=[];activeBoardId='';activeShareToken='';activeBoardLocked=false;
   selectionOn=false;dragging=false;undoStack=[];lastRemoteStamp='';
@@ -2219,7 +2331,7 @@ async function saveGuestPick(action){
   const verified=action.indices.every(i=>board[i]&&board[i].player===action.name);
   if(!verified)throw new Error('Your pick could not be verified yet. Retry Save to check it again.');
   action.canUndo=response?.undoSupported===true;
-  guestHistory.push({...action});action.indices.forEach(i=>pendingPicks.delete(i));
+  guestHistory.push({...action});rememberPlayerPositions(action.name,publicToken,board);action.indices.forEach(i=>pendingPicks.delete(i));
   hint('Saved ✓ '+action.indices.length+' '+(action.indices.length===1?'pick':'picks')+' for '+action.name+(action.canUndo?'. Undo is available.':'. Undo needs the updated board service.'));
   return true;
 }
@@ -2230,7 +2342,7 @@ async function releaseGuestPick(action){
   const state=response&&response.board&&Array.isArray(response.board.board)?response.board:await cloudGetBoard(publicToken);
   applyGuestBoard(state);
   if(action.indices.some(i=>board[i]&&board[i].claimRequestId===action.requestId&&!board[i].cleared))throw new Error('Undo could not be verified. Retry Save to check again.');
-  guestHistory=guestHistory.filter(a=>a.requestId!==action.requestId);
+  guestHistory=guestHistory.filter(a=>a.requestId!==action.requestId);rememberPlayerPositions(action.name,publicToken,board);
   hint('Undone ✓ Choose a different square or use Random Pick.');return true;
 }
 async function drainGuestOutbox(){
@@ -2370,6 +2482,7 @@ async function boot(){
   window.addEventListener('pagehide',()=>{flushMatchupEdit();if(autoSaveTimer)writeAutoSave()});
   await loadSavedCache();
   renderSavedList();
+  wireV4Controls();
   if(publicToken){render();startPlayerMode();return}
   wireOwnerControls();
   let restored=false;

@@ -1,12 +1,12 @@
 /**
- * Matt's Square App — Live Google Backend v3.0.0
- * Compatible with MSA v3.0.0 and existing batch-claim clients.
+ * Matt's Square App — Live Google Backend v4.0.0
+ * Compatible with MSA v4.0.0 and existing batch-claim clients.
  *
  * Preserves the existing Boards, Picks, and Share_Links sheet structure.
  * Supports JSON POST, form POST, JSON reads, and JSONP public-board reads.
  */
-const APP_VERSION='MSA v3.0.0';
-const BACKEND_VERSION='3.0.0';
+const APP_VERSION='MSA v4.0.0';
+const BACKEND_VERSION='4.0.0';
 const PUBLIC_BOARD_URL='https://matts.acemybusiness.app/shared.html?board=';
 const FALLBACK_SPREADSHEET_ID=''; // Configure MASTER_SPREADSHEET_ID in Script Properties.
 const SHEETS={
@@ -24,6 +24,8 @@ function doGet(e){
     let payload;
     if(action==='health'||action==='ping'){
       payload={ok:true,service:"Matt's Square App Live Backend",appVersion:APP_VERSION,version:BACKEND_VERSION,capabilities:['claimSquares','releaseSquares','uniqueNames','uniqueColors','metadata','photoTiles']};
+    }else if(action==='playerPicks'){
+      payload=playerPicksObject_(String(p.token||''),String(p.name||''));
     }else if(action==='photoTiles'){
       payload=getPhotoTilesObject_(String(p.token||''));
     }else if(action==='board'){
@@ -131,7 +133,7 @@ function saveBoardObject_(b){
       const meta=safeParse_(prior[12],{}),oldBoard=safeParse_(prior[4],[]);
       const matches=oldBoard.length===100&&b.board.every((c,i)=>String(c&&c.player||'')===String(oldBoard[i]&&oldBoard[i].player||'')&&String(c&&c.imgRef||'')===String(oldBoard[i]&&oldBoard[i].imgRef||''));
       if(matches){
-        const nextMeta=Object.assign({},meta,newerMatchup_(meta,b));
+        const nextMeta=Object.assign({},meta,newerMatchup_(meta,b),newerGameCheck_(meta,b));
         if(validNumbers_(meta.topNums).length!==10&&validNumbers_(b.topNums).length===10&&validNumbers_(b.leftNums).length===10)Object.assign(nextMeta,{topNums:validNumbers_(b.topNums),leftNums:validNumbers_(b.leftNums),gameDate:b.gameDate||'',shareCode:b.shareCode||'',locked:true,lockedAt:meta.lockedAt||b.lockedAt||null});
         if(JSON.stringify(meta)!==JSON.stringify(nextMeta)){prior[12]=JSON.stringify(nextMeta);sh.getRange(row,13).setValue(prior[12]);}
       }
@@ -142,7 +144,7 @@ function saveBoardObject_(b){
     const now=new Date(),claimed=board.filter(isClaimed_).length,final=!!(b.locked||b.final);
     if(final&&claimed!==100)throw new Error('CANNOT_LOCK_INCOMPLETE_BOARD');
     const previousMeta=prior?safeParse_(prior[12],{}):{};
-    const meta=Object.assign({},previousMeta,newerMatchup_(previousMeta,b), {eventName:b.eventName!==undefined?(String(b.eventName).trim()||'Football'):(b.gameName?name:'Football'),gameDate:b.gameDate||'',shareCode:b.shareCode||'',topNums:validNumbers_(b.topNums),leftNums:validNumbers_(b.leftNums),locked:final,lockedAt:final?(b.lockedAt||now.toISOString()):null});
+    const meta=Object.assign({},previousMeta,newerMatchup_(previousMeta,b),newerGameCheck_(previousMeta,b), {scoreGameDate:b.scoreGameDate||'',eventName:b.eventName!==undefined?(String(b.eventName).trim()||'Football'):(b.gameName?name:'Football'),gameDate:b.gameDate||'',shareCode:b.shareCode||'',topNums:validNumbers_(b.topNums),leftNums:validNumbers_(b.leftNums),locked:final,lockedAt:final?(b.lockedAt||now.toISOString()):null});
     if(final&&(meta.topNums.length!==10||meta.leftNums.length!==10))throw new Error('NUMBER_ROWS_REQUIRED');
     const path=String(b.publicPath||PUBLIC_BOARD_URL+encodeURIComponent(b.shareToken));
     const values=[String(b.boardId),name,final?'LOCKED':'OPEN',Math.max(0,Number(b.cost)||0),JSON.stringify(board),String(b.shareToken),path,prior?prior[7]:(b.createdAt||now),now,b.owner||'Matt',final,claimed,JSON.stringify(meta)];
@@ -297,7 +299,7 @@ function normalizeBoardColors_(board,previous=[]){
 
 function boardResponse_(v){
   const meta=safeParse_(v[12],{}),board=safeParse_(v[4],[]).map(c=>{const out=Object.assign({},c);delete out._claimHash;delete out._releasedHash;return out});
-  return {boardId:v[0],gameName:v[1],status:v[2],cost:v[3],board,shareToken:v[5],publicPath:v[6],final:!!v[10],locked:isLockedValues_(v),claimedCount:Number(v[11]||0),claimed:Number(v[11]||0),updated:v[8],eventName:meta.eventName!==undefined?meta.eventName:v[1],teamA:meta.teamA||'',teamB:meta.teamB||'',teamAEdge:meta.teamAEdge==='left'?'left':'top',matchupUpdated:meta.matchupUpdated||'',gameDate:meta.gameDate||'',shareCode:meta.shareCode||'',topNums:validNumbers_(meta.topNums),leftNums:validNumbers_(meta.leftNums),lockedAt:meta.lockedAt||null};
+  return {boardId:v[0],gameName:v[1],status:v[2],cost:v[3],board,shareToken:v[5],publicPath:v[6],final:!!v[10],locked:isLockedValues_(v),claimedCount:Number(v[11]||0),claimed:Number(v[11]||0),updated:v[8],gameCheck:meta.gameCheck||null,scoreGameDate:meta.scoreGameDate||'',eventName:meta.eventName!==undefined?meta.eventName:v[1],teamA:meta.teamA||'',teamB:meta.teamB||'',teamAEdge:meta.teamAEdge==='left'?'left':'top',matchupUpdated:meta.matchupUpdated||'',gameDate:meta.gameDate||'',shareCode:meta.shareCode||'',topNums:validNumbers_(meta.topNums),leftNums:validNumbers_(meta.leftNums),lockedAt:meta.lockedAt||null};
 }
 function boardNameKey_(name){return String(name||'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ')}
 function isClaimed_(c){return !!(c&&(c.player||c.img||c.imgRef))}
@@ -424,4 +426,20 @@ function newerMatchup_(prior,incoming){
   if(before>after)return {};
   const clean=value=>String(value||'').replace(/\s+/g,' ').trim().slice(0,48);
   return {teamA:clean(incoming.teamA),teamB:clean(incoming.teamB),teamAEdge:incoming.teamAEdge==='left'?'left':'top',matchupUpdated:incoming.matchupUpdated||''};
+}
+
+// Pick history is limited to the same board owner and excludes the current board.
+function playerPicksObject_(token,name){
+  setupMattSquareBackend();const sh=ss_().getSheetByName('Boards'),row=findBoardRow_(sh,token);if(!row)throw new Error('BOARD_NOT_FOUND');
+  const current=sh.getRange(row,1,1,13).getValues()[0],key=String(name||'').trim().replace(/\s+/g,' ').toLowerCase();if(!key||key.length>80)return{ok:true,previous:null};
+  const rows=sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,13).getValues():[];
+  rows.sort((a,b)=>new Date(b[8]).getTime()-new Date(a[8]).getTime());
+  for(const r of rows){if(String(r[0])===String(current[0])||String(r[9])!==String(current[9]))continue;const cells=safeParse_(r[4],[]),indices=cells.flatMap((c,i)=>String(c&&c.player||'').trim().replace(/\s+/g,' ').toLowerCase()===key?[i]:[]);if(indices.length)return{ok:true,previous:{name:String(name).trim(),title:String(r[1]),indices,color:cells[indices[0]].color||'',updated:String(r[8])}}}
+  return{ok:true,previous:null};
+}
+function newerGameCheck_(prior,incoming){
+  const g=incoming&&incoming.gameCheck;if(!g||!/^\d+$/.test(String(g.eventId||''))||!Number.isFinite(Date.parse(g.checkedAt))||new Date(prior.gameCheck&&prior.gameCheck.checkedAt||0).getTime()>Date.parse(g.checkedAt))return{};
+  const clean=v=>String(v||'').replace(/\s+/g,' ').trim().slice(0,48);
+  const quarters=(Array.isArray(g.quarters)?g.quarters:[]).filter(q=>q&&['Q1','Q2','Q3','Q4','Final'].includes(q.label)&&Number.isInteger(q.a)&&Number.isInteger(q.b)&&q.a>=0&&q.b>=0&&q.a<200&&q.b<200).slice(0,5).map(q=>({label:q.label,a:q.a,b:q.b}));
+  return{scoreGameDate:String(incoming.scoreGameDate||g.requestedDate||'').slice(0,10),gameCheck:{eventId:String(g.eventId),teamA:clean(g.teamA),teamB:clean(g.teamB),name:String(g.name||'').slice(0,150),date:String(g.date||'').slice(0,40),requestedDate:String(g.requestedDate||'').slice(0,10),checkedAt:g.checkedAt,status:String(g.status||'').slice(0,100),source:'ESPN',quarters}};
 }
