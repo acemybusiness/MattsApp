@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Matt's Square App — MSA v4.1.1</title>
-<meta name="app-version" content="MSA v4.1.1">
+<title>Matt's Square App — MSA v4.2.0</title>
+<meta name="app-version" content="MSA v4.2.0">
 <link rel="icon" type="image/png" href="./msa-logo.png" />
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#071321">
 <link rel="apple-touch-icon" href="msa-logo.png">
 <style id="msa-v1-styles">
-/* MSA v4.1.1 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+/* MSA v4.2.0 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -511,6 +511,8 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
 
 /* Remembered picks and checked quarter winners */
 #gameCheckPanel{padding:12px}.gameCheckRow{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.gameCheckRow label{flex:1;min-width:170px;font-weight:700}.gameCheckRow input{display:block;width:100%;margin-top:5px;color-scheme:dark}.gameCheckRow button{min-height:46px;font-weight:900}#gameChoices,#gameTopTeam{width:100%;margin-top:8px}#gamePlacement{margin-top:10px}#gamePlacement label{font-weight:800;color:#ffe08b}#useGameBtn{width:100%;margin-top:10px;min-height:46px;font-weight:900}#gameCheckStatus{margin-top:8px;color:#e7eef8;font-size:14px}#quarterWinners{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}.quarterResult{background:#101f30;border:1px solid #d4a64a;border-radius:9px;padding:8px;color:#fff;font-size:14px}.quarterResult strong{color:#ffe08b}.quarterResult i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px}.cell{position:relative}.quarterBadges{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:space-around;justify-content:center;pointer-events:none;z-index:1;overflow:hidden;animation:quarterPulse 2.8s ease-in-out infinite;background:var(--winner-glow,#d4a64a)}.quarterBadges b{font:bold clamp(13px,3.2vw,34px) Arial;color:#fff;text-shadow:0 1px 2px #000}.cell>.name{position:relative;z-index:2}.cell.quarterWinner{outline:2px solid #ffe08b;outline-offset:-3px}#usualPickMessage{line-height:1.5;color:#f6fbff}#usualPickModal button{min-height:46px;font-weight:800}.usualActions{display:flex;gap:10px}.usualActions button{flex:1}@keyframes quarterPulse{0%,100%{opacity:.20}50%{opacity:.52}}@media(prefers-reduced-motion:reduce){.quarterBadges{animation:none;opacity:.32}}
+
+#photoNumberPanel{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin:12px 0;padding:12px;border:1px solid #d4a64a;border-radius:12px;background:#09192a}#photoNumberPanel[hidden]{display:none}#photoNumberPanel>label{display:block;font-weight:800;color:#ffe7a0;line-height:1.3}#photoNumberPanel>input{display:block;width:100%;min-width:0;min-height:48px;padding:10px;border:1px solid #cfa959;border-radius:9px;background:#050b13;color:#fff;font-size:clamp(17px,4.5vw,23px);font-weight:800;letter-spacing:.12em;box-sizing:border-box}#photoNumberPanel>canvas{display:block;width:100%;max-width:100%;border:1px solid #657281;border-radius:6px}#photoNumberPanel>p{margin:2px 0;line-height:1.4}#photoNumberPanel label:has(input[type=checkbox]){display:flex;gap:10px;align-items:flex-start;font-size:16px;color:#fff}#photoNumberPanel input[type=checkbox]{width:22px;height:22px;flex:0 0 22px;margin:0}#photoReadNumbersBtn{width:100%;min-height:46px}
 </style>
 </head>
 <body>
@@ -534,9 +536,9 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
   <p class="tiny">Green = open. Amber = filled. Tap any square to change it.</p>
   <div id="ocrReviewGrid" role="group" aria-label="Review the 100 photo squares"></div>
   <div id="ocrImportOptions" role="group" aria-label="Save imported board">
-    <label for="photoNameMode">How should existing names appear?</label><select id="photoNameMode"><option value="handwriting">Keep handwriting — type new picks in open squares</option><option value="typed">Convert to typed names — review before saving</option></select>
+    <label for="photoNameMode">How should existing names appear?</label><select id="photoNameMode"><option value="handwriting">Keep original look — names and colors</option><option value="typed">Convert to typed names — review before saving</option></select>
     <div id="photoTypedPanel" hidden><p class="tiny">Compare each typed name with its original square. The reader may misread handwriting. Empty squares stay open.</p><button type="button" id="photoReadNamesBtn">Read Names Automatically</button><button type="button" id="photoCancelReadBtn" hidden>Stop Reading</button><p id="photoReadStatus" role="status">Type names below, or use Read Names for suggestions.</p><div id="photoNameFields"></div><label><input type="checkbox" id="photoNamesConfirmed"> I reviewed every typed name against the photo.</label></div>
-<label for="photoNumberMode">Does this board already have numbers?</label><select id="photoNumberMode"><option value="">Choose before importing…</option><option value="keep">Yes — keep the original numbers</option><option value="generate">No — draw numbers when the board fills</option></select><div id="photoNumberPanel" hidden><p class="tiny">Top: left to right. Left side: top to bottom. Check against the photo. Align the dots around the 100 playing squares, excluding the number headers.</p><label>Original top header preview</label><canvas id="photoTopNumberPreview" width="1000" height="100" style="width:100%;height:auto"></canvas><label for="photoTopNumbers">Top numbers — left to right</label><input id="photoTopNumbers" inputmode="numeric" placeholder="2 7 8 6 3 5 0 1 4 9"><label>Original left header preview — shown top to bottom</label><canvas id="photoLeftNumberPreview" width="1000" height="100" style="width:100%;height:auto"></canvas><label for="photoLeftNumbers">Left numbers — top to bottom</label><input id="photoLeftNumbers" inputmode="numeric" placeholder="0 6 3 9 2 7 8 5 1 4"><button id="photoReadNumbersBtn" type="button">Read Original Numbers</button><p id="photoNumberReadStatus" role="status">Read the original digits, then check both rows against the photo.</p><label><input id="photoNumbersConfirmed" type="checkbox"> I checked both rows. Keep these exact numbers.</label></div>
+<label for="photoNumberMode">Does this board already have numbers?</label><select id="photoNumberMode"><option value="">Choose before importing…</option><option value="keep">Yes — keep the original numbers</option><option value="generate">No — draw numbers when the board fills</option></select><div id="photoNumberPanel" hidden><p class="tiny">Top: left to right. Left side: top to bottom. Check against the photo. Align the dots around the 100 playing squares, excluding the number headers.</p><label>Top numbers in photo order — left to right</label><canvas id="photoTopNumberPreview" width="1000" height="100" style="width:100%;height:auto"></canvas><label for="photoTopNumbers">Top numbers — left to right</label><input id="photoTopNumbers" inputmode="numeric" placeholder="2 7 8 6 3 5 0 1 4 9"><label>Left numbers in photo order — top to bottom</label><canvas id="photoLeftNumberPreview" width="1000" height="100" style="width:100%;height:auto"></canvas><label for="photoLeftNumbers">Left numbers — top to bottom</label><input id="photoLeftNumbers" inputmode="numeric" placeholder="0 6 3 9 2 7 8 5 1 4"><button id="photoReadNumbersBtn" type="button">Read Original Numbers</button><p id="photoNumberReadStatus" role="status">Read the original digits, then check both rows against the photo.</p><label><input id="photoNumbersConfirmed" type="checkbox"> I checked this board and both number rows. Save these exact numbers.</label></div>
     <div class="photoImportFields">
       <div class="field"><label for="photoBoardName">Event Name (optional with both teams)</label><input id="photoBoardName" type="text" placeholder="Event Name"></div>
       <div class="field"><label for="photoBoardPrice">Sq ($)</label><input id="photoBoardPrice" type="text" inputmode="decimal" value="5"></div>
@@ -601,7 +603,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const APP_VERSION='MSA v4.1.1';
+const APP_VERSION='MSA v4.2.0';
 const $=id=>document.getElementById(id);
 const STORE_KEY='square_up_saved_v6';
 const AUTO_KEY='square_up_auto_current_v6';
@@ -1897,7 +1899,7 @@ function showPhotoSquareCounts(){
   $('photoNamesConfirmed').checked=false;
   const filled=ocrState.review.filter(Boolean).length;
   const full=filled===100;
-  $('photoFullBoardNotice').hidden=!full;
+  $('photoFullBoardNotice').hidden=!full||$('photoNumberMode').value==='keep';
   if(!full)$('photoFullBoardConfirm').checked=false;
   $('photoImportMessage').textContent='';
   const summary=filled+' filled · '+(100-filled)+' open.';
@@ -1935,7 +1937,7 @@ function scanPhotoSquares(){
     $('ocrReviewGrid').replaceChildren(...buttons);
     $('ocrReview').hidden=false;
     if(!$('photoBoardPrice').dataset.edited)$('photoBoardPrice').value=$('cost').value||'5';
-    showPhotoSquareCounts();renderPhotoNumbers();
+    showPhotoSquareCounts();renderPhotoNumbers();autoReadPhotoNumbers();
     $('ocrReview').scrollIntoView({block:'nearest'});
   }catch(err){
     console.error('Photo scan failed',err);
@@ -2198,7 +2200,7 @@ function cancelPhotoNameRead(){photoReadGeneration++;$('photoReadStatus').textCo
 let numberReadGeneration=0;
 function parseNumberRow(value){const raw=String(value||'').trim(),parts=/^[0-9]{10}$/.test(raw)?raw.split(''):raw.split(/[\s,;|]+/).filter(Boolean);return parts.length===10&&parts.every(x=>/^\d$/.test(x))?safeNums(parts):[]}
 function importedNumberRows(){if($('photoNumberMode').value!=='keep')return null;const top=parseNumberRow($('photoTopNumbers').value),left=parseNumberRow($('photoLeftNumbers').value);return top.length===10&&left.length===10?{top,left}:null}
-function resetPhotoNumbers(){numberReadGeneration++;$('photoNumberMode').value='';$('photoTopNumbers').value='';$('photoLeftNumbers').value='';$('photoNumbersConfirmed').checked=false;$('photoNumberPanel').hidden=true;$('photoNumberReadStatus').textContent='Read the original digits, then check both rows against the photo.';$('photoReadNumbersBtn').disabled=false}
+function resetPhotoNumbers(){numberReadGeneration++;$('photoNumberMode').value='';$('photoTopNumbers').value='';$('photoLeftNumbers').value='';delete $('photoTopNumbers').dataset.numberSuggestion;delete $('photoLeftNumbers').dataset.numberSuggestion;$('photoNumbersConfirmed').checked=false;$('photoNumberPanel').hidden=true;$('photoNumberReadStatus').textContent='Read the original digits, then check both rows against the photo.';$('photoReadNumbersBtn').disabled=false}
 function projectPhotoPoint(p,u,v){const z=p.g*u+p.h*v+1;return{x:(p.a*u+p.b*v+p.c)/z,y:(p.d*u+p.e*v+p.f)/z}}
 function photoNumberTiles(){
   if(!ocrState.img||!ocrState.quad)throw Error('Review the photo grid first.');const projection=photoGridProjection(ocrState.quad);if(!projection)throw Error('Align the playing-area corners first.');
@@ -2206,13 +2208,48 @@ function photoNumberTiles(){
   return ['top','left'].map(axis=>Array.from({length:10},(_,i)=>{const tile=document.createElement('canvas');tile.width=100;tile.height=100;const tc=tile.getContext('2d'),data=tc.createImageData(100,100);
     for(let y=0;y<100;y++)for(let x=0;x<100;x++){const along=i/10+.012+.076*(axis==='top'?x:y)/99,across=-.095+.09*(axis==='top'?y:x)/99,p=projectPhotoPoint(projection,axis==='top'?along:across,axis==='top'?across:along),sx=Math.round(p.x),sy=Math.round(p.y),to=(y*100+x)*4;if(sx<0||sy<0||sx>=source.width||sy>=source.height){data.data[to]=data.data[to+1]=data.data[to+2]=240}else{const from=(sy*source.width+sx)*4;for(let c=0;c<3;c++)data.data[to+c]=pixels[from+c]}data.data[to+3]=255}tc.putImageData(data,0,0);return tile}));
 }
-function renderPhotoNumbers(){const keep=$('photoNumberMode').value==='keep';$('photoNumberPanel').hidden=!keep;$('photoNumbersConfirmed').checked=false;if(!keep)return;try{const rows=photoNumberTiles();for(let r=0;r<2;r++){const canvas=$(r?'photoLeftNumberPreview':'photoTopNumberPreview');canvas.width=1000;canvas.height=100;const ctx=canvas.getContext('2d');rows[r].forEach((tile,i)=>ctx.drawImage(tile,i*100,0))}}catch(err){$('photoNumberReadStatus').textContent=err.message}}
-async function readPhotoNumbers(){
-  const generation=++numberReadGeneration,button=$('photoReadNumbersBtn');button.disabled=true;$('photoNumbersConfirmed').checked=false;$('photoNumberReadStatus').textContent='Loading the number reader. Your photo stays in this browser.';
-  try{const rows=photoNumberTiles(),lib=await photoNameLibrary();if(generation!==numberReadGeneration)return;const worker=await lib.createWorker('eng',1);try{await worker.setParameters({tessedit_pageseg_mode:'10',tessedit_char_whitelist:'0123456789',user_defined_dpi:'300'});const values=[[],[]];for(let r=0;r<2;r++)for(let i=0;i<10;i++){if(generation!==numberReadGeneration)return;$('photoNumberReadStatus').textContent='Reading '+(r?'left':'top')+' number '+(i+1)+' of 10…';const tile=rows[r][i],ctx=tile.getContext('2d'),image=ctx.getImageData(0,0,100,100),hist=Array(256).fill(0);for(let p=0;p<image.data.length;p+=4)hist[Math.round(.299*image.data[p]+.587*image.data[p+1]+.114*image.data[p+2])]++;let median=0,n=0;while((n+=hist[median])<5000)median++;for(let p=0;p<image.data.length;p+=4){let lum=Math.round(.299*image.data[p]+.587*image.data[p+1]+.114*image.data[p+2]);if(median<128)lum=255-lum;image.data[p]=image.data[p+1]=image.data[p+2]=lum}ctx.putImageData(image,0,0);const prepared=document.createElement('canvas');prepared.width=320;prepared.height=320;const pc=prepared.getContext('2d');pc.fillStyle='#fff';pc.fillRect(0,0,320,320);const crop=r?{x:18,y:25,w:67,h:70}:{x:12,y:42,w:76,h:54},scale=Math.min(250/crop.w,250/crop.h);pc.drawImage(tile,crop.x,crop.y,crop.w,crop.h,(320-crop.w*scale)/2,(320-crop.h*scale)/2,crop.w*scale,crop.h*scale);const {data}=await worker.recognize(prepared);if(generation!==numberReadGeneration)return;const text=String(data.text||'').trim();values[r].push(/^\d$/.test(text)&&Number(data.confidence)>=50?text:'?')}
-    if(generation!==numberReadGeneration)return;for(let r=0;r<2;r++){const input=$(r?'photoLeftNumbers':'photoTopNumbers');if(!input.value.trim())input.value=values[r].join(' ')}$('photoNumberReadStatus').textContent='Suggestions ready. Correct any ? or repeated digits, then confirm both rows. Original numbers will never be randomized.';
-  }finally{await worker.terminate()}}catch(err){if(generation===numberReadGeneration)$('photoNumberReadStatus').textContent='Could not read every number. Enter the original rows below. '+err.message}finally{if(generation===numberReadGeneration)button.disabled=false}
+function renderPhotoNumbers(){const keep=$('photoNumberMode').value==='keep';$('photoFullBoardNotice').hidden=keep||!ocrState.review?.every(Boolean);$('photoNumberPanel').hidden=!keep;$('photoNumbersConfirmed').checked=false;if(!keep)return;try{const rows=photoNumberTiles();for(let r=0;r<2;r++){const canvas=$(r?'photoLeftNumberPreview':'photoTopNumberPreview');canvas.width=1000;canvas.height=100;const ctx=canvas.getContext('2d');rows[r].forEach((tile,i)=>ctx.drawImage(tile,0,r?0:32,100,r?100:68,i*100,0,100,100))}}catch(err){$('photoNumberReadStatus').textContent=err.message}}
+function photoDigitGlyph(tile){
+  const ctx=tile.getContext('2d'),pixels=ctx.getImageData(0,0,100,100).data,lum=new Uint8Array(10000),hist=new Uint32Array(256);for(let i=0;i<10000;i++){const p=i*4;lum[i]=Math.round(.299*pixels[p]+.587*pixels[p+1]+.114*pixels[p+2]);hist[lum[i]]++}let median=0,seenCount=0;while((seenCount+=hist[median])<5000)median++;const inverted=median<128,mask=Uint8Array.from(lum,v=>(inverted?255-v:v)<145?1:0),seen=new Uint8Array(10000);let best=null;
+  for(let i=0;i<10000;i++){if(seen[i]||!mask[i])continue;const queue=[i],points=[];seen[i]=1;let x0=100,y0=100,x1=0,y1=0;for(let k=0;k<queue.length;k++){const at=queue[k],x=at%100,y=Math.floor(at/100);points.push(at);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=x+dx,ny=y+dy,n=ny*100+nx;if(nx<0||ny<0||nx>=100||ny>=100||seen[n]||!mask[n])continue;seen[n]=1;queue.push(n)}}const width=x1-x0+1,height=y1-y0+1;if(points.length<18||width<3||width>78||height<14||height>80)continue;const score=points.length-2*Math.abs((x0+x1)/2-50)-2*Math.abs((y0+y1)/2-60);if(!best||score>best.score)best={score,x0,y0,width,height,points}}
+  if(!best)return null;const clean=new Uint8Array(10000);best.points.forEach(i=>clean[i]=1);const shape=new Uint8Array(32*40);for(let y=0;y<40;y++)for(let x=0;x<32;x++)shape[y*32+x]=clean[Math.min(99,best.y0+Math.floor((y+.5)*best.height/40))*100+Math.min(99,best.x0+Math.floor((x+.5)*best.width/32))];
+  const canvas=document.createElement('canvas');canvas.width=320;canvas.height=320;const pc=canvas.getContext('2d'),image=pc.createImageData(320,320),scale=Math.min(230/best.width,230/best.height),ox=(320-best.width*scale)/2,oy=(320-best.height*scale)/2;image.data.fill(255);for(let y=Math.floor(oy);y<oy+best.height*scale;y++)for(let x=Math.floor(ox);x<ox+best.width*scale;x++){const sx=best.x0+Math.min(best.width-1,Math.max(0,Math.floor((x-ox)/scale))),sy=best.y0+Math.min(best.height-1,Math.max(0,Math.floor((y-oy)/scale))),p=(y*320+x)*4;if(clean[sy*100+sx])image.data[p]=image.data[p+1]=image.data[p+2]=0}pc.putImageData(image,0,0);return{canvas,shape,aspect:best.width/best.height,holes:photoDigitHoles(shape)};
 }
+let digitFontTemplates=null;
+function photoDigitFontTemplates(){
+  if(digitFontTemplates)return digitFontTemplates;const all=Array.from({length:10},()=>[]);for(const family of ['Georgia','Times New Roman','Arial','DejaVu Serif','Liberation Serif','DejaVu Sans','Liberation Sans'])for(const weight of ['bold','normal'])for(let d=0;d<10;d++){const tile=document.createElement('canvas');tile.width=100;tile.height=100;const ctx=tile.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,100,100);ctx.fillStyle='#000';ctx.font=weight+' 84px "'+family+'"';ctx.textAlign='center';ctx.fillText(String(d),50,80);const g=photoDigitGlyph(tile);if(g)all[d].push(g)}return digitFontTemplates=all;
+}
+function photoDigitHoles(shape){const seen=new Uint8Array(shape.length);let holes=0;for(let i=0;i<shape.length;i++){if(shape[i]||seen[i])continue;const queue=[i];seen[i]=1;let edge=false,area=0;for(let k=0;k<queue.length;k++){const at=queue[k],x=at%32,y=Math.floor(at/32);area++;if(x===0||x===31||y===0||y===39)edge=true;for(const [dx,dy]of [[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+dx,yy=y+dy,n=yy*32+xx;if(xx<0||xx>=32||yy<0||yy>=40||shape[n]||seen[n])continue;seen[n]=1;queue.push(n)}}if(!edge&&area>=5)holes++}return holes}
+function photoDigitFontRead(glyph){if(!glyph)return'?';const templates=photoDigitFontTemplates(),ranked=templates.map((arr,digit)=>({digit:String(digit),score:arr.length?Math.min(...arr.map(other=>photoDigitDistance(glyph,other))):1})).sort((a,b)=>a.score-b.score);return ranked[0].score<.32&&ranked[1].score-ranked[0].score>.025?ranked[0].digit:'?'}
+
+function photoDigitDistance(a,b){if(!a||!b)return 1;let best=1;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){let both=0,total=0;for(let y=0;y<40;y++)for(let x=0;x<32;x++){const aa=a.shape[y*32+x],xx=x+dx,yy=y+dy,bb=xx>=0&&xx<32&&yy>=0&&yy<40?b.shape[yy*32+xx]:0;both+=aa&&bb?1:0;total+=aa+bb}best=Math.min(best,1-2*both/Math.max(1,total))}return best+Math.abs(a.aspect-b.aspect)*.12+Math.abs((a.holes||0)-(b.holes||0))*.13}
+function completePhotoNumberRows(values,glyphs){
+  const out=values.map(row=>row.slice());
+  for(let repeat=0;repeat<3;repeat++){
+    // A valid row has exactly one of each digit. One missing digit is determined,
+    // while multiple unread digits need independent visual evidence.
+    for(const row of out){const known=row.filter(x=>/^\d$/.test(x)),unique=new Set(known);if(known.length===9&&unique.size===9){const missing=Array.from({length:10},(_,i)=>String(i)).find(x=>!unique.has(x));row[row.findIndex(x=>!/^\d$/.test(x))]=missing}}
+    const templates=Array.from({length:10},()=>[]);out.forEach((row,r)=>row.forEach((v,i)=>{if(/^\d$/.test(v)&&glyphs[r][i]&&row.filter(x=>x===v).length===1)templates[+v].push(glyphs[r][i])}));
+    for(let r=0;r<2;r++){const used=new Set(out[r].filter(v=>/^\d$/.test(v)));for(let i=0;i<10;i++){if(/^\d$/.test(out[r][i])||!glyphs[r][i])continue;const ranked=templates.map((samples,digit)=>({digit:String(digit),score:samples.length?Math.min(...samples.map(g=>photoDigitDistance(glyphs[r][i],g))):1})).filter(x=>!used.has(x.digit)).sort((a,b)=>a.score-b.score);if(ranked[0]&&ranked[0].score<.35&&(!ranked[1]||ranked[1].score-ranked[0].score>.06)){out[r][i]=ranked[0].digit;used.add(ranked[0].digit)}}}
+  }return out;
+}
+async function readPhotoNumbers(){
+  const generation=++numberReadGeneration,button=$('photoReadNumbersBtn');button.disabled=true;$('photoNumbersConfirmed').checked=false;$('photoNumberReadStatus').textContent='Reading both original number rows…';
+  try{const rows=photoNumberTiles(),glyphs=rows.map(row=>row.map(photoDigitGlyph));let values=glyphs.map(row=>row.map(photoDigitFontRead)),completed=completePhotoNumberRows(values,glyphs);
+    const valid=row=>parseNumberRow(row.join(' ')).length===10;
+    if(!completed.every(valid)){
+      const lib=await photoNameLibrary();if(generation!==numberReadGeneration)return;const worker=await lib.createWorker('eng',1);try{await worker.setParameters({tessedit_pageseg_mode:'6',tessedit_char_whitelist:'0123456789',user_defined_dpi:'300'});
+      for(let r=0;r<2;r++)for(let i=0;i<10;i++){if(generation!==numberReadGeneration)return;const v=values[r][i];if(/^\d$/.test(v)&&values[r].filter(x=>x===v).length===1)continue;$('photoNumberReadStatus').textContent='Checking an unclear '+(r?'left':'top')+' digit…';const glyph=glyphs[r][i];let {data}=await worker.recognize(glyph?.canvas||rows[r][i]);if(generation!==numberReadGeneration)return;let text=String(data.text||'').trim();if(!/^\d$/.test(text)||Number(data.confidence)<50){await worker.setParameters({tessedit_pageseg_mode:'13'});({data}=await worker.recognize(glyph?.canvas||rows[r][i]));await worker.setParameters({tessedit_pageseg_mode:'6'});text=String(data.text||'').trim()}if(/^\d$/.test(text)&&Number(data.confidence)>=50)values[r][i]=text}
+      completed=completePhotoNumberRows(values,glyphs);
+      }finally{await worker.terminate()}
+    }
+    if(generation!==numberReadGeneration)return;for(let r=0;r<2;r++){const input=$(r?'photoLeftNumbers':'photoTopNumbers');if(!input.value.trim()||input.value===input.dataset.numberSuggestion){input.value=completed[r].join(' ');input.dataset.numberSuggestion=input.value}}const ready=!!importedNumberRows();$('photoNumberReadStatus').textContent=ready?'Both number rows are ready. Compare them with the photo, then confirm once below.':'A few digits need review. Correct the marked ? below; the app will not guess ambiguous numbers.';
+  }catch(err){if(generation===numberReadGeneration)$('photoNumberReadStatus').textContent='Number reading could not finish. You can enter the two original rows. '+err.message}finally{if(generation===numberReadGeneration)button.disabled=false}
+}
+function autoReadPhotoNumbers(){
+  if($('photoNumberMode').value||!ocrState.review)return;try{const rows=photoNumberTiles(),glyphs=rows.flat().map(photoDigitGlyph);if(glyphs.filter(Boolean).length<16)return;$('photoNumberMode').value='keep';renderPhotoNumbers();return readPhotoNumbers()}catch(_){}
+}
+
 function detectDigitalPhotoGrid(img){
   const scale=Math.min(1,640/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,canvas.width,canvas.height);const w=canvas.width,h=canvas.height,d=ctx.getImageData(0,0,w,h).data;
   function family(horizontal){const length=horizontal?h:w,across=horizontal?w:h,profile=new Float32Array(length);for(let p=3;p<length-3;p++){let sum=0;for(let k=0;k<64;k++){const along=Math.round(across*(.20+.73*(k+.5)/64)),a=(horizontal?(p-2)*w+along:along*w+p-2)*4,b=(horizontal?(p+2)*w+along:along*w+p+2)*4;sum+=(Math.abs(d[a]-d[b])+Math.abs(d[a+1]-d[b+1])+Math.abs(d[a+2]-d[b+2]))/3}profile[p]=sum/64}
@@ -2240,7 +2277,7 @@ async function importGridAsImages(){
   if(cost&&!/^(?:\d+(?:\.\d{1,2})?|\.\d{1,2})$/.test(cost)){
     photoImportError('Enter a price of zero or more, with up to two decimal places.','photoBoardPrice');return;
   }
-  if(ocrState.review.every(Boolean)&&!$('photoFullBoardConfirm').checked){
+  if(ocrState.review.every(Boolean)&&$('photoNumberMode').value!=='keep'&&!$('photoFullBoardConfirm').checked){
     photoImportError('Check the box to import this board as complete, or tap a square above to mark it open.','photoFullBoardConfirm');
     return;
   }
