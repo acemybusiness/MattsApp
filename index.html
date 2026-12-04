@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Matt's Square App — MSA v2.2.1</title>
-<meta name="app-version" content="MSA v2.2.1">
+<title>Matt's Square App — MSA v2.2.2</title>
+<meta name="app-version" content="MSA v2.2.2">
 <link rel="icon" type="image/png" href="./msa-logo.png" />
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#071321">
 <link rel="apple-touch-icon" href="msa-logo.png">
 <style id="msa-v1-styles">
-/* MSA v2.2.1 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+/* MSA v2.2.2 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -595,7 +595,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const APP_VERSION='MSA v2.2.1';
+const APP_VERSION='MSA v2.2.2';
 const $=id=>document.getElementById(id);
 const STORE_KEY='square_up_saved_v6';
 const AUTO_KEY='square_up_auto_current_v6';
@@ -1568,18 +1568,10 @@ async function exportPNG(action='download',saved=null){
 
   const claimed=exportBoard.filter(isClaimedCell).length,cost=parseFloat(snapshot.cost)||0,total=(claimed*cost).toLocaleString();
 
-  const headerWidth=size-margin*2,headerTextX=(margin+165+size-margin-18)/2;
-  const hGrad=ctx.createLinearGradient(margin,30,size-margin,185);
-  hGrad.addColorStop(0,'#050609');hGrad.addColorStop(.28,'#102034');hGrad.addColorStop(.62,'#08111d');hGrad.addColorStop(1,'#5b390b');
-  ctx.fillStyle=hGrad;round(ctx,margin,28,headerWidth,165,24,true);
-  ctx.lineWidth=4;ctx.strokeStyle='#d4a64a';ctx.stroke();
-  ctx.strokeStyle='rgba(126,206,255,.35)';ctx.lineWidth=2;ctx.strokeRect(margin+10,38,headerWidth-20,145);
-
+  const headerTextX=margin+teamBand+grid/2;
   const logoImg=document.querySelector('.msaLogo') || document.querySelector('.boardLogoCorner img');
-  if(logoImg && logoImg.complete && logoImg.naturalWidth>0){
-    ctx.save();ctx.shadowColor='rgba(255,220,116,.65)';ctx.shadowBlur=22;
-    ctx.drawImage(logoImg,margin+28,48,110,110);ctx.restore();
-  }
+  ctx.strokeStyle='#d4a64a';ctx.lineWidth=2;ctx.beginPath();
+  ctx.moveTo(margin+teamBand,192);ctx.lineTo(size-margin,192);ctx.stroke();
 
   ctx.textAlign='center';
   ctx.fillStyle='#ffe7a0';ctx.font='bold 58px Georgia';
