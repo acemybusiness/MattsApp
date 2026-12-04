@@ -3,14 +3,17 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Matt's Square App — MSA v4.7.0</title>
-<meta name="app-version" content="MSA v4.7.0">
+<title>Matt's Square App — MSA v4.8.0</title>
+<meta name="app-version" content="MSA v4.8.0">
 <link rel="icon" type="image/png" href="./msa-logo.png" />
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#071321">
 <link rel="apple-touch-icon" href="msa-logo.png">
 <style id="msa-v1-styles">
-/* MSA v4.7.0 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+@font-face{font-family:"Matt Handwriting";src:url("fonts/Handwriting-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Matt Handwriting";src:url("fonts/Handwriting-Bold.ttf") format("truetype");font-weight:700 1000;font-style:normal;font-display:swap}
+
+/* MSA v4.8.0 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -47,7 +50,7 @@ button.secondary{box-shadow:none}
 .topNum.empty,.leftNum.empty{color:transparent}
 .cell{position:relative;display:flex;align-items:center;justify-content:center;color:#10131a;font-weight:1000;user-select:none}
 .cell .slot{position:absolute;top:4px;left:5px;font-size:clamp(9px,1.25vw,15px);opacity:.98}
-.cell .name{max-width:94%;padding:0 2px;line-height:1.05;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(9px,1.25vw,15px);font-weight:1000}
+.cell .name{font-family:"Matt Handwriting",cursive;max-width:94%;padding:0 2px;line-height:1.15;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(9px,1.25vw,15px);font-weight:1000}
 .status{text-align:center;min-height:28px;color:#8aff80;font-weight:1000;padding:6px}
 .money{color:#68ff59}
 .playerName{display:flex;align-items:center;gap:8px;min-width:0}
@@ -497,11 +500,6 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
 #photoFullBoardConfirm{vertical-align:middle;margin:0 5px 2px 0}
 #photoImportMessage{color:#ffe5a6;font-size:.9rem;line-height:1.4;margin:8px 0}
 #photoImportMessage:empty{display:none}
-#photoNameMode{width:100%;padding:10px;margin:8px 0 12px;background:#071321;color:#ffe49a;border:1px solid #b5a05a;border-radius:10px}
-#photoNameFields{display:grid;grid-template-columns:1fr;gap:8px;margin:10px 0;max-height:48vh;overflow:auto}
-.photoNameItem{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;align-items:center}
-.photoNameTile{height:72px;background-image:var(--photo-preview);background-size:1000% 1000%;color:#fff;text-shadow:0 1px 3px #000;font-size:11px}
-.photoNameItem input{width:100%;min-width:0;padding:10px;font-size:16px}.needsPhotoNameReview{border:2px solid #e7a52b!important}
 #matchupSetup{margin-top:10px}#matchupSetup label{display:block;font-weight:800;margin:6px 0}
 .matchupInputs{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:8px;align-items:center}.matchupInputs input{width:100%;min-width:0;font-size:18px!important;padding:10px!important}.matchupInputs strong{text-align:center;color:#ffe08b}
 #teamAEdge{width:100%;padding:10px;font-size:15px;background:#071321;color:#ffe49a;border:1px solid #b5a05a;border-radius:10px}#teamAssignment{margin-top:7px}
@@ -510,7 +508,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
 .playerShareMode #matchupSetup{display:none}
 
 /* Remembered picks and checked quarter winners */
-#gameCheckPanel{padding:12px}.gameCheckRow{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.gameCheckRow label{flex:1;min-width:170px;font-weight:700}.gameCheckRow input{display:block;width:100%;margin-top:5px;color-scheme:dark}.gameCheckRow button{min-height:46px;font-weight:900}#gameChoices,#gameTopTeam{width:100%;margin-top:8px}#gamePlacement{margin-top:10px}#gamePlacement label{font-weight:800;color:#ffe08b}#useGameBtn{width:100%;margin-top:10px;min-height:46px;font-weight:900}#gameCheckStatus{margin-top:8px;color:#e7eef8;font-size:14px}#quarterWinners{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}.quarterResult{text-align:center;background:#101f30;border:1px solid #d4a64a;border-radius:9px;padding:8px;color:#fff;font-size:14px}.quarterResult strong{color:#ffe08b}.quarterResult i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px}.cell{position:relative}.quarterBadges{position:relative;inset:auto;transform:none;display:flex;flex:none;order:0;max-width:85%;justify-content:center;pointer-events:none;z-index:4;overflow:hidden;background:transparent}.quarterBadges b{font:900 clamp(8px,2vw,13px) Arial;color:#241700;background:linear-gradient(135deg,#fff 0%,#bec5d1 12%,#f5d875 28%,#fffbe5 42%,#9b7330 54%,#e4e8ef 69%,#fff 78%,#d8ad4c 91%,#fff3b0 100%);border:1px solid #fff1be;border-radius:2px;white-space:nowrap;padding:0 2px;line-height:1;text-shadow:0 1px #fff7c4}.cell>.name{position:relative;z-index:2}.cell.quarterWinner{flex-direction:column;justify-content:center;align-items:center;gap:2px;outline:1px solid #faf2ca;outline-offset:-1px;box-shadow:inset 0 0 10px rgba(255,233,158,.45)!important}.cell.quarterWinner::after{content:'';position:absolute;inset:1px;padding:3px;background:linear-gradient(135deg,#fff 0%,#bec5d1 12%,#f5d875 28%,#fffbe5 42%,#9b7330 54%,#e4e8ef 69%,#fff 78%,#d8ad4c 91%,#fff3b0 100%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;z-index:3}.quarterWinner .name{transform:none;order:1;flex:none;line-height:1;font-weight:1000!important;font-size:clamp(10px,1.45vw,17px)}.winnerName{font-size:clamp(22px,5.5vw,30px);font-weight:900;line-height:1.15;overflow-wrap:anywhere;margin-bottom:5px}.winnerMatchup{font-size:14px;line-height:1.3;white-space:nowrap;width:100%;min-width:0}.matchupLine{display:inline-block;white-space:nowrap;font-weight:850}.matchupVs{color:#d8e4f3;font-weight:600}.winnerScore{font-size:17px;margin-top:5px;font-weight:800}.quarterResult small{font-size:12px;color:#d8e4f3}#usualPickMessage{line-height:1.5;color:#f6fbff}#usualPickModal button{min-height:46px;font-weight:800}.usualActions{display:flex;gap:10px}.usualActions button{flex:1}
+#gameCheckPanel{padding:12px}.gameCheckRow{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.gameCheckRow label{flex:1;min-width:170px;font-weight:700}.gameCheckRow input{display:block;width:100%;margin-top:5px;color-scheme:dark}.gameCheckRow button{min-height:46px;font-weight:900}#gameChoices,#gameTopTeam{width:100%;margin-top:8px}#gamePlacement{margin-top:10px}#gamePlacement label{font-weight:800;color:#ffe08b}#useGameBtn{width:100%;margin-top:10px;min-height:46px;font-weight:900}#gameCheckStatus{margin-top:8px;color:#e7eef8;font-size:14px}#quarterWinners{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}.quarterResult{text-align:center;background:#101f30;border:1px solid #d4a64a;border-radius:9px;padding:8px;color:#fff;font-size:14px}.quarterResult strong{color:#ffe08b}.quarterResult i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px}.cell{position:relative}.quarterBadges{position:relative;inset:auto;transform:none;display:flex;flex:none;order:0;max-width:85%;justify-content:center;pointer-events:none;z-index:4;overflow:hidden;background:transparent}.quarterBadges b{font:900 clamp(8px,2vw,13px) Arial;color:#241700;background:linear-gradient(135deg,#fff 0%,#bec5d1 12%,#f5d875 28%,#fffbe5 42%,#9b7330 54%,#e4e8ef 69%,#fff 78%,#d8ad4c 91%,#fff3b0 100%);border:1px solid #fff1be;border-radius:2px;white-space:nowrap;padding:0 2px;line-height:1;text-shadow:0 1px #fff7c4}.cell>.name{position:relative;z-index:2}.cell.quarterWinner{flex-direction:column;justify-content:center;align-items:center;gap:2px;outline:1px solid #faf2ca;outline-offset:-1px;box-shadow:inset 0 0 10px rgba(255,233,158,.45)!important}.cell.quarterWinner::after{content:'';position:absolute;inset:1px;padding:3px;background:linear-gradient(135deg,#fff 0%,#bec5d1 12%,#f5d875 28%,#fffbe5 42%,#9b7330 54%,#e4e8ef 69%,#fff 78%,#d8ad4c 91%,#fff3b0 100%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;z-index:3}.quarterWinner .name{transform:none;order:1;flex:none;line-height:1.15;font-weight:1000!important;font-size:clamp(10px,1.45vw,17px)}.winnerName{font-size:clamp(22px,5.5vw,30px);font-weight:900;line-height:1.15;overflow-wrap:anywhere;margin-bottom:5px}.winnerMatchup{font-size:14px;line-height:1.3;white-space:nowrap;width:100%;min-width:0}.matchupLine{display:inline-block;white-space:nowrap;font-weight:850}.matchupVs{color:#d8e4f3;font-weight:600}.winnerScore{font-size:17px;margin-top:5px;font-weight:800}.quarterResult small{font-size:12px;color:#d8e4f3}#usualPickMessage{line-height:1.5;color:#f6fbff}#usualPickModal button{min-height:46px;font-weight:800}.usualActions{display:flex;gap:10px}.usualActions button{flex:1}
 
 #photoNumberPanel{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin:12px 0;padding:12px;border:1px solid #d4a64a;border-radius:12px;background:#09192a}#photoNumberPanel[hidden]{display:none}#photoNumberPanel>label{display:block;font-weight:800;color:#ffe7a0;line-height:1.3}#photoNumberPanel>input{display:block;width:100%;min-width:0;min-height:48px;padding:10px;border:1px solid #cfa959;border-radius:9px;background:#050b13;color:#fff;font-size:clamp(17px,4.5vw,23px);font-weight:800;letter-spacing:.12em;box-sizing:border-box}#photoNumberPanel>canvas{display:block;width:100%;max-width:100%;border:1px solid #657281;border-radius:6px}#photoNumberPanel>p{margin:2px 0;line-height:1.4}#photoNumberPanel label:has(input[type=checkbox]){display:flex;gap:10px;align-items:flex-start;font-size:16px;color:#fff}#photoNumberPanel input[type=checkbox]{width:22px;height:22px;flex:0 0 22px;margin:0}#photoReadNumbersBtn{width:100%;min-height:46px}
 
@@ -542,8 +540,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
   <p class="tiny">Green = open. Amber = filled. Tap any square to change it.</p>
   <div id="ocrReviewGrid" role="group" aria-label="Review the 100 photo squares"></div>
   <div id="ocrImportOptions" role="group" aria-label="Save imported board">
-    <label for="photoNameMode">How should existing names appear?</label><select id="photoNameMode"><option value="handwriting">Keep original look — names and colors</option><option value="typed">Convert to typed names — review before saving</option></select>
-    <div id="photoTypedPanel" hidden><p class="tiny">Compare each typed name with its original square. The reader may misread handwriting. Empty squares stay open.</p><button type="button" id="photoReadNamesBtn">Read Names Automatically</button><button type="button" id="photoCancelReadBtn" hidden>Stop Reading</button><p id="photoReadStatus" role="status">Type names below, or use Read Names for suggestions.</p><div id="photoNameFields"></div><label><input type="checkbox" id="photoNamesConfirmed"> I reviewed every typed name against the photo.</label></div>
+    <p class="tiny">Imports keep the original handwriting, names and colors. Open squares stay available for new picks in a handwriting-style font.</p>
 <label for="photoNumberMode">Does this board already have numbers?</label><select id="photoNumberMode"><option value="">Choose before importing…</option><option value="keep">Yes — keep the original numbers</option><option value="generate">No — draw numbers when the board fills</option></select><div id="photoNumberPanel" hidden><p class="tiny">Top: left to right. Left side: top to bottom. Check against the photo. Align the dots around the 100 playing squares, excluding the number headers.</p><label>Top numbers in photo order — left to right</label><canvas id="photoTopNumberPreview" width="1000" height="100" style="width:100%;height:auto"></canvas><label for="photoTopNumbers">Top numbers — left to right</label><input id="photoTopNumbers" inputmode="numeric" placeholder="2 7 8 6 3 5 0 1 4 9"><label>Left numbers in photo order — top to bottom</label><canvas id="photoLeftNumberPreview" width="1000" height="100" style="width:100%;height:auto"></canvas><label for="photoLeftNumbers">Left numbers — top to bottom</label><input id="photoLeftNumbers" inputmode="numeric" placeholder="0 6 3 9 2 7 8 5 1 4"><button id="photoReadNumbersBtn" type="button">Read Original Numbers</button><p id="photoNumberReadStatus" role="status">Read the original digits, then check both rows against the photo.</p><label><input id="photoNumbersConfirmed" type="checkbox"> I checked this board, teams, and both number rows. Save these exact numbers.</label></div>
 <div id="photoGameDetails"><h4>Game details</h4><div class="photoTeamFields"><label for="photoTopTeam">Top<input id="photoTopTeam" list="photoTeamSuggestions" placeholder="Team" maxlength="48"></label><label for="photoLeftTeam">Left<input id="photoLeftTeam" list="photoTeamSuggestions" placeholder="Team" maxlength="48"></label></div><datalist id="photoTeamSuggestions"></datalist><label for="photoGameDate">Game date (optional)<input id="photoGameDate" type="date"></label><button id="photoReadGameBtn" type="button">Read Teams &amp; Date</button><p id="photoMatchupStatus" role="status">Team labels and a written game date will be read when you review the image.</p></div>
     <div class="photoImportFields">
@@ -610,7 +607,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const APP_VERSION='MSA v4.7.0';
+const APP_VERSION='MSA v4.8.0';
 const $=id=>document.getElementById(id);
 const STORE_KEY='square_up_saved_v6';
 const AUTO_KEY='square_up_auto_current_v6';
@@ -997,6 +994,7 @@ function fitQuarterRibbons(){document.querySelectorAll('.quarterBadges').forEach
 let winnerResizeObserver=null;
 function scheduleWinnerFit(){requestAnimationFrame(()=>{fitWinnerMatchups();fitBoardTeams();fitQuarterRibbons()});if(!winnerResizeObserver&&typeof ResizeObserver!=='undefined'){winnerResizeObserver=new ResizeObserver(()=>{fitWinnerMatchups();fitBoardTeams();fitQuarterRibbons()});winnerResizeObserver.observe($('quarterWinners'))}}
 window.addEventListener('resize',scheduleWinnerFit);
+if(document.fonts?.addEventListener)document.fonts.addEventListener('loadingdone',scheduleWinnerFit);
 if(document.fonts?.ready)document.fonts.ready.then(scheduleWinnerFit);
 function drawResultMatchup(ctx,state,x,y,width){const parts=[{text:resultTeamName(state.teamA).toUpperCase(),color:resultTeamColor(state.teamA)},{text:' vs ',color:'#d8e4f3'},{text:resultTeamName(state.teamB).toUpperCase(),color:resultTeamColor(state.teamB)}];ctx.save();ctx.textAlign='left';let size=23;ctx.font='bold '+size+'px Arial';let total=()=>parts.reduce((sum,p)=>sum+ctx.measureText(p.text).width,0);if(total()>width){size*=width/total();ctx.font='bold '+size+'px Arial'}let left=x-total()/2;for(const part of parts){ctx.fillStyle=part.color;ctx.fillText(part.text,left,y);left+=ctx.measureText(part.text).width}ctx.restore()}
 function renderGameCheck(){
@@ -1702,6 +1700,7 @@ function resetPolling(){pollDelay=POLL_MIN;schedulePoll()}
 
 /* ---------- 13. PNG export ---------- */
 async function exportPNG(action='download',saved=null){
+  if(document.fonts?.load)await document.fonts.load('700 24px "Matt Handwriting"');
   if(exporting){toast('The board image is still being prepared.');return false}
   exporting=true;
   try{
@@ -1785,10 +1784,10 @@ async function exportPNG(action='download',saved=null){
           if(s.player){ctx.fillStyle=s.color;ctx.fillRect(x,y,unit,unit)}
           else{const sg=ctx.createLinearGradient(x,y,x+unit,y+unit);sg.addColorStop(0,'#f8fdff');sg.addColorStop(.45,'#dcefff');sg.addColorStop(.7,'#f5fbff');sg.addColorStop(1,'#fff1c2');ctx.fillStyle=sg;ctx.fillRect(x,y,unit,unit)}
           ctx.fillStyle=s.player?textColor(s.color):'#10131a';ctx.shadowColor=s.player?(textColor(s.color)==='#ffffff'?'rgba(0,0,0,.7)':'rgba(255,255,255,.45)'):'transparent';ctx.shadowBlur=s.player?3:0;ctx.textAlign='left';ctx.font='bold 19px Arial';
-          if(s.player&&!winners.some(w=>w.index===(r-1)*10+col-1)){ctx.textAlign='center';fit(ctx,s.player,x+unit/2,y+unit/2+10,unit-12,19)}ctx.shadowBlur=0;
+          if(s.player&&!winners.some(w=>w.index===(r-1)*10+col-1)){ctx.textAlign='center';fit(ctx,s.player,x+unit/2,y+unit/2+10,unit-12,19,"Matt Handwriting")}ctx.shadowBlur=0;
         }
       }
-      if(r>0&&col>0){const tags=quarterResults(snapshot).filter(w=>w.index===(r-1)*10+col-1).map(w=>w.label);if(tags.length){ctx.save();const metal=ctx.createLinearGradient(x,y,x+unit,y+unit);for(const [stop,color] of [[0,'#fff'],[.12,'#bec5d1'],[.28,'#f5d875'],[.42,'#fffbe5'],[.54,'#9b7330'],[.69,'#e4e8ef'],[.78,'#fff'],[.91,'#d8ad4c'],[1,'#fff3b0']])metal.addColorStop(stop,color);ctx.strokeStyle=metal;ctx.lineWidth=6;ctx.strokeRect(x+4,y+4,unit-8,unit-8);const label=tags.join('/'),name=exportBoard[(r-1)*10+col-1].player;ctx.font='bold 15px Arial';const ribbonWidth=Math.min(unit-16,ctx.measureText(label).width+6),badgeHeight=17,gap=name?5:0,nameHeight=name?23:0,stackTop=y+(unit-badgeHeight-gap-nameHeight)/2,rx=x+(unit-ribbonWidth)/2;ctx.fillStyle=metal;ctx.fillRect(rx,stackTop,ribbonWidth,badgeHeight);ctx.fillStyle='#241700';ctx.textAlign='center';ctx.textBaseline='middle';fit(ctx,label,x+unit/2,stackTop+badgeHeight/2,ribbonWidth-4,15);if(name){ctx.fillStyle=textColor(exportBoard[(r-1)*10+col-1].color);fit(ctx,name,x+unit/2,stackTop+badgeHeight+gap+nameHeight/2,unit-16,23)}ctx.restore()}}
+      if(r>0&&col>0){const tags=quarterResults(snapshot).filter(w=>w.index===(r-1)*10+col-1).map(w=>w.label);if(tags.length){ctx.save();const metal=ctx.createLinearGradient(x,y,x+unit,y+unit);for(const [stop,color] of [[0,'#fff'],[.12,'#bec5d1'],[.28,'#f5d875'],[.42,'#fffbe5'],[.54,'#9b7330'],[.69,'#e4e8ef'],[.78,'#fff'],[.91,'#d8ad4c'],[1,'#fff3b0']])metal.addColorStop(stop,color);ctx.strokeStyle=metal;ctx.lineWidth=6;ctx.strokeRect(x+4,y+4,unit-8,unit-8);const label=tags.join('/'),name=exportBoard[(r-1)*10+col-1].player;ctx.font='bold 15px Arial';const ribbonWidth=Math.min(unit-16,ctx.measureText(label).width+6),badgeHeight=17,gap=name?5:0,nameHeight=name?23:0,stackTop=y+(unit-badgeHeight-gap-nameHeight)/2,rx=x+(unit-ribbonWidth)/2;ctx.fillStyle=metal;ctx.fillRect(rx,stackTop,ribbonWidth,badgeHeight);ctx.fillStyle='#241700';ctx.textAlign='center';ctx.textBaseline='middle';fit(ctx,label,x+unit/2,stackTop+badgeHeight/2,ribbonWidth-4,15);if(name){ctx.fillStyle=textColor(exportBoard[(r-1)*10+col-1].color);fit(ctx,name,x+unit/2,stackTop+badgeHeight+gap+nameHeight/2,unit-16,23,"Matt Handwriting")}ctx.restore()}}
       ctx.strokeRect(x,y,unit,unit);
     }
   }
@@ -1851,7 +1850,7 @@ function drawWinnerSummary(ctx,winners,state,x,y,width){
 }
 function renderGamePlacementLeft(){const event=gameCandidates.find(e=>String(e.id)===$('gameChoices').value),teams=eventTeams(event),choice=$('gameTopTeam').value;$('gameLeftTeam').textContent=['0','1'].includes(choice)?teams[1-Number(choice)]||'':'—'}
 
-function fit(ctx,text,x,y,max,startSize=24){let size=startSize;do{ctx.font='bold '+size+'px Arial';size--}while(ctx.measureText(text).width>max&&size>10);ctx.fillText(text,x,y)}
+function fit(ctx,text,x,y,max,startSize=24,family='Arial'){let size=startSize;do{ctx.font='bold '+size+'px "'+family+'"';size--}while(ctx.measureText(text).width>max&&size>10);ctx.fillText(text,x,y)}
 function round(ctx,x,y,w,h,r,fill){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();if(fill)ctx.fill()}
 
 /* ---------- 14. New board ---------- */
@@ -1914,9 +1913,7 @@ function cellLooksBlank(ctx){
   return ink/pixels<.009&&strongInk/pixels<.003;
 }
 function clearOcrReview(){
-  photoReadGeneration++;resetPhotoNumbers();resetPhotoMatchup();
-  if($('photoNameFields'))$('photoNameFields').replaceChildren();
-  if($('photoNamesConfirmed'))$('photoNamesConfirmed').checked=false;
+  resetPhotoNumbers();resetPhotoMatchup();
   ocrState.review=null;
   $('ocrReview').hidden=true;
   $('photoFullBoardConfirm').checked=false;
@@ -1929,14 +1926,12 @@ function setPhotoSquareButton(button,i,taken){
   button.setAttribute('aria-pressed',String(taken));
 }
 function showPhotoSquareCounts(){
-  $('photoNamesConfirmed').checked=false;
   const filled=ocrState.review.filter(Boolean).length;
   const full=filled===100;
   $('photoFullBoardNotice').hidden=!full||$('photoNumberMode').value==='keep';
   if(!full)$('photoFullBoardConfirm').checked=false;
   $('photoImportMessage').textContent='';
   const summary=filled+' filled · '+(100-filled)+' open.';
-  renderPhotoNameReview();
   setOcrProgress(summary+(filled===100
     ?' Tap any empty photo squares to reopen them, or confirm the full board below.'
     :' Review the squares before importing.'));
@@ -2172,63 +2167,16 @@ function previewOcrFile(){
   };
   img.src=objectUrl;
 }
-let photoReadGeneration=0,photoOcrLibrary=null;
-function photoTypedMode(){return $('photoNameMode').value==='typed'}
-function renderPhotoNameReview(){
-  const typed=photoTypedMode();$('photoTypedPanel').hidden=!typed;
-  if(!ocrState.review)return;
-  const previous=new Map([...$('photoNameFields').querySelectorAll('input[data-square]')].map(e=>[+e.dataset.square,e.value]));
-  const fields=[];
-  ocrState.review.forEach((filled,i)=>{if(!filled)return;
-    const item=document.createElement('label');item.className='photoNameItem';
-    const tile=document.createElement('span');tile.className='photoNameTile';tile.style.backgroundPosition=(i%10*100/9)+'% '+(Math.floor(i/10)*100/9)+'%';tile.textContent=String(i+1);
-    const input=document.createElement('input');input.type='text';input.maxLength=60;input.dataset.square=String(i);input.setAttribute('aria-label','Name for square '+(i+1));input.placeholder='Square '+(i+1)+' — enter name';input.value=previous.get(i)||'';
-    item.append(tile,input);fields.push(item);
-  });
-  $('photoNameFields').replaceChildren(...fields);
-  const preview=$('ocrReviewGrid').style.getPropertyValue('--photo-preview');$('photoNameFields').style.setProperty('--photo-preview',preview);
-}
-function photoTypedNames(){
-  const names=Array(100).fill('');
-  for(const input of $('photoNameFields').querySelectorAll('input[data-square]'))names[+input.dataset.square]=input.value.trim().replace(/\s+/g,' ');
-  return names;
-}
-function photoNameLibrary(){
+let photoOcrLibrary=null;
+function photoTextLibrary(){
   if(window.Tesseract)return Promise.resolve(window.Tesseract);
   if(photoOcrLibrary)return photoOcrLibrary;
   photoOcrLibrary=new Promise((resolve,reject)=>{
     const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js';script.crossOrigin='anonymous';
-    const timer=setTimeout(()=>{script.remove();photoOcrLibrary=null;reject(Error('Name reader could not download. You can type names below or keep the handwriting.'))},30000);
-    script.onload=()=>{clearTimeout(timer);resolve(window.Tesseract)};script.onerror=()=>{clearTimeout(timer);photoOcrLibrary=null;reject(Error('Name reader unavailable. Type the names below or keep the handwriting.'))};document.head.append(script);
+    const timer=setTimeout(()=>{script.remove();photoOcrLibrary=null;reject(Error('Text reader could not download. Try again online.'))},30000);
+    script.onload=()=>{clearTimeout(timer);resolve(window.Tesseract)};script.onerror=()=>{clearTimeout(timer);photoOcrLibrary=null;reject(Error('Text reader unavailable. You can enter the teams and original numbers manually.'))};document.head.append(script);
   });return photoOcrLibrary;
 }
-async function readPhotoNames(){
-  if(!ocrState.review||!photoTypedMode())return;
-  const generation=++photoReadGeneration,review=ocrState.review.slice(),work=$('ocrWorkCanvas');
-  const run=$('photoReadNamesBtn'),cancel=$('photoCancelReadBtn');run.disabled=true;cancel.hidden=false;$('photoNamesConfirmed').checked=false;
-  let worker=null;
-  try{
-    $('photoReadStatus').textContent='Loading name reader. Your image stays in this browser. First use needs internet.';
-    const lib=await photoNameLibrary();if(generation!==photoReadGeneration)return;
-    worker=await lib.createWorker('eng',1);await worker.setParameters({tessedit_pageseg_mode:'6',user_defined_dpi:'300'});
-    const tile=document.createElement('canvas');tile.width=360;tile.height=360;const ctx=tile.getContext('2d');let done=0,unread=0,total=review.filter(Boolean).length;
-    for(let i=0;i<100;i++){
-      if(!review[i])continue;if(generation!==photoReadGeneration)return;
-      $('photoReadStatus').textContent='Reading names '+(++done)+' of '+total+'…';
-      ctx.fillStyle='#fff';ctx.fillRect(0,0,360,360);ctx.drawImage(work,i%10*100+8,Math.floor(i/10)*100+8,84,84,12,12,336,336);
-      const {data}=await worker.recognize(tile);if(generation!==photoReadGeneration)return;
-      const input=$('photoNameFields').querySelector('input[data-square="'+i+'"]');if(!input)continue;
-      // Suggestions never overwrite a name the owner has already entered.
-      const suggestion=String(data.text||'').replace(/[\r\n]+/g,' ').replace(/\s+/g,' ').trim().slice(0,60);
-      if(!input.value.trim()&&Number(data.confidence)>=65&&/[A-Za-z]/.test(suggestion))input.value=suggestion;
-      if(!input.value.trim()){unread++;input.placeholder='Unclear handwriting — type this name';input.title='The reader could not confidently read this square.'}input.classList.toggle('needsPhotoNameReview',!input.value||Number(data.confidence)<80);
-    }
-    $('photoReadStatus').textContent=(total-unread)+' of '+total+' names filled. '+(unread?unread+' handwritten names could not be read confidently; type them beside their photos. ':'')+'Compare every name with its photo, then check Reviewed. If the handwriting cannot be read, choose Keep handwriting to preserve it exactly.';
-  }catch(err){if(generation===photoReadGeneration)$('photoReadStatus').textContent=err.message}
-  finally{if(worker)await worker.terminate();if(generation===photoReadGeneration){run.disabled=false;cancel.hidden=true}}
-}
-function cancelPhotoNameRead(){photoReadGeneration++;$('photoReadNamesBtn').disabled=false;$('photoCancelReadBtn').hidden=true;$('photoReadStatus').textContent='Reading stopped. You can edit the names already suggested.'}
-
 /* ---------- Preserve original number axes when importing a board ---------- */
 let numberReadGeneration=0;
 function parseNumberRow(value){const raw=String(value||'').trim(),parts=/^[0-9]{10}$/.test(raw)?raw.split(''):raw.split(/[\s,;|]+/).filter(Boolean);return parts.length===10&&parts.every(x=>/^\d$/.test(x))?safeNums(parts):[]}
@@ -2296,7 +2244,7 @@ async function readPhotoNumbers(){
     const valid=row=>parseNumberRow(row.join(' ')).length===10;
     if(!completed.every(valid)){try{$('photoNumberReadStatus').textContent='Checking handwritten number shapes…';const handwrittenTiles=photoNumberTiles(true),handwriting=await readHandwrittenNumberRows(handwrittenTiles.map(row=>row.map(tile=>photoDigitGlyph(tile,'handwriting'))));if(generation!==numberReadGeneration)return;if(handwriting){values=handwriting;completed=handwriting;paintPhotoNumberPreviews(handwrittenTiles,true)}}catch(_){/* existing OCR/manual review remains available if the model cannot load */}}
     if(!completed.every(valid)){
-      const lib=await photoNameLibrary();if(generation!==numberReadGeneration)return;const worker=await lib.createWorker('eng',1);try{await worker.setParameters({tessedit_pageseg_mode:'10',tessedit_char_whitelist:'0123456789',user_defined_dpi:'300'});
+      const lib=await photoTextLibrary();if(generation!==numberReadGeneration)return;const worker=await lib.createWorker('eng',1);try{await worker.setParameters({tessedit_pageseg_mode:'10',tessedit_char_whitelist:'0123456789',user_defined_dpi:'300'});
       for(let r=0;r<2;r++)for(let i=0;i<10;i++){if(generation!==numberReadGeneration)return;const v=values[r][i];if(/^\d$/.test(v)&&values[r].filter(x=>x===v).length===1)continue;$('photoNumberReadStatus').textContent='Checking an unclear '+(r?'left':'top')+' digit…';const glyph=glyphs[r][i];let {data}=await worker.recognize(glyph?.canvas||rows[r][i]);if(generation!==numberReadGeneration)return;let text=String(data.text||'').trim();if(!/^\d$/.test(text)||Number(data.confidence)<50){await worker.setParameters({tessedit_pageseg_mode:'13'});({data}=await worker.recognize(glyph?.canvas||rows[r][i]));await worker.setParameters({tessedit_pageseg_mode:'6'});text=String(data.text||'').trim()}if(/^\d$/.test(text)&&Number(data.confidence)>=50)values[r][i]=text}
       completed=completePhotoNumberRows(values,glyphs);
       }finally{await worker.terminate()}
@@ -2338,7 +2286,7 @@ function photoGameLabelCrops(){
 }
 async function readPhotoGameDetails(){
   if(!ocrState.review)return false;const generation=++photoMatchupGeneration,button=$('photoReadGameBtn');photoGameReadBusy=true;button.disabled=true;$('photoMatchupStatus').textContent='Reading team labels and game date from the image…';let worker;
-  try{const crops=photoGameLabelCrops(),lib=await photoNameLibrary();if(generation!==photoMatchupGeneration)return false;worker=await lib.createWorker('eng',1);const text=[];for(let i=0;i<crops.length;i++){await worker.setParameters({tessedit_pageseg_mode:i===1?'7':'6',user_defined_dpi:'300'});const result=await worker.recognize(crops[i]);if(generation!==photoMatchupGeneration)return false;text.push(String(result.data?.text||''))}const details=parsePhotoMatchup(...text);
+  try{const crops=photoGameLabelCrops(),lib=await photoTextLibrary();if(generation!==photoMatchupGeneration)return false;worker=await lib.createWorker('eng',1);const text=[];for(let i=0;i<crops.length;i++){await worker.setParameters({tessedit_pageseg_mode:i===1?'7':'6',user_defined_dpi:'300'});const result=await worker.recognize(crops[i]);if(generation!==photoMatchupGeneration)return false;text.push(String(result.data?.text||''))}const details=parsePhotoMatchup(...text);
     for(const [id,value]of [['photoTopTeam',details.top],['photoLeftTeam',details.left],['photoGameDate',details.date]]){const el=$(id);if(value&&el.dataset.photoSource!=='manual'){if(el.value!==value)$('photoNumbersConfirmed').checked=false;el.value=value;el.dataset.photoSource='detected'}}
     $('photoTeamSuggestions').innerHTML=details.candidates.map(t=>'<option value="'+esc(t)+'"></option>').join('');$('photoMatchupStatus').textContent=details.top&&details.left?'Detected Top: '+details.top+' · Left: '+details.left+(details.date?' · '+details.date:'')+'. Check these before importing.':details.candidates.length?'Found '+details.candidates.join(' and ')+'. Choose Top and Left below.':'No clear team labels found. Enter Top and Left below, or choose the game later with Check Game.';return details;
   }catch(err){if(generation===photoMatchupGeneration)$('photoMatchupStatus').textContent='Could not read the team labels. Enter Top and Left below, or use Check Game after importing.';return false}finally{if(worker)await worker.terminate();if(generation===photoMatchupGeneration){button.disabled=false;photoGameReadBusy=false}}
@@ -2353,9 +2301,6 @@ async function importGridAsImages(){
   const app=$('ocrPanel').closest('.app');
   if(!ocrState.review||app.inert)return;
   if(photoGameReadBusy){photoImportError('Finishing the team-label read. Check the game details below when it finishes.');return}
-  const typed=photoTypedMode(),names=typed?photoTypedNames():null;
-  if(typed&&ocrState.review.some((filled,i)=>filled&&!names[i])){photoImportError('Enter a name for every filled square, or choose Keep handwriting.');return}
-  if(typed&&!$('photoNamesConfirmed').checked){photoImportError('Review the typed names and check Reviewed before importing.','photoNamesConfirmed');return}
   const photoEventName=$('photoBoardName').value.trim(),photoMatchup=photoImportMatchup(),photoGameDate=$('photoGameDate').value;
   const name=effectiveBoardName(photoEventName,photoMatchup),cost=$('photoBoardPrice').value.trim();
   if(!name){photoImportError('Enter an Event Name or both teams to import the photo.','photoBoardName');return}
@@ -2381,7 +2326,7 @@ async function importGridAsImages(){
   try{await checkOnlineBoardName(name,'','')}catch(err){if(/DUPLICATE_BOARD_NAME/.test(err.message)){photoImportError('That board name is already used online. Choose a different name.','photoBoardName');return}}
   const finalName=name;
   const reviewed=ocrState.review.slice(),next=Array.from({length:100},(_,i)=>openCell(i));
-  const tiles=[],typedColors=new Map();
+  const tiles=[];
   app.inert=true;
   const button=$('ocrImportImagesBtn');
   button.disabled=true;
@@ -2392,7 +2337,6 @@ async function importGridAsImages(){
     const ctx=cell.getContext('2d');
     for(let i=0;i<100;i++){
       if(!reviewed[i])continue;
-      if(typed){const key=names[i].toLowerCase();if(!typedColors.has(key))typedColors.set(key,'#'+(((typedColors.size+1)*0x9e3779)&0xffffff).toString(16).padStart(6,'0'));next[i]={...next[i],player:names[i],color:typedColors.get(key),time:Date.now()};continue}
       ctx.fillStyle='#fff';ctx.fillRect(0,0,180,180);
       ctx.drawImage(work,(i%10)*100+3,Math.floor(i/10)*100+3,94,94,0,0,180,180);
       const blob=await canvasToBlob(cell,'image/jpeg',.78);
@@ -2628,9 +2572,6 @@ function wireOwnerControls(){
   $('topOcrBtn').onclick=()=>{if($('ocrPanel').classList.contains('collapsed'))toggleOcr()};
   $('toggleOcrPanel').onclick=toggleOcr;
   $('ocrFile').addEventListener('change',()=>{if($('ocrPanel').classList.contains('collapsed'))toggleOcr();if($('ocrFile').files?.[0])$('ocrCameraFile').value='';previewOcrFile()});
-  $('photoNameMode').onchange=()=>{cancelPhotoNameRead();$('photoNamesConfirmed').checked=false;renderPhotoNameReview();if(photoTypedMode())return readPhotoNames();$('photoReadStatus').textContent='Original handwriting will be preserved.'};
-  $('photoReadNamesBtn').onclick=readPhotoNames;$('photoCancelReadBtn').onclick=cancelPhotoNameRead;
-  $('photoNameFields').addEventListener('input',()=>{$('photoNamesConfirmed').checked=false});
   $('ocrCameraBtn').onclick=()=>$('ocrCameraFile').click();
   $('ocrCameraFile').addEventListener('change',()=>{if($('ocrPanel').classList.contains('collapsed'))toggleOcr();if($('ocrCameraFile').files?.[0])$('ocrFile').value='';previewOcrFile()});
   $('ocrScanBtn').onclick=scanPhotoSquares;

@@ -1,7 +1,8 @@
 process.chdir(require('node:path').resolve(__dirname,'..'));
 const {JSDOM}=require('jsdom');
 const {IDBFactory,IDBKeyRange}=require('fake-indexeddb');
-const {createCanvas,Image}=require('@napi-rs/canvas');
+const {createCanvas,Image,GlobalFonts}=require('@napi-rs/canvas');
+GlobalFonts.registerFromPath('fonts/Handwriting-Regular.ttf','Matt Handwriting');GlobalFonts.registerFromPath('fonts/Handwriting-Bold.ttf','Matt Handwriting');
 const fs=require('fs'),assert=require('assert'),vm=require('vm');
 const source=fs.readFileSync('index.html','utf8');
 const results=[],contexts=[];let current;
