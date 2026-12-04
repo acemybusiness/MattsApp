@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Matt's Square App — MSA v4.4.0</title>
-<meta name="app-version" content="MSA v4.4.0">
+<title>Matt's Square App — MSA v4.5.0</title>
+<meta name="app-version" content="MSA v4.5.0">
 <link rel="icon" type="image/png" href="./msa-logo.png" />
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#071321">
 <link rel="apple-touch-icon" href="msa-logo.png">
 <style id="msa-v1-styles">
-/* MSA v4.4.0 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+/* MSA v4.5.0 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -517,6 +517,8 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
 #winnerImageActions{display:flex;gap:8px;margin-top:10px}#winnerImageActions[hidden]{display:none}#winnerImageActions button{flex:1;min-height:48px;font-size:17px;font-weight:900}#gamePlacement label{display:block;margin-top:8px}#gameLeftTeam{display:block;background:#091727;border:1px solid #8f7945;border-radius:8px;padding:10px;margin-top:6px;color:#fff;font-weight:700}
 
 #photoGameDetails{margin:12px 0;padding:12px;border:1px solid #8b7846;border-radius:12px;background:#09192a}#photoGameDetails h4{margin:0 0 8px;color:#ffe7a0;font-size:18px}.photoTeamFields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}#photoGameDetails label{display:block;color:#ffe7a0;font-weight:800;margin:6px 0}#photoGameDetails input{display:block;width:100%;min-width:0;min-height:44px;margin-top:5px;padding:9px;border:1px solid #8b7846;border-radius:8px;background:#050b13;color:#fff;font:inherit;box-sizing:border-box}#photoGameDetails button{width:100%;min-height:44px;margin-top:8px}#photoMatchupStatus{font-size:14px;line-height:1.4;margin-bottom:0}
+
+#publicPickHint[data-save-state=saved]{border:2px solid #5ce278!important;background:#123821!important;color:#eaffef!important;font-weight:850!important}#publicPickHint[data-save-state=saving]{border-color:#f1c451!important;color:#fff2c5!important}.publicPending .name{opacity:.8}
 </style>
 </head>
 <body>
@@ -608,7 +610,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const APP_VERSION='MSA v4.4.0';
+const APP_VERSION='MSA v4.5.0';
 const $=id=>document.getElementById(id);
 const STORE_KEY='square_up_saved_v6';
 const AUTO_KEY='square_up_auto_current_v6';
@@ -2399,19 +2401,19 @@ async function importGridAsImages(){
 
 /* ---------- 16. Shared-player mode: immediate, verified saves ---------- */
 const pendingPicks=new Set();
-let liveLoadedOnce=false,guestBusy=false,guestDrain=null;
+let liveLoadedOnce=false,guestBusy=false,guestDrain=null,guestSending=null;
 const guestStoreKey='msa_guest_v1_'+publicToken;
 let guestHistory=[],guestOutbox=[];
-try{const data=JSON.parse(sessionStorage.getItem(guestStoreKey)||'{}');guestHistory=Array.isArray(data.history)?data.history:[];guestOutbox=Array.isArray(data.outbox)?data.outbox:[]}catch(_){}
-function hint(t){$('publicPickHint').textContent=t}
-function rememberGuest(){try{sessionStorage.setItem(guestStoreKey,JSON.stringify({history:guestHistory.slice(-75),outbox:guestOutbox}))}catch(_){}}
+try{const data=JSON.parse(localStorage.getItem(guestStoreKey)||sessionStorage.getItem(guestStoreKey)||'{}');guestHistory=Array.isArray(data.history)?data.history:[];guestOutbox=Array.isArray(data.outbox)?data.outbox:[]}catch(_){}
+function hint(t){const el=$('publicPickHint');el.textContent=t;el.dataset.saveState=t.startsWith('Saved ✓')?'saved':/Saving|Undoing|Finishing/.test(t)?'saving':'notice'}
+function rememberGuest(){const data=JSON.stringify({history:guestHistory.slice(-75),outbox:guestOutbox});try{localStorage.setItem(guestStoreKey,data)}catch(_){}try{sessionStorage.setItem(guestStoreKey,data)}catch(_){}}
 function updateGuestControls(){
-  $('publicUndoBtn').disabled=guestBusy||!guestHistory.length||guestHistory.at(-1)?.canUndo===false||activeBoardLocked;
+  $('publicUndoBtn').disabled=guestBusy||!!guestOutbox.length||!guestHistory.length||guestHistory.at(-1)?.canUndo===false||activeBoardLocked;
   $('publicRetryBtn').hidden=!guestOutbox.length||guestBusy;
   $('publicRandomBtn').disabled=activeBoardLocked;
 }
 function markPending(){
-  document.querySelectorAll('#board .cell').forEach(el=>el.classList.toggle('publicPending',pendingPicks.has(+el.dataset.index)));
+  document.querySelectorAll('#board .cell').forEach(el=>{const index=+el.dataset.index,pending=pendingPicks.has(index);el.classList.toggle('publicPending',pending);if(pending){const action=guestOutbox.find(a=>a.kind==='pick'&&a.indices.includes(index));if(action){el.style.background=action.color;el.style.color=textColor(action.color);const name=el.querySelector('.name');if(name)name.textContent=action.name;el.setAttribute('aria-label',action.name+' — saving square '+(index+1))}}});
   updateGuestControls();
 }
 function applyGuestBoard(state){
@@ -2444,9 +2446,12 @@ async function queueGuestPick(indices,random=false){
   const player=guestPlayer();if(!player)return false;
   const unique=[...new Set(indices)].filter(i=>Number.isInteger(i)&&i>=0&&i<100&&!isClaimedCell(board[i])&&!pendingPicks.has(i));
   if(!unique.length){hint('Those squares are already taken or being saved.');return false}
-  const action={kind:'pick',indices:unique,random,...player,requestId:guestId(),claimKey:guestId()};
-  guestOutbox.push(action);unique.forEach(i=>pendingPicks.add(i));rememberGuest();markPending();
-  hint('Saving your '+(unique.length===1?'pick':'picks')+'…');
+  const tail=guestOutbox.at(-1);
+  if(!random&&tail&&tail.kind==='pick'&&!tail.random&&tail!==guestSending&&tail.name===player.name&&normColor(tail.color)===normColor(player.color)){
+    if(!tail.groups)tail.groups=[tail.indices.slice()];tail.indices.push(...unique);tail.groups.push(unique.slice());
+  }else guestOutbox.push({kind:'pick',indices:unique,groups:[unique.slice()],random,...player,requestId:guestId(),claimKey:guestId()});
+  unique.forEach(i=>pendingPicks.add(i));rememberGuest();markPending();
+  hint('Saving your picks… Keep this page open until Saved appears.');
   return drainGuestOutbox();
 }
 async function saveGuestPick(action){
@@ -2459,7 +2464,7 @@ async function saveGuestPick(action){
       if(!/SQUARE_ALREADY_CLAIMED|SQUARE_TAKEN/i.test(err.message))throw err;
       const state=await cloudGetBoard(publicToken);applyGuestBoard(state);
       if(!action.random||attempt===3){
-        action.indices.forEach(i=>pendingPicks.delete(i));
+        action.indices.forEach(i=>pendingPicks.delete(i));render();markPending();
         hint('Someone took that square first. Choose another open square.');return false;
       }
       const open=board.map((c,i)=>!isClaimedCell(c)&&(!pendingPicks.has(i)||action.indices.includes(i))?i:-1).filter(i=>i>=0);
@@ -2470,12 +2475,12 @@ async function saveGuestPick(action){
     }
   }
   const state=response&&response.board&&Array.isArray(response.board.board)?response.board:await cloudGetBoard(publicToken);
-  applyGuestBoard(state);
-  const verified=action.indices.every(i=>board[i]&&board[i].player===action.name);
+  const verified=action.indices.every(i=>state.board[i]&&state.board[i].player===action.name);
   if(!verified)throw new Error('Your pick could not be verified yet. Retry Save to check it again.');
+  action.indices.forEach(i=>pendingPicks.delete(i));applyGuestBoard(state);
   action.canUndo=response?.undoSupported===true;
-  guestHistory.push({...action});rememberPlayerPositions(action.name,publicToken,board);action.indices.forEach(i=>pendingPicks.delete(i));
-  hint('Saved ✓ '+action.indices.length+' '+(action.indices.length===1?'pick':'picks')+' for '+action.name+(action.canUndo?'. Undo is available.':'. Undo needs the updated board service.'));
+  const groups=action.random?[action.indices]:(action.groups||[action.indices]);groups.forEach((indices,i)=>guestHistory.push({...action,indices:indices.slice(),historyId:action.requestId+':'+i}));rememberPlayerPositions(action.name,publicToken,board);action.indices.forEach(i=>pendingPicks.delete(i));
+  hint('Finishing save verification…');
   return true;
 }
 async function releaseGuestPick(action){
@@ -2485,7 +2490,7 @@ async function releaseGuestPick(action){
   const state=response&&response.board&&Array.isArray(response.board.board)?response.board:await cloudGetBoard(publicToken);
   applyGuestBoard(state);
   if(action.indices.some(i=>board[i]&&board[i].claimRequestId===action.requestId&&!board[i].cleared))throw new Error('Undo could not be verified. Retry Save to check again.');
-  guestHistory=guestHistory.filter(a=>a.requestId!==action.requestId);rememberPlayerPositions(action.name,publicToken,board);
+  guestHistory=guestHistory.filter(a=>action.historyId?a.historyId!==action.historyId:a.requestId!==action.requestId);rememberPlayerPositions(action.name,publicToken,board);
   hint('Undone ✓ Choose a different square or use Random Pick.');return true;
 }
 async function drainGuestOutbox(){
@@ -2493,17 +2498,20 @@ async function drainGuestOutbox(){
   if(guestDrain)return guestDrain;
   guestDrain=(async()=>{
     guestBusy=true;updateGuestControls();
+    await new Promise(resolve=>setTimeout(resolve,100)); // collect rapid taps into one atomic request
+    let allVerified=true;
     try{
       while(guestOutbox.length){
-        const action=guestOutbox[0];
-        if(action.kind==='undo')await releaseGuestPick(action);else await saveGuestPick(action);
+        const action=guestOutbox[0];guestSending=action;hint(action.kind==='undo'?'Undoing your pick…':'Saving '+action.indices.length+' pick'+(action.indices.length===1?'':'s')+'… Keep this page open.');
+        const verified=action.kind==='undo'?await releaseGuestPick(action):await saveGuestPick(action);if(verified===false)allVerified=false;guestSending=null;
         guestOutbox.shift();rememberGuest();markPending();
       }
+      hint(allVerified?'Saved ✓ All changes are saved online. You may now close the app.':'Some squares were taken first and did not save. Choose other open squares.');
       return true;
     }catch(err){
       const message=/UNKNOWN_ACTION/i.test(err.message)?'This board needs its updated save service. Your unsaved picks are kept here.':err.message;
       hint('Not saved yet — '+message+' Tap Retry Save when ready.');rememberGuest();return false;
-    }finally{guestBusy=false;guestDrain=null;markPending();resetPolling()}
+    }finally{guestBusy=false;guestDrain=null;guestSending=null;markPending();resetPolling()}
   })();
   return guestDrain;
 }

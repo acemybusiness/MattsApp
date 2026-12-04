@@ -1,12 +1,12 @@
 /**
- * Matt's Square App — Live Google Backend v4.0.0
- * Compatible with MSA v4.0.0 and existing batch-claim clients.
+ * Matt's Square App — Live Google Backend v4.5.0
+ * Compatible with MSA v4.5.0 and existing batch-claim clients.
  *
  * Preserves the existing Boards, Picks, and Share_Links sheet structure.
  * Supports JSON POST, form POST, JSON reads, and JSONP public-board reads.
  */
-const APP_VERSION='MSA v4.0.0';
-const BACKEND_VERSION='4.0.0';
+const APP_VERSION='MSA v4.5.0';
+const BACKEND_VERSION='4.5.0';
 const PUBLIC_BOARD_URL='https://matts.acemybusiness.app/shared.html?board=';
 const FALLBACK_SPREADSHEET_ID=''; // Configure MASTER_SPREADSHEET_ID in Script Properties.
 const SHEETS={
@@ -157,8 +157,7 @@ function saveBoardObject_(b){
 function getPublicBoard_(token){return json_(getPublicBoardObject_(token));}
 function getPublicBoardObject_(token){
   if(!token)return {ok:false,error:'TOKEN_REQUIRED',appVersion:APP_VERSION,version:BACKEND_VERSION};
-  setupMattSquareBackend();
-  const sh=ss_().getSheetByName('Boards');
+  const sh=runtimeSheet_('Boards');
   const row=findBoardRow_(sh,token);
   if(!row)return {ok:false,error:'BOARD_NOT_FOUND',appVersion:APP_VERSION,version:BACKEND_VERSION};
   const v=sh.getRange(row,1,1,13).getValues()[0];
@@ -174,7 +173,7 @@ function claimSquaresObject_(b){
   if(!token||!name||!requestId||!indexes.length||indexes.some(i=>i<0||i>99))throw new Error('INVALID_PICK');
   const lock=LockService.getScriptLock();lock.waitLock(10000);
   try{
-    setupMattSquareBackend();const sh=ss_().getSheetByName('Boards'),row=findBoardRow_(sh,token);
+    const sh=runtimeSheet_('Boards'),row=findBoardRow_(sh,token);
     if(!row)throw new Error('BOARD_NOT_FOUND');
     const v=sh.getRange(row,1,1,13).getValues()[0];if(isLockedValues_(v)||String(v[2]).toUpperCase()!=='OPEN')throw new Error('BOARD_NOT_OPEN');
     const board=normalizeBoardColors_(safeParse_(v[4],[]));if(board.length!==100)throw new Error('INVALID_BOARD');
@@ -185,9 +184,11 @@ function claimSquaresObject_(b){
     if(conflicts.length)return {ok:false,error:'SQUARE_ALREADY_CLAIMED',conflicts};
     const now=new Date();
     const color=choosePlayerColor_(board,name,b.playerColor);
-    available.forEach(i=>{board[i]={slot:i+1,player:name,color,time:now.toISOString(),claimRequestId:requestId,_claimHash:claimHash};appendPick_(v[0],i,name,color,requestId,now)});
+    available.forEach(i=>{board[i]={slot:i+1,player:name,color,time:now.toISOString(),claimRequestId:requestId,_claimHash:claimHash}});
+    appendPicks_(v[0],available,name,color,requestId,now);
     v[4]=JSON.stringify(board);v[8]=now;v[11]=board.filter(isClaimed_).length;
     sh.getRange(row,1,1,13).setValues([v]);
+    if(typeof SpreadsheetApp.flush==='function')SpreadsheetApp.flush();
     return {ok:true,claimed:indexes,claimedCount:v[11],boardFull:v[11]===100,undoSupported:!!claimHash,repeated:!available.length,board:boardResponse_(v),version:BACKEND_VERSION};
   }finally{lock.releaseLock()}
 }
@@ -196,7 +197,7 @@ function releaseSquaresObject_(b){
   if(!b.token||!b.claimKey||!claimId||!name||!indexes.length||indexes.some(i=>i<0||i>99))throw new Error('INVALID_UNDO');
   const hash=keyHash_(b.claimKey),lock=LockService.getScriptLock();lock.waitLock(10000);
   try{
-    setupMattSquareBackend();const sh=ss_().getSheetByName('Boards'),row=findBoardRow_(sh,String(b.token));if(!row)throw new Error('BOARD_NOT_FOUND');
+    const sh=runtimeSheet_('Boards'),row=findBoardRow_(sh,String(b.token));if(!row)throw new Error('BOARD_NOT_FOUND');
     const v=sh.getRange(row,1,1,13).getValues()[0];if(isLockedValues_(v)||String(v[2]).toUpperCase()!=='OPEN')throw new Error('BOARD_NOT_OPEN');
     const board=safeParse_(v[4],[]);if(board.length!==100)throw new Error('INVALID_BOARD');
     if(indexes.some(i=>{const c=board[i]||{};return !(c.cleared&&c.releasedClaimRequestId===claimId&&c._releasedHash===hash)&&!(c.player===name&&c.claimRequestId===claimId&&c._claimHash===hash)}))throw new Error('UNDO_CONFLICT');
@@ -204,6 +205,7 @@ function releaseSquaresObject_(b){
     const meta=safeParse_(v[12],{});meta.topNums=[];meta.leftNums=[];meta.locked=false;
     v[4]=JSON.stringify(board);v[8]=now;v[11]=board.filter(isClaimed_).length;v[12]=JSON.stringify(meta);sh.getRange(row,1,1,13).setValues([v]);
     const picks=ss_().getSheetByName('Picks');if(picks.getLastRow()>1){const rows=picks.getRange(2,1,picks.getLastRow()-1,10).getValues();let changed=false;rows.forEach(r=>{if(String(r[1])===String(v[0])&&String(r[8])===claimId&&indexes.includes(Number(r[2]))){r[9]='NO';changed=true}});if(changed)picks.getRange(2,1,rows.length,10).setValues(rows)}
+    if(typeof SpreadsheetApp.flush==='function')SpreadsheetApp.flush();
     return {ok:true,released:indexes,board:boardResponse_(v),version:BACKEND_VERSION};
   }finally{lock.releaseLock()}
 }
@@ -321,8 +323,15 @@ function mergeSavedCell_(prior,incoming,i){
   return isClaimed_(r)||r.cleared?r:l;
 }
 
-function appendPick_(boardId,i,name,color,requestId,now){
-  ss_().getSheetByName('Picks').appendRow(['PICK-'+Utilities.getUuid().slice(0,8).toUpperCase(),boardId,i,name,color,'CLAIM',now,'PUBLIC_LINK',requestId,'YES']);
+function appendPicks_(boardId,indexes,name,color,requestId,now){
+  if(!indexes.length)return;
+  const sh=runtimeSheet_('Picks'),rows=indexes.map(i=>['PICK-'+Utilities.getUuid().slice(0,8).toUpperCase(),boardId,i,name,color,'CLAIM',now,'PUBLIC_LINK',requestId,'YES']);
+  sh.getRange(sh.getLastRow()+1,1,rows.length,10).setValues(rows);
+}
+function runtimeSheet_(name){
+  let sheet=ss_().getSheetByName(name);
+  if(!sheet){setupMattSquareBackend();sheet=ss_().getSheetByName(name)}
+  return sheet;
 }
 
 function pickRequestExists_(boardId,index,requestId){
@@ -347,7 +356,7 @@ function upsertShare_(boardId,token,path,now){
 }
 
 function touchShare_(token){
-  const sh=ss_().getSheetByName('Share_Links');
+  const sh=runtimeSheet_('Share_Links');
   const row=findRow_(sh,2,token);
   if(row){
     const enabled=String(sh.getRange(row,4).getValue()||'YES').toUpperCase();
@@ -381,7 +390,8 @@ function findRow_(sh,col,value){
 }
 
 function safeParse_(s,fallback){try{return JSON.parse(String(s||''));}catch(_){return fallback;}}
-function ss_(){const id=PropertiesService.getScriptProperties().getProperty('MASTER_SPREADSHEET_ID')||FALLBACK_SPREADSHEET_ID;return SpreadsheetApp.openById(id);}
+let runtimeSpreadsheet_=null;
+function ss_(){if(runtimeSpreadsheet_)return runtimeSpreadsheet_;const id=PropertiesService.getScriptProperties().getProperty('MASTER_SPREADSHEET_ID')||FALLBACK_SPREADSHEET_ID;return runtimeSpreadsheet_=SpreadsheetApp.openById(id);}
 function json_(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);}
 function respond_(o,callback){
   const cb=String(callback||'').trim();
