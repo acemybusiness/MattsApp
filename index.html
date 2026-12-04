@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Matt's Square App — MSA v4.2.0</title>
-<meta name="app-version" content="MSA v4.2.0">
+<title>Matt's Square App — MSA v4.3.0</title>
+<meta name="app-version" content="MSA v4.3.0">
 <link rel="icon" type="image/png" href="./msa-logo.png" />
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#071321">
 <link rel="apple-touch-icon" href="msa-logo.png">
 <style id="msa-v1-styles">
-/* MSA v4.2.0 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+/* MSA v4.3.0 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -513,6 +513,8 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
 #gameCheckPanel{padding:12px}.gameCheckRow{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.gameCheckRow label{flex:1;min-width:170px;font-weight:700}.gameCheckRow input{display:block;width:100%;margin-top:5px;color-scheme:dark}.gameCheckRow button{min-height:46px;font-weight:900}#gameChoices,#gameTopTeam{width:100%;margin-top:8px}#gamePlacement{margin-top:10px}#gamePlacement label{font-weight:800;color:#ffe08b}#useGameBtn{width:100%;margin-top:10px;min-height:46px;font-weight:900}#gameCheckStatus{margin-top:8px;color:#e7eef8;font-size:14px}#quarterWinners{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}.quarterResult{background:#101f30;border:1px solid #d4a64a;border-radius:9px;padding:8px;color:#fff;font-size:14px}.quarterResult strong{color:#ffe08b}.quarterResult i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px}.cell{position:relative}.quarterBadges{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:space-around;justify-content:center;pointer-events:none;z-index:1;overflow:hidden;animation:quarterPulse 2.8s ease-in-out infinite;background:var(--winner-glow,#d4a64a)}.quarterBadges b{font:bold clamp(13px,3.2vw,34px) Arial;color:#fff;text-shadow:0 1px 2px #000}.cell>.name{position:relative;z-index:2}.cell.quarterWinner{outline:2px solid #ffe08b;outline-offset:-3px}#usualPickMessage{line-height:1.5;color:#f6fbff}#usualPickModal button{min-height:46px;font-weight:800}.usualActions{display:flex;gap:10px}.usualActions button{flex:1}@keyframes quarterPulse{0%,100%{opacity:.20}50%{opacity:.52}}@media(prefers-reduced-motion:reduce){.quarterBadges{animation:none;opacity:.32}}
 
 #photoNumberPanel{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin:12px 0;padding:12px;border:1px solid #d4a64a;border-radius:12px;background:#09192a}#photoNumberPanel[hidden]{display:none}#photoNumberPanel>label{display:block;font-weight:800;color:#ffe7a0;line-height:1.3}#photoNumberPanel>input{display:block;width:100%;min-width:0;min-height:48px;padding:10px;border:1px solid #cfa959;border-radius:9px;background:#050b13;color:#fff;font-size:clamp(17px,4.5vw,23px);font-weight:800;letter-spacing:.12em;box-sizing:border-box}#photoNumberPanel>canvas{display:block;width:100%;max-width:100%;border:1px solid #657281;border-radius:6px}#photoNumberPanel>p{margin:2px 0;line-height:1.4}#photoNumberPanel label:has(input[type=checkbox]){display:flex;gap:10px;align-items:flex-start;font-size:16px;color:#fff}#photoNumberPanel input[type=checkbox]{width:22px;height:22px;flex:0 0 22px;margin:0}#photoReadNumbersBtn{width:100%;min-height:46px}
+
+#winnerImageActions{display:flex;gap:8px;margin-top:10px}#winnerImageActions[hidden]{display:none}#winnerImageActions button{flex:1;min-height:48px;font-size:17px;font-weight:900}#gamePlacement label{display:block;margin-top:8px}#gameLeftTeam{display:block;background:#091727;border:1px solid #8f7945;border-radius:8px;padding:10px;margin-top:6px;color:#fff;font-weight:700}
 </style>
 </head>
 <body>
@@ -527,7 +529,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
   <main class="layout">
     <aside class="left"></aside>
     <section class="boardWrap">
-      <section class="panel boardMetaPanel"><div class="boardMeta"><div class="field"><label for="gameName">Event Name (optional)</label><input id="gameName" value="Football" placeholder="Football"></div><input id="gameDate" type="hidden" value=""><div class="field"><label>Sq ($)</label><input id="cost" type="number" min="0" step="1" value="5"></div></div><div id="matchupSetup"><label>Game Matchup</label><div class="matchupInputs"><input id="teamA" aria-label="First team" placeholder="First team" maxlength="48"><strong>vs</strong><input id="teamB" aria-label="Second team" placeholder="Second team" maxlength="48"></div><label for="teamAEdge">First team’s numbers go on</label><select id="teamAEdge"><option value="top">Top (columns) — second team on left</option><option value="left">Left (rows) — second team on top</option></select><div id="teamAssignment" class="tiny" role="status"></div></div></section>
+      <section class="panel boardMetaPanel"><div class="boardMeta"><div class="field"><label for="gameName">Event Name (optional)</label><input id="gameName" value="Football" placeholder="Football"></div><input id="gameDate" type="hidden" value=""><div class="field"><label>Sq ($)</label><input id="cost" type="number" min="0" step="1" value="5"></div></div><div id="matchupSetup"><label>Game Matchup</label><div class="matchupInputs"><input id="teamA" aria-label="First team" placeholder="First team" maxlength="48"><strong>vs</strong><input id="teamB" aria-label="Second team" placeholder="Second team" maxlength="48"></div><label for="teamAEdge">Position</label><select id="teamAEdge"><option value="top">Top</option><option value="left">Left</option></select><div id="teamAssignment" class="tiny" role="status"></div></div></section>
       <section id="ocrPanel" class="panel ocrPanel collapsed"><div class="panelHead"><h3>Import Board Photo</h3><button id="toggleOcrPanel" class="secondary miniTopBtn" type="button">Open</button></div><div class="ocrBody"><div class="field"><label>Upload Board Image</label><label class="filePickBtn" for="ocrFile">📁 Choose Photo from Phone</label><input id="ocrFile" class="visuallyHiddenFile" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif"></div><div class="field"><label>Or Take Snapshot</label><button id="ocrCameraBtn" class="secondary full" type="button">📷 Take Snapshot</button><input id="ocrCameraFile" type="file" accept="image/*" capture="environment" style="display:none"></div>
 <canvas id="ocrStageCanvas" class="ocrCanvas" width="700" height="700"></canvas>
 <button id="ocrScanBtn" class="full" type="button" disabled>Review Filled and Open Squares</button>
@@ -577,7 +579,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
         <div id="playerPickGrid" class="playerPickGrid combinedPickGrid"></div>
       </section>
       <section class="panel boardControlPanel"><div class="boardControlRow controlFour"><button id="selectToggle" class="secondary">Select</button><button id="actionToggle" class="blueAction">Add</button><button id="undoBtn" class="gold">Undo</button><button id="doneBtn" class="good saveNearBoard">Save</button></div></section>
-      <section class="panel" id="gameCheckPanel"><div class="gameCheckRow"><label for="scoreGameDate">NFL game date (optional)<input id="scoreGameDate" type="date"></label><button id="checkGameBtn" class="gold" type="button">🏈 Check Game</button></div><select id="gameChoices" aria-label="Choose the matching NFL game" hidden></select><div id="gamePlacement" hidden><label for="gameTopTeam">Which team is across the top of this board?</label><select id="gameTopTeam"></select><button id="useGameBtn" type="button" class="gold">Use Game &amp; Show Winners</button></div><div id="gameCheckStatus" role="status">Load any board and tap Check Game. Choose the game if its teams were not saved.</div><div id="quarterWinners"></div></section>
+      <section class="panel" id="gameCheckPanel"><div class="gameCheckRow"><label for="scoreGameDate">NFL game date (optional)<input id="scoreGameDate" type="date"></label><button id="checkGameBtn" class="gold" type="button">🏈 Check Game</button></div><select id="gameChoices" aria-label="Choose the matching NFL game" hidden></select><div id="gamePlacement" hidden><label for="gameTopTeam">Top</label><select id="gameTopTeam"></select><label for="gameLeftTeam">Left</label><output id="gameLeftTeam">—</output><button id="useGameBtn" type="button" class="gold">Use Game &amp; Show Winners</button></div><div id="gameCheckStatus" role="status">Load any board and tap Check Game. Choose the game if its teams were not saved.</div><div id="quarterWinners"></div><div id="winnerImageActions" hidden><button id="shareWinnersBtn" class="gold" type="button">Share PNG</button><button id="saveWinnersBtn" type="button">Save PNG</button></div></section>
       <div id="matchupBoardFrame" class="matchupBoardFrame"><div id="boardTopTeam" class="boardAxisLabel topTeam" aria-label="Team for top numbers"></div><div id="boardLeftTeam" class="boardAxisLabel leftTeam" aria-label="Team for left numbers"></div><div class="boardShell"><div id="board" class="boardGrid"></div></div></div>
       <div id="status" class="status" aria-hidden="true"></div>
       <section class="panel savedInlinePanel"><h3>Saved Boards</h3><div id="savedList" class="savedInlineList"></div></section>
@@ -603,7 +605,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const APP_VERSION='MSA v4.2.0';
+const APP_VERSION='MSA v4.3.0';
 const $=id=>document.getElementById(id);
 const STORE_KEY='square_up_saved_v6';
 const AUTO_KEY='square_up_auto_current_v6';
@@ -979,6 +981,7 @@ function quarterResults(state=getState()){
 }
 function renderGameCheck(){
   const state=getState(),g=checkedForBoard(state),wins=quarterResults(state);$('quarterWinners').innerHTML=wins.map(w=>'<div class="quarterResult"><strong>'+esc(w.label)+'</strong> · '+esc(state.teamA)+' '+w.a+' – '+w.b+' '+esc(state.teamB)+'<br><i style="background:'+w.color+'"></i>'+esc(w.name)+'<br><small>Top '+w.topDigit+' · Left '+w.leftDigit+'</small></div>').join('');
+  $('winnerImageActions').hidden=!wins.length;
   document.querySelectorAll('#board .quarterBadges').forEach(e=>e.remove());document.querySelectorAll('#board .quarterWinner').forEach(e=>e.classList.remove('quarterWinner'));
   for(const index of new Set(wins.filter(w=>w.index>=0).map(w=>w.index))){const cell=document.querySelector('#board .cell[data-index="'+index+'"]');if(!cell)continue;const tags=wins.filter(w=>w.index===index),badge=document.createElement('span');badge.className='quarterBadges';badge.style.setProperty('--winner-glow',tags[0].color);badge.setAttribute('aria-hidden','true');badge.innerHTML=tags.map(w=>'<b>'+w.label+'</b>').join('');cell.classList.add('quarterWinner');cell.setAttribute('aria-label',tags.map(w=>w.label+' winner: '+w.name).join('. '));cell.appendChild(badge)}
   if(!gameCheckBusy)$('gameCheckStatus').textContent=g?g.name+' · '+g.status+' · ESPN · checked '+new Date(g.checkedAt).toLocaleString()+(g.quarters.some(q=>q.label==='Final')?' · Q4 is regulation; Final includes overtime.':''):(gameCheck?'Team or date changed — Check Game again.':'Load any board and tap Check Game. Choose the game if its teams were not saved.');
@@ -998,7 +1001,7 @@ function hideGamePicker(){gamePickerContext='';$('gamePlacement').hidden=true;$(
 function eventTeams(event){return (event?.competitions?.[0]?.competitors||[]).slice().sort((a,b)=>(a.homeAway==='home'?-1:1)-(b.homeAway==='home'?-1:1)).map(c=>cleanTeamName(c.team?.displayName||c.team?.name||c.team?.abbreviation)).filter(Boolean)}
 function showGamePlacement(event){
   const teams=eventTeams(event);if(teams.length!==2)throw Error('This game is missing its team information.');
-  $('gameTopTeam').innerHTML='<option value="">Choose the team across the top…</option>'+teams.map((team,i)=>'<option value="'+i+'">Top: '+esc(team)+' · Left: '+esc(teams[1-i])+'</option>').join('');$('gamePlacement').hidden=false;
+  $('gameTopTeam').innerHTML='<option value="">Choose team…</option>'+teams.map((team,i)=>'<option value="'+i+'">'+esc(team)+'</option>').join('');$('gamePlacement').hidden=false;renderGamePlacementLeft();
   $('gameCheckStatus').textContent='Game found. Match the top and left teams to your original board once, then show winners. Picks and numbers stay locked.';
 }
 function showGamePicker(events,context){
@@ -1039,6 +1042,7 @@ async function checkGame(){
   finally{gameCheckBusy=false;$('checkGameBtn').disabled=false;if(context===gameContext()&&gameCandidates.length===1&&checkedForBoard(getState()))renderGameCheck()}
 }
 function wireV4Controls(){
+  $('gameTopTeam').onchange=renderGamePlacementLeft;$('shareWinnersBtn').onclick=()=>exportPNG('share');$('saveWinnersBtn').onclick=()=>exportPNG('download');
   $('checkGameBtn').onclick=checkGame;$('scoreGameDate').onchange=()=>{gameCandidates=[];hideGamePicker();renderGameCheck();autoSaveCurrent()};
   $('gameChoices').onchange=()=>chooseCheckedGame().catch(err=>{$('gameCheckStatus').textContent='Could not check this game: '+err.message});$('useGameBtn').onclick=confirmGamePlacement;
   const field=$(publicToken?'publicPlayerName':'playerName');field.addEventListener('input',scheduleUsualPicks);field.addEventListener('change',offerUsualPicks);
@@ -1700,9 +1704,10 @@ async function exportPNG(action='download',saved=null){
     if(cell.img)exportImages.set(cell.img,await loadImage(cell.img));
   }));
   const axes=matchupAxes(snapshot),hasTeams=!!(axes.top||axes.left),teamBand=hasTeams?70:0;
-  const c=$('exportCanvas'),ctx=c.getContext('2d'),size=1500,margin=70,header=230,footer=110,grid=size-margin*2-teamBand;
+  const winners=quarterResults(snapshot),winnerHeight=winners.length?Math.ceil(winners.length/2)*140+40:0;
+  const c=$('exportCanvas'),size=1500,margin=70,header=230+winnerHeight,footer=110,grid=size-margin*2-teamBand;
   const unit=grid/11;
-  c.width=size;c.height=header+teamBand+grid+footer;
+  c.width=size;c.height=header+teamBand+grid+footer;const ctx=c.getContext('2d');
 
   const bg=ctx.createLinearGradient(0,0,0,c.height);
   bg.addColorStop(0,'#03070d');bg.addColorStop(.42,'#071525');bg.addColorStop(1,'#020305');
@@ -1728,6 +1733,7 @@ async function exportPNG(action='download',saved=null){
   ctx.strokeStyle='#d4a64a';ctx.lineWidth=7;ctx.beginPath();
   ctx.moveTo(headerTextX-summaryRuleWidth/2,184);ctx.lineTo(headerTextX+summaryRuleWidth/2,184);ctx.stroke();
 
+  drawWinnerSummary(ctx,winners,snapshot,margin+teamBand,200,grid);
   const full=exportBoard.length===100&&exportBoard.every(isClaimedCell),x0=margin+teamBand,y0=header+teamBand;
   if(hasTeams){ctx.fillStyle='#ffe08b';ctx.textAlign='center';if(axes.top)fit(ctx,axes.top,x0+unit+(grid-unit)/2,y0-22,grid-unit-20,40);if(axes.left){ctx.save();ctx.translate(margin+24,y0+unit+(grid-unit)/2);ctx.rotate(-Math.PI/2);fit(ctx,axes.left,0,0,grid-unit-20,40);ctx.restore()}}
   for(let r=0;r<11;r++){
@@ -1818,6 +1824,12 @@ await (async ()=>{
   }catch(err){status('PNG not saved: '+err.message);toast(err.message);return false}
   finally{exporting=false}
 }
+function drawWinnerSummary(ctx,winners,state,x,y,width){
+  if(!winners.length)return;ctx.save();ctx.textAlign='center';ctx.fillStyle='#ffe08b';ctx.font='bold 30px Georgia';ctx.fillText('QUARTER WINNERS',x+width/2,y+28);const gap=18,cardWidth=(width-gap)/2;
+  winners.forEach((w,i)=>{const cx=x+(i%2)*(cardWidth+gap),cy=y+46+Math.floor(i/2)*140;ctx.fillStyle='#101f30';round(ctx,cx,cy,cardWidth,122,14,true);ctx.strokeStyle='#d4a64a';ctx.lineWidth=2;round(ctx,cx,cy,cardWidth,122,14,false);ctx.stroke();ctx.fillStyle=w.color;ctx.beginPath();ctx.arc(cx+24,cy+27,10,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffe08b';ctx.textAlign='left';ctx.font='bold 27px Arial';ctx.fillText(w.label,cx+45,cy+36);ctx.textAlign='center';ctx.fillStyle='#fff';fit(ctx,w.name,cx+cardWidth/2,cy+72,cardWidth-32,32);ctx.fillStyle='#d8e4f3';fit(ctx,String(state.teamA||'').split(' ').at(-1)+' '+w.a+' – '+w.b+' '+String(state.teamB||'').split(' ').at(-1)+'   ·   Top '+w.topDigit+' / Left '+w.leftDigit,cx+cardWidth/2,cy+103,cardWidth-32,23)});ctx.restore();
+}
+function renderGamePlacementLeft(){const event=gameCandidates.find(e=>String(e.id)===$('gameChoices').value),teams=eventTeams(event),choice=$('gameTopTeam').value;$('gameLeftTeam').textContent=['0','1'].includes(choice)?teams[1-Number(choice)]||'':'—'}
+
 function fit(ctx,text,x,y,max,startSize=24){let size=startSize;do{ctx.font='bold '+size+'px Arial';size--}while(ctx.measureText(text).width>max&&size>10);ctx.fillText(text,x,y)}
 function round(ctx,x,y,w,h,r,fill){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();if(fill)ctx.fill()}
 
