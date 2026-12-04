@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Matt's Square App — MSA v2.2.3</title>
-<meta name="app-version" content="MSA v2.2.3">
+<title>Matt's Square App — MSA v3.0.0</title>
+<meta name="app-version" content="MSA v3.0.0">
 <link rel="icon" type="image/png" href="./msa-logo.png" />
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#071321">
 <link rel="apple-touch-icon" href="msa-logo.png">
 <style id="msa-v1-styles">
-/* MSA v2.2.3 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+/* MSA v3.0.0 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -522,7 +522,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
   <main class="layout">
     <aside class="left"></aside>
     <section class="boardWrap">
-      <section class="panel boardMetaPanel"><div class="boardMeta"><div class="field"><label>Game Name</label><input id="gameName" value="" placeholder="Game Name"></div><input id="gameDate" type="hidden" value=""><div class="field"><label>Sq ($)</label><input id="cost" type="number" min="0" step="1" value="5"></div></div><div id="matchupSetup"><label>Game Matchup</label><div class="matchupInputs"><input id="teamA" aria-label="First team" placeholder="First team" maxlength="48"><strong>vs</strong><input id="teamB" aria-label="Second team" placeholder="Second team" maxlength="48"></div><label for="teamAEdge">First team’s numbers go on</label><select id="teamAEdge"><option value="top">Top (columns) — second team on left</option><option value="left">Left (rows) — second team on top</option></select><div id="teamAssignment" class="tiny" role="status"></div></div></section>
+      <section class="panel boardMetaPanel"><div class="boardMeta"><div class="field"><label for="gameName">Event Name (optional)</label><input id="gameName" value="Football" placeholder="Football"></div><input id="gameDate" type="hidden" value=""><div class="field"><label>Sq ($)</label><input id="cost" type="number" min="0" step="1" value="5"></div></div><div id="matchupSetup"><label>Game Matchup</label><div class="matchupInputs"><input id="teamA" aria-label="First team" placeholder="First team" maxlength="48"><strong>vs</strong><input id="teamB" aria-label="Second team" placeholder="Second team" maxlength="48"></div><label for="teamAEdge">First team’s numbers go on</label><select id="teamAEdge"><option value="top">Top (columns) — second team on left</option><option value="left">Left (rows) — second team on top</option></select><div id="teamAssignment" class="tiny" role="status"></div></div></section>
       <section id="ocrPanel" class="panel ocrPanel collapsed"><div class="panelHead"><h3>Import Board Photo</h3><button id="toggleOcrPanel" class="secondary miniTopBtn" type="button">Open</button></div><div class="ocrBody"><div class="field"><label>Upload Board Image</label><label class="filePickBtn" for="ocrFile">📁 Choose Photo from Phone</label><input id="ocrFile" class="visuallyHiddenFile" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif"></div><div class="field"><label>Or Take Snapshot</label><button id="ocrCameraBtn" class="secondary full" type="button">📷 Take Snapshot</button><input id="ocrCameraFile" type="file" accept="image/*" capture="environment" style="display:none"></div>
 <canvas id="ocrStageCanvas" class="ocrCanvas" width="700" height="700"></canvas>
 <button id="ocrScanBtn" class="full" type="button" disabled>Review Filled and Open Squares</button>
@@ -534,7 +534,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
     <label for="photoNameMode">How should existing names appear?</label><select id="photoNameMode"><option value="handwriting">Keep handwriting — type new picks in open squares</option><option value="typed">Convert to typed names — review before saving</option></select>
     <div id="photoTypedPanel" hidden><p class="tiny">Compare each typed name with its original square. The reader may misread handwriting. Empty squares stay open.</p><button type="button" id="photoReadNamesBtn">Read Names Automatically</button><button type="button" id="photoCancelReadBtn" hidden>Stop Reading</button><p id="photoReadStatus" role="status">Type names below, or use Read Names for suggestions.</p><div id="photoNameFields"></div><label><input type="checkbox" id="photoNamesConfirmed"> I reviewed every typed name against the photo.</label></div>
     <div class="photoImportFields">
-      <div class="field"><label for="photoBoardName">Board Name</label><input id="photoBoardName" type="text" placeholder="Name this board" required></div>
+      <div class="field"><label for="photoBoardName">Event Name (optional with both teams)</label><input id="photoBoardName" type="text" placeholder="Event Name"></div>
       <div class="field"><label for="photoBoardPrice">Sq ($)</label><input id="photoBoardPrice" type="text" inputmode="decimal" value="5"></div>
     </div>
     <label id="photoFullBoardNotice" hidden><input id="photoFullBoardConfirm" type="checkbox"> All 100 squares are filled. Save this board as complete and locked.</label>
@@ -595,7 +595,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const APP_VERSION='MSA v2.2.3';
+const APP_VERSION='MSA v3.0.0';
 const $=id=>document.getElementById(id);
 const STORE_KEY='square_up_saved_v6';
 const AUTO_KEY='square_up_auto_current_v6';
@@ -799,7 +799,7 @@ async function finishFullBoard(){
     }catch(e){}
   }
   if(activeBoardId!==finishingId||activeBoardLocked)return;
-  const name=($('gameName')?.value||'').trim();
+  const name=effectiveBoardName();
   if(boardFull()&&name&&!activeBoardLocked)persistManualSave(true);else autoSaveCurrent();
 }
 function clearNumbersIfNeeded(){if(!boardFull()){topNums=[];leftNums=[]}}
@@ -909,7 +909,8 @@ function randomFill(){
 
 /* ---------- 5. State ---------- */
 function serialBoard(){return board.map((x,i)=>{const c={slot:i+1,player:x.player||null,color:x.color||null,imgRef:x.imgRef||null,time:x.time||null};if(x.cleared&&!c.player&&!c.imgRef){c.cleared=true;c.clearedPlayer=x.clearedPlayer||null}return c})}
-function getState(){return{...matchupState(),board:serialBoard(),topNums,leftNums,locked:activeBoardLocked,gameName:$('gameName').value,gameDate:$('gameDate').value||'',cost:String(cleanMoney($('cost').value)),playerName:$('playerName').value,playerColor:$('playerColor').value,boardId:activeBoardId,shareToken:activeShareToken,updated:new Date().toISOString(),numbersPopulated:boardFull()}}
+function effectiveBoardName(eventName=$('gameName').value,teams=matchupState()){const event=String(eventName||'').trim();return event&&event!=='Football'?event:(teams.teamA&&teams.teamB?cleanTeamName(teams.teamA)+' vs '+cleanTeamName(teams.teamB):'Football')}
+function getState(){return{...matchupState(),eventName:$('gameName').value.trim()||'Football',board:serialBoard(),topNums,leftNums,locked:activeBoardLocked,gameName:effectiveBoardName(),gameDate:$('gameDate').value||'',cost:String(cleanMoney($('cost').value)),playerName:$('playerName').value,playerColor:$('playerColor').value,boardId:activeBoardId,shareToken:activeShareToken,updated:new Date().toISOString(),numbersPopulated:boardFull()}}
 // opts.keepControls: keep what the person is typing/selecting (used by background sync).
 function setState(s,opts={}){
   s=s||{};
@@ -918,7 +919,7 @@ function setState(s,opts={}){
   topNums=safeNums(s.topNums);leftNums=safeNums(s.leftNums);
   activeBoardId=String(s.boardId||s.id||'');activeShareToken=String(s.shareToken||publicToken||'');activeBoardLocked=!!(s.locked||s.final);
   if(!opts.keepControls){
-    $('gameName').value=s.gameName||'';$('gameDate').value=s.gameDate||'';$('cost').value=String(cleanMoney(s.cost));
+    $('gameName').value=s.eventName!==undefined?String(s.eventName||'Football'):s.gameName||'Football';$('gameDate').value=s.gameDate||'';$('cost').value=String(cleanMoney(s.cost));
     $('playerName').value=s.playerName||'';$('playerColor').value=safeColor(s.playerColor)||'#219a12';
     selectionOn=false;dragging=false;
   }else if(activeBoardLocked){selectionOn=false;dragging=false}
@@ -1138,14 +1139,14 @@ async function verifySavedBoard(saved){if(!saved)return false;await idbSet(STORE
 // saveNamed: the single local save. It also starts ONE online sync (kept in lastCloudPromise).
 function saveNamed(final=false){
   if(publicToken){hint('Use Save Board to keep this shared board on your device.');return null}
-  const gameName=($('gameName')?.value||'').trim();
-  if(!gameName){status('Enter a Game Name before saving.');toast('Enter a Game Name before saving.');$('gameName')?.focus();return null}
+  const gameName=effectiveBoardName();
+  if(!gameName){status('Enter an Event Name or both teams before saving.');toast('Enter an Event Name or both teams before saving.');$('gameName')?.focus();return null}
   const locking=!!final;
   const state={...getState(),gameName,locked:!!(locking||activeBoardLocked)};
   const list=getSaved().slice();
   const normalizeBoardName=boardNameKey;
   const current=list.find(x=>String(x.boardId||x.id||'')===String(activeBoardId||''));
-  if(current&&!renameChoiceBypass){
+  if(current&&!renameChoiceBypass&&!(current.eventName!==undefined&&(!current.eventName||current.eventName==='Football')&&(!$('gameName').value.trim()||$('gameName').value.trim()==='Football'))){
     const oldName=normalizedSavedBoardName(current);
     if(oldName&&normalizeBoardName(oldName)!==normalizeBoardName(gameName)){
       showRenameBoardPrompt(oldName,gameName,final);
@@ -1154,7 +1155,7 @@ function saveNamed(final=false){
     }
   }
   const duplicate=list.find(x=>normalizeBoardName(x.gameName||String(x.title||'').replace(/\s+—\s+Completed$/i,''))===normalizeBoardName(gameName)&&String(x.boardId||x.id||'')!==String(activeBoardId||''));
-  if(duplicate){status('That Game Name is already saved. Choose a different board name.');toast('Board name already exists — choose a different Game Name.');$('gameName')?.focus();return null}
+  if(duplicate){status('That Event Name is already saved. Choose a different board name.');toast('Board name already exists — choose a different Event Name.');$('gameName')?.focus();return null}
   if(state.boardId&&deletedIds.has(String(state.boardId))){state.boardId='';state.shareToken='';activeBoardId='';activeShareToken=''}
   const id=makeSaveId(state,list);
   if(!activeBoardId)undoStack.forEach(e=>{if(e.boardKey==='unsaved')e.boardKey=String(id)}); // picks made before the first save stay undoable
@@ -1196,7 +1197,7 @@ async function verifiedManualSave(){
   const btns=[$('saveBtn'),$('doneBtn')];btns.forEach(b=>{if(b)b.disabled=true});
   status('Saving and verifying board…');
   try{
-    try{await checkOnlineBoardName($('gameName').value,activeBoardId,activeShareToken)}
+    try{await checkOnlineBoardName(effectiveBoardName(),activeBoardId,activeShareToken)}
     catch(err){if(/DUPLICATE_BOARD_NAME/.test(err.message)){status(err.message);toast('Choose a different board name before saving.');return false}}
     const saved=saveNamed(boardFull());
     if(!saved)return false;
@@ -1373,7 +1374,7 @@ function deleteSaved(id){
   deleteBoardImages(target);
   if(String(activeBoardId||'')===key){
     clearTimeout(autoSyncTimer);autoSyncTimer=0;
-    resetCurrentBoard(true,true);$('gameName').value='';$('shareCard').style.display='none';render();writeAutoSave();
+    resetCurrentBoard(true,true);$('gameName').value='Football';$('shareCard').style.display='none';render();writeAutoSave();
   }
   toast('Board deleted.');
 }
@@ -1577,7 +1578,7 @@ async function exportPNG(action='download',saved=null){
   ctx.fillText("MATT'S SQUARE APP",headerTextX,82);
   ctx.shadowBlur=0;ctx.shadowOffsetY=0;
   ctx.fillStyle='#ffe08b';ctx.font='bold 30px Arial';
-  ctx.fillText(snapshot.gameName||"Matt's Square App Board",headerTextX,124);
+  ctx.fillText(snapshot.eventName||snapshot.gameName||"Football",headerTextX,124);
   ctx.fillStyle='#f6fbff';ctx.font='bold 24px Arial';
   const boardSummary=`Cost Per Square: $${cost.toLocaleString()}   •   Claimed: ${claimed}/100   •   Remaining: ${100-claimed}   •   Total Pot: $${total}`;
   ctx.fillText(boardSummary,headerTextX,162);
@@ -1643,7 +1644,7 @@ await (async ()=>{
   if(action==='share'){
     if(navigator.canShare && navigator.canShare({files:[file]}) && navigator.share){
       try{
-        await navigator.share({title:(snapshot.gameName||"Matt's Square App Board"),text:'Matt\'s Square App board',files:[file]});
+        await navigator.share({title:(snapshot.eventName||snapshot.gameName||"Football"),text:'Matt\'s Square App board',files:[file]});
         const s=$('status'); if(s)s.textContent='Board shared: '+fileName;
         toast('Board image ready to share.');
         return;
@@ -1685,7 +1686,7 @@ function resetCurrentBoard(preserveSettings=true,clearOcr=true){
   board=emptyBoard();topNums=[];leftNums=[];activeBoardId='';activeShareToken='';activeBoardLocked=false;
   selectionOn=false;dragging=false;undoStack=[];lastRemoteStamp='';
   if(clearOcr)clearOcrState(true);
-  if(!preserveSettings){$('gameName').value='';$('gameDate').value='';$('cost').value='0';$('playerName').value='';$('playerColor').value='#219a12'}
+  if(!preserveSettings){$('gameName').value='Football';$('gameDate').value='';$('cost').value='0';$('playerName').value='';$('playerColor').value='#219a12'}
   render();status('New blank board ready.');
 }
 function startNewBoard(){
@@ -1695,8 +1696,8 @@ function startNewBoard(){
   if(!(activeBoardLocked&&currentSaved)&&boardHasContent()){
     if(!persistManualSave(boardFull())){toast('Save did not complete. Board was not cleared.');return}
   }
-  resetCurrentBoard(true,true);$('gameName').value='';$('shareCard').style.display='none';render();
-  toast('New blank board started. Enter a new Game Name.');
+  resetCurrentBoard(true,true);$('gameName').value='Football';$('shareCard').style.display='none';render();
+  toast('New blank board started. Enter an Event Name or both teams.');
 }
 
 /* ---------- 15. Photo import (“OCR” panel: imports each square as an image) ---------- */
@@ -2061,8 +2062,9 @@ async function importGridAsImages(){
   const typed=photoTypedMode(),names=typed?photoTypedNames():null;
   if(typed&&ocrState.review.some((filled,i)=>filled&&!names[i])){photoImportError('Enter a name for every filled square, or choose Keep handwriting.');return}
   if(typed&&!$('photoNamesConfirmed').checked){photoImportError('Review the typed names and check Reviewed before importing.','photoNamesConfirmed');return}
-  const name=$('photoBoardName').value.trim(),cost=$('photoBoardPrice').value.trim();
-  if(!name){photoImportError('Enter a board name to import the photo.','photoBoardName');return}
+  const photoEventName=$('photoBoardName').value.trim(),photoMatchup=matchupState();
+  const name=effectiveBoardName(photoEventName,photoMatchup),cost=$('photoBoardPrice').value.trim();
+  if(!name){photoImportError('Enter an Event Name or both teams to import the photo.','photoBoardName');return}
   if(cost&&!/^(?:\d+(?:\.\d{1,2})?|\.\d{1,2})$/.test(cost)){
     photoImportError('Enter a price of zero or more, with up to two decimal places.','photoBoardPrice');return;
   }
@@ -2116,7 +2118,7 @@ async function importGridAsImages(){
   try{
     resetCurrentBoard(true,false);
     board=next;
-    $('gameName').value=finalName;$('cost').value=String(cleanMoney(cost));
+    setMatchupState(photoMatchup);$('gameName').value=photoEventName;$('cost').value=String(cleanMoney(cost));
     render();
     const saved=saveNamed(boardFull());
     writeAutoSave();

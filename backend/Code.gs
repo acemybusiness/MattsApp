@@ -1,12 +1,12 @@
 /**
- * Matt's Square App — Live Google Backend v2.2.0
- * Compatible with MSA v2.2.0 and existing batch-claim clients.
+ * Matt's Square App — Live Google Backend v3.0.0
+ * Compatible with MSA v3.0.0 and existing batch-claim clients.
  *
  * Preserves the existing Boards, Picks, and Share_Links sheet structure.
  * Supports JSON POST, form POST, JSON reads, and JSONP public-board reads.
  */
-const APP_VERSION='MSA v2.2.0';
-const BACKEND_VERSION='2.2.0';
+const APP_VERSION='MSA v3.0.0';
+const BACKEND_VERSION='3.0.0';
 const PUBLIC_BOARD_URL='https://matts.acemybusiness.app/shared.html?board=';
 const FALLBACK_SPREADSHEET_ID=''; // Configure MASTER_SPREADSHEET_ID in Script Properties.
 const SHEETS={
@@ -117,7 +117,7 @@ function saveBoard_(b){return json_(saveBoardObject_(b));}
 function saveBoardObject_(b){
   if(!b.boardId||!b.shareToken)throw new Error('boardId and shareToken required');
   if(!Array.isArray(b.board)||b.board.length!==100)throw new Error('INVALID_BOARD');
-  const name=String(b.gameName||'').trim();if(!name)throw new Error('BOARD_NAME_REQUIRED');
+  const name=String(b.gameName||b.eventName||(b.teamA&&b.teamB?String(b.teamA).trim()+' vs '+String(b.teamB).trim():'Football')).trim();if(!name)throw new Error('EVENT_OR_TEAMS_REQUIRED');
   const lock=LockService.getScriptLock();lock.waitLock(10000);
   try{
     setupMattSquareBackend();const sh=ss_().getSheetByName('Boards');
@@ -142,7 +142,7 @@ function saveBoardObject_(b){
     const now=new Date(),claimed=board.filter(isClaimed_).length,final=!!(b.locked||b.final);
     if(final&&claimed!==100)throw new Error('CANNOT_LOCK_INCOMPLETE_BOARD');
     const previousMeta=prior?safeParse_(prior[12],{}):{};
-    const meta=Object.assign({},previousMeta,newerMatchup_(previousMeta,b), {gameDate:b.gameDate||'',shareCode:b.shareCode||'',topNums:validNumbers_(b.topNums),leftNums:validNumbers_(b.leftNums),locked:final,lockedAt:final?(b.lockedAt||now.toISOString()):null});
+    const meta=Object.assign({},previousMeta,newerMatchup_(previousMeta,b), {eventName:b.eventName!==undefined?(String(b.eventName).trim()||'Football'):(b.gameName?name:'Football'),gameDate:b.gameDate||'',shareCode:b.shareCode||'',topNums:validNumbers_(b.topNums),leftNums:validNumbers_(b.leftNums),locked:final,lockedAt:final?(b.lockedAt||now.toISOString()):null});
     if(final&&(meta.topNums.length!==10||meta.leftNums.length!==10))throw new Error('NUMBER_ROWS_REQUIRED');
     const path=String(b.publicPath||PUBLIC_BOARD_URL+encodeURIComponent(b.shareToken));
     const values=[String(b.boardId),name,final?'LOCKED':'OPEN',Math.max(0,Number(b.cost)||0),JSON.stringify(board),String(b.shareToken),path,prior?prior[7]:(b.createdAt||now),now,b.owner||'Matt',final,claimed,JSON.stringify(meta)];
@@ -297,7 +297,7 @@ function normalizeBoardColors_(board,previous=[]){
 
 function boardResponse_(v){
   const meta=safeParse_(v[12],{}),board=safeParse_(v[4],[]).map(c=>{const out=Object.assign({},c);delete out._claimHash;delete out._releasedHash;return out});
-  return {boardId:v[0],gameName:v[1],status:v[2],cost:v[3],board,shareToken:v[5],publicPath:v[6],final:!!v[10],locked:isLockedValues_(v),claimedCount:Number(v[11]||0),claimed:Number(v[11]||0),updated:v[8],teamA:meta.teamA||'',teamB:meta.teamB||'',teamAEdge:meta.teamAEdge==='left'?'left':'top',matchupUpdated:meta.matchupUpdated||'',gameDate:meta.gameDate||'',shareCode:meta.shareCode||'',topNums:validNumbers_(meta.topNums),leftNums:validNumbers_(meta.leftNums),lockedAt:meta.lockedAt||null};
+  return {boardId:v[0],gameName:v[1],status:v[2],cost:v[3],board,shareToken:v[5],publicPath:v[6],final:!!v[10],locked:isLockedValues_(v),claimedCount:Number(v[11]||0),claimed:Number(v[11]||0),updated:v[8],eventName:meta.eventName!==undefined?meta.eventName:v[1],teamA:meta.teamA||'',teamB:meta.teamB||'',teamAEdge:meta.teamAEdge==='left'?'left':'top',matchupUpdated:meta.matchupUpdated||'',gameDate:meta.gameDate||'',shareCode:meta.shareCode||'',topNums:validNumbers_(meta.topNums),leftNums:validNumbers_(meta.leftNums),lockedAt:meta.lockedAt||null};
 }
 function boardNameKey_(name){return String(name||'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ')}
 function isClaimed_(c){return !!(c&&(c.player||c.img||c.imgRef))}

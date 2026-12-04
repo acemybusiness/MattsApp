@@ -1,6 +1,6 @@
 {
   "date": "2026-12-04",
-  "source": "MSA v2.2.3",
+  "source": "MSA v3.0.0",
   "environment": "JSDOM DOM, native Skia canvas, fake-indexeddb, simulated backend. Not a real browser or production backend.",
   "passed": 78,
   "failed": 0,
@@ -146,7 +146,7 @@
       "status": "PASS"
     },
     {
-      "name": "Saving unnamed board is refused",
+      "name": "Blank event name saves with the Football default",
       "status": "PASS"
     },
     {
