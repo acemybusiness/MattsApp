@@ -1,12 +1,12 @@
 {
   "name": "matts-app-tests",
-  "version": "4.6.5",
+  "version": "4.6.6",
   "private": true,
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "test": "node features.cjs && node regression.cjs && node photo-alignment.cjs && node photo-modes.cjs && node matchup.cjs && node event-name.cjs && node v4.cjs && node numbered-import.cjs && node legacy-game-check.cjs && node number-reader.cjs && node winner-image.cjs && node imported-matchup.cjs && node fast-picks.cjs"
+    "test": "node features.cjs && node regression.cjs && node photo-alignment.cjs && node photo-modes.cjs && node matchup.cjs && node event-name.cjs && node v4.cjs && node numbered-import.cjs && node legacy-game-check.cjs && node number-reader.cjs && node winner-image.cjs && node imported-matchup.cjs && node fast-picks.cjs && node ocr-start.cjs"
   },
   "dependencies": {
     "jsdom": "31.0.1",

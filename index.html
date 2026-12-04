@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Matt's Square App — MSA v4.6.5</title>
-<meta name="app-version" content="MSA v4.6.5">
+<title>Matt's Square App — MSA v4.6.6</title>
+<meta name="app-version" content="MSA v4.6.6">
 <link rel="icon" type="image/png" href="./msa-logo.png" />
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#071321">
 <link rel="apple-touch-icon" href="msa-logo.png">
 <style id="msa-v1-styles">
-/* MSA v4.6.5 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+/* MSA v4.6.6 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -610,7 +610,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const APP_VERSION='MSA v4.6.5';
+const APP_VERSION='MSA v4.6.6';
 const $=id=>document.getElementById(id);
 const STORE_KEY='square_up_saved_v6';
 const AUTO_KEY='square_up_auto_current_v6';
@@ -2211,7 +2211,7 @@ async function readPhotoNames(){
     $('photoReadStatus').textContent='Loading name reader. Your image stays in this browser. First use needs internet.';
     const lib=await photoNameLibrary();if(generation!==photoReadGeneration)return;
     worker=await lib.createWorker('eng',1);await worker.setParameters({tessedit_pageseg_mode:'6',user_defined_dpi:'300'});
-    const tile=document.createElement('canvas');tile.width=360;tile.height=360;const ctx=tile.getContext('2d');let done=0,total=review.filter(Boolean).length;
+    const tile=document.createElement('canvas');tile.width=360;tile.height=360;const ctx=tile.getContext('2d');let done=0,unread=0,total=review.filter(Boolean).length;
     for(let i=0;i<100;i++){
       if(!review[i])continue;if(generation!==photoReadGeneration)return;
       $('photoReadStatus').textContent='Reading names '+(++done)+' of '+total+'…';
@@ -2221,13 +2221,13 @@ async function readPhotoNames(){
       // Suggestions never overwrite a name the owner has already entered.
       const suggestion=String(data.text||'').replace(/[\r\n]+/g,' ').replace(/\s+/g,' ').trim().slice(0,60);
       if(!input.value.trim()&&Number(data.confidence)>=65&&/[A-Za-z]/.test(suggestion))input.value=suggestion;
-      input.classList.toggle('needsPhotoNameReview',!input.value||Number(data.confidence)<80);
+      if(!input.value.trim()){unread++;input.placeholder='Unclear handwriting — type this name';input.title='The reader could not confidently read this square.'}input.classList.toggle('needsPhotoNameReview',!input.value||Number(data.confidence)<80);
     }
-    $('photoReadStatus').textContent='Suggestions ready. Compare every name with its photo, correct mistakes, then check Reviewed. Highlighted names need extra care.';
+    $('photoReadStatus').textContent=(total-unread)+' of '+total+' names filled. '+(unread?unread+' handwritten names could not be read confidently; type them beside their photos. ':'')+'Compare every name with its photo, then check Reviewed.';
   }catch(err){if(generation===photoReadGeneration)$('photoReadStatus').textContent=err.message}
-  finally{if(worker)await worker.terminate();run.disabled=false;cancel.hidden=true}
+  finally{if(worker)await worker.terminate();if(generation===photoReadGeneration){run.disabled=false;cancel.hidden=true}}
 }
-function cancelPhotoNameRead(){photoReadGeneration++;$('photoReadStatus').textContent='Reading stopped. You can edit the names already suggested.'}
+function cancelPhotoNameRead(){photoReadGeneration++;$('photoReadNamesBtn').disabled=false;$('photoCancelReadBtn').hidden=true;$('photoReadStatus').textContent='Reading stopped. You can edit the names already suggested.'}
 
 /* ---------- Preserve original number axes when importing a board ---------- */
 let numberReadGeneration=0;
@@ -2290,7 +2290,7 @@ function detectDigitalPhotoGrid(img){
   const rows=family(true),cols=family(false);if(!rows||!cols)return null;const x=cols[0]/scale,y=rows[0]/scale,right=cols[10]/scale,bottom=rows[10]/scale,ratio=(right-x)/(bottom-y);if(ratio<.6||ratio>1.65)return null;return[{x,y},{x:right,y},{x:right,y:bottom},{x,y:bottom}];
 }
 function wirePhotoNumbers(){
-  $('photoNumberMode').onchange=renderPhotoNumbers;$('photoReadNumbersBtn').onclick=readPhotoNumbers;
+  $('photoNumberMode').onchange=()=>{numberReadGeneration++;$('photoReadNumbersBtn').disabled=false;renderPhotoNumbers();if($('photoNumberMode').value==='keep')return readPhotoNumbers()};$('photoReadNumbersBtn').onclick=readPhotoNumbers;
   ['photoTopNumbers','photoLeftNumbers'].forEach(id=>$(id).addEventListener('input',()=>{$('photoNumbersConfirmed').checked=false;numberReadGeneration++;$('photoReadNumbersBtn').disabled=false}));
 }
 
@@ -2603,7 +2603,7 @@ function wireOwnerControls(){
   $('topOcrBtn').onclick=()=>{if($('ocrPanel').classList.contains('collapsed'))toggleOcr()};
   $('toggleOcrPanel').onclick=toggleOcr;
   $('ocrFile').addEventListener('change',()=>{if($('ocrPanel').classList.contains('collapsed'))toggleOcr();if($('ocrFile').files?.[0])$('ocrCameraFile').value='';previewOcrFile()});
-  $('photoNameMode').onchange=()=>{cancelPhotoNameRead();$('photoReadStatus').textContent='Type names below, or use Read Names for suggestions.';$('photoNamesConfirmed').checked=false;renderPhotoNameReview()};
+  $('photoNameMode').onchange=()=>{cancelPhotoNameRead();$('photoNamesConfirmed').checked=false;renderPhotoNameReview();if(photoTypedMode())return readPhotoNames();$('photoReadStatus').textContent='Original handwriting will be preserved.'};
   $('photoReadNamesBtn').onclick=readPhotoNames;$('photoCancelReadBtn').onclick=cancelPhotoNameRead;
   $('photoNameFields').addEventListener('input',()=>{$('photoNamesConfirmed').checked=false});
   $('ocrCameraBtn').onclick=()=>$('ocrCameraFile').click();
