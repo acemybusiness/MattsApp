@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Matt's Square App — MSA v4.1.0</title>
-<meta name="app-version" content="MSA v4.1.0">
+<title>Matt's Square App — MSA v4.1.1</title>
+<meta name="app-version" content="MSA v4.1.1">
 <link rel="icon" type="image/png" href="./msa-logo.png" />
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#071321">
 <link rel="apple-touch-icon" href="msa-logo.png">
 <style id="msa-v1-styles">
-/* MSA v4.1.0 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+/* MSA v4.1.1 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -510,7 +510,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
 .playerShareMode #matchupSetup{display:none}
 
 /* Remembered picks and checked quarter winners */
-#gameCheckPanel{padding:12px}.gameCheckRow{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.gameCheckRow label{flex:1;min-width:170px;font-weight:700}.gameCheckRow input{display:block;width:100%;margin-top:5px;color-scheme:dark}.gameCheckRow button{min-height:46px;font-weight:900}#gameChoices{width:100%;margin-top:8px}#gameCheckStatus{margin-top:8px;color:#e7eef8;font-size:14px}#quarterWinners{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}.quarterResult{background:#101f30;border:1px solid #d4a64a;border-radius:9px;padding:8px;color:#fff;font-size:14px}.quarterResult strong{color:#ffe08b}.quarterResult i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px}.cell{position:relative}.quarterBadges{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:space-around;justify-content:center;pointer-events:none;z-index:1;overflow:hidden;animation:quarterPulse 2.8s ease-in-out infinite;background:var(--winner-glow,#d4a64a)}.quarterBadges b{font:bold clamp(13px,3.2vw,34px) Arial;color:#fff;text-shadow:0 1px 2px #000}.cell>.name{position:relative;z-index:2}.cell.quarterWinner{outline:2px solid #ffe08b;outline-offset:-3px}#usualPickMessage{line-height:1.5;color:#f6fbff}#usualPickModal button{min-height:46px;font-weight:800}.usualActions{display:flex;gap:10px}.usualActions button{flex:1}@keyframes quarterPulse{0%,100%{opacity:.20}50%{opacity:.52}}@media(prefers-reduced-motion:reduce){.quarterBadges{animation:none;opacity:.32}}
+#gameCheckPanel{padding:12px}.gameCheckRow{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.gameCheckRow label{flex:1;min-width:170px;font-weight:700}.gameCheckRow input{display:block;width:100%;margin-top:5px;color-scheme:dark}.gameCheckRow button{min-height:46px;font-weight:900}#gameChoices,#gameTopTeam{width:100%;margin-top:8px}#gamePlacement{margin-top:10px}#gamePlacement label{font-weight:800;color:#ffe08b}#useGameBtn{width:100%;margin-top:10px;min-height:46px;font-weight:900}#gameCheckStatus{margin-top:8px;color:#e7eef8;font-size:14px}#quarterWinners{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}.quarterResult{background:#101f30;border:1px solid #d4a64a;border-radius:9px;padding:8px;color:#fff;font-size:14px}.quarterResult strong{color:#ffe08b}.quarterResult i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px}.cell{position:relative}.quarterBadges{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:space-around;justify-content:center;pointer-events:none;z-index:1;overflow:hidden;animation:quarterPulse 2.8s ease-in-out infinite;background:var(--winner-glow,#d4a64a)}.quarterBadges b{font:bold clamp(13px,3.2vw,34px) Arial;color:#fff;text-shadow:0 1px 2px #000}.cell>.name{position:relative;z-index:2}.cell.quarterWinner{outline:2px solid #ffe08b;outline-offset:-3px}#usualPickMessage{line-height:1.5;color:#f6fbff}#usualPickModal button{min-height:46px;font-weight:800}.usualActions{display:flex;gap:10px}.usualActions button{flex:1}@keyframes quarterPulse{0%,100%{opacity:.20}50%{opacity:.52}}@media(prefers-reduced-motion:reduce){.quarterBadges{animation:none;opacity:.32}}
 </style>
 </head>
 <body>
@@ -575,7 +575,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
         <div id="playerPickGrid" class="playerPickGrid combinedPickGrid"></div>
       </section>
       <section class="panel boardControlPanel"><div class="boardControlRow controlFour"><button id="selectToggle" class="secondary">Select</button><button id="actionToggle" class="blueAction">Add</button><button id="undoBtn" class="gold">Undo</button><button id="doneBtn" class="good saveNearBoard">Save</button></div></section>
-      <section class="panel" id="gameCheckPanel"><div class="gameCheckRow"><label for="scoreGameDate">NFL game date (optional)<input id="scoreGameDate" type="date"></label><button id="checkGameBtn" class="gold" type="button">🏈 Check Game</button></div><select id="gameChoices" aria-label="Choose the matching NFL game" hidden></select><div id="gameCheckStatus" role="status">Enter both teams, then Check Game. Without a date, checks the past 14 days.</div><div id="quarterWinners"></div></section>
+      <section class="panel" id="gameCheckPanel"><div class="gameCheckRow"><label for="scoreGameDate">NFL game date (optional)<input id="scoreGameDate" type="date"></label><button id="checkGameBtn" class="gold" type="button">🏈 Check Game</button></div><select id="gameChoices" aria-label="Choose the matching NFL game" hidden></select><div id="gamePlacement" hidden><label for="gameTopTeam">Which team is across the top of this board?</label><select id="gameTopTeam"></select><button id="useGameBtn" type="button" class="gold">Use Game &amp; Show Winners</button></div><div id="gameCheckStatus" role="status">Load any board and tap Check Game. Choose the game if its teams were not saved.</div><div id="quarterWinners"></div></section>
       <div id="matchupBoardFrame" class="matchupBoardFrame"><div id="boardTopTeam" class="boardAxisLabel topTeam" aria-label="Team for top numbers"></div><div id="boardLeftTeam" class="boardAxisLabel leftTeam" aria-label="Team for left numbers"></div><div class="boardShell"><div id="board" class="boardGrid"></div></div></div>
       <div id="status" class="status" aria-hidden="true"></div>
       <section class="panel savedInlinePanel"><h3>Saved Boards</h3><div id="savedList" class="savedInlineList"></div></section>
@@ -601,7 +601,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const APP_VERSION='MSA v4.1.0';
+const APP_VERSION='MSA v4.1.1';
 const $=id=>document.getElementById(id);
 const STORE_KEY='square_up_saved_v6';
 const AUTO_KEY='square_up_auto_current_v6';
@@ -979,7 +979,7 @@ function renderGameCheck(){
   const state=getState(),g=checkedForBoard(state),wins=quarterResults(state);$('quarterWinners').innerHTML=wins.map(w=>'<div class="quarterResult"><strong>'+esc(w.label)+'</strong> · '+esc(state.teamA)+' '+w.a+' – '+w.b+' '+esc(state.teamB)+'<br><i style="background:'+w.color+'"></i>'+esc(w.name)+'<br><small>Top '+w.topDigit+' · Left '+w.leftDigit+'</small></div>').join('');
   document.querySelectorAll('#board .quarterBadges').forEach(e=>e.remove());document.querySelectorAll('#board .quarterWinner').forEach(e=>e.classList.remove('quarterWinner'));
   for(const index of new Set(wins.filter(w=>w.index>=0).map(w=>w.index))){const cell=document.querySelector('#board .cell[data-index="'+index+'"]');if(!cell)continue;const tags=wins.filter(w=>w.index===index),badge=document.createElement('span');badge.className='quarterBadges';badge.style.setProperty('--winner-glow',tags[0].color);badge.setAttribute('aria-hidden','true');badge.innerHTML=tags.map(w=>'<b>'+w.label+'</b>').join('');cell.classList.add('quarterWinner');cell.setAttribute('aria-label',tags.map(w=>w.label+' winner: '+w.name).join('. '));cell.appendChild(badge)}
-  if(!gameCheckBusy)$('gameCheckStatus').textContent=g?g.name+' · '+g.status+' · ESPN · checked '+new Date(g.checkedAt).toLocaleString()+(g.quarters.some(q=>q.label==='Final')?' · Q4 is regulation; Final includes overtime.':''):(gameCheck?'Team or date changed — Check Game again.':'Enter both teams, then Check Game. Without a date, checks the past 14 days.');
+  if(!gameCheckBusy)$('gameCheckStatus').textContent=g?g.name+' · '+g.status+' · ESPN · checked '+new Date(g.checkedAt).toLocaleString()+(g.quarters.some(q=>q.label==='Final')?' · Q4 is regulation; Final includes overtime.':''):(gameCheck?'Team or date changed — Check Game again.':'Load any board and tap Check Game. Choose the game if its teams were not saved.');
 }
 function scoreDateRange(value){if(value)return value.replaceAll('-','');const end=new Date(),start=new Date(end);start.setUTCDate(start.getUTCDate()-14);const ymd=d=>d.toISOString().slice(0,10).replaceAll('-','');return ymd(start)+'-'+ymd(end)}
 function eventMatchesMatchup(event,state){const teams=event.competitions?.[0]?.competitors||[];return teams.length===2&&teams.some(a=>teamMatches(state.teamA,a.team||{}))&&teams.some(b=>teamMatches(state.teamB,b.team||{}))&&!teams.some(c=>teamMatches(state.teamA,c.team||{})&&teamMatches(state.teamB,c.team||{}))}
@@ -991,6 +991,34 @@ function scoresFromEvent(event,state,requestedDate){
   if(ended&&period>4&&/^\d+$/.test(String(a.score))&&/^\d+$/.test(String(b.score)))quarters.push({label:'Final',a:Number(a.score),b:Number(b.score)});
   return sanitizeGameCheck({eventId:event.id,teamA:state.teamA,teamB:state.teamB,name:event.name,date:event.date,requestedDate,checkedAt:new Date().toISOString(),status:type.detail||type.description||'Score available',quarters});
 }
+let gamePickerContext='';
+function hideGamePicker(){gamePickerContext='';$('gamePlacement').hidden=true;$('gameChoices').hidden=true}
+function eventTeams(event){return (event?.competitions?.[0]?.competitors||[]).slice().sort((a,b)=>(a.homeAway==='home'?-1:1)-(b.homeAway==='home'?-1:1)).map(c=>cleanTeamName(c.team?.displayName||c.team?.name||c.team?.abbreviation)).filter(Boolean)}
+function showGamePlacement(event){
+  const teams=eventTeams(event);if(teams.length!==2)throw Error('This game is missing its team information.');
+  $('gameTopTeam').innerHTML='<option value="">Choose the team across the top…</option>'+teams.map((team,i)=>'<option value="'+i+'">Top: '+esc(team)+' · Left: '+esc(teams[1-i])+'</option>').join('');$('gamePlacement').hidden=false;
+  $('gameCheckStatus').textContent='Game found. Match the top and left teams to your original board once, then show winners. Picks and numbers stay locked.';
+}
+function showGamePicker(events,context){
+  gamePickerContext=context;gameCandidates=events;$('gameChoices').innerHTML='<option value="">Choose the NFL game…</option>'+events.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.name)+' · '+esc(new Date(e.date).toLocaleString())+'</option>').join('');$('gameChoices').hidden=false;$('gamePlacement').hidden=true;
+  if(events.length===1){$('gameChoices').value=String(events[0].id);showGamePlacement(events[0])}else $('gameCheckStatus').textContent='Choose the game for this completed board. No team names need to be typed.';
+}
+async function chooseCheckedGame(){
+  if(gamePickerContext&&gamePickerContext!==gameContext()){hideGamePicker();return false}
+  const event=gameCandidates.find(e=>String(e.id)===$('gameChoices').value);if(!event){$('gamePlacement').hidden=true;return false}
+  if(eventMatchesMatchup(event,matchupState())){await applyGameEvent(event);hideGamePicker();renderGameCheck();return true}
+  showGamePlacement(event);return true;
+}
+async function confirmGamePlacement(){
+  if(gameCheckBusy)return false;if(!gamePickerContext||gamePickerContext!==gameContext()){hideGamePicker();$('gameCheckStatus').textContent='Board or date changed. Check Game again.';return false}
+  const event=gameCandidates.find(e=>String(e.id)===$('gameChoices').value),teams=eventTeams(event),choice=$('gameTopTeam').value;
+  if(!event||teams.length!==2||!['0','1'].includes(choice)){$('gameCheckStatus').textContent='Choose which team goes across the top of your original board.';return false}
+  gameCheckBusy=true;$('checkGameBtn').disabled=true;$('useGameBtn').disabled=true;
+  try{setMatchupState({teamA:teams[Number(choice)],teamB:teams[1-Number(choice)],teamAEdge:'top',matchupUpdated:new Date().toISOString()});hideGamePicker();const result=await applyGameEvent(event);return result}
+  catch(err){$('gameCheckStatus').textContent='Could not check this game: '+err.message;return false}
+  finally{gameCheckBusy=false;$('checkGameBtn').disabled=false;$('useGameBtn').disabled=false;renderGameCheck()}
+}
+
 function gameContext(){return [publicToken||activeBoardId,teamKey($('teamA').value),teamKey($('teamB').value),$('scoreGameDate').value].join('|')}
 async function applyGameEvent(event,context=gameContext()){
   if(context!==gameContext())return false;const result=scoresFromEvent(event,matchupState(),$('scoreGameDate').value);if(!result)throw Error('The score provider returned an incomplete game.');gameCheck=result;renderGameCheck();autoSaveCurrent();
@@ -998,19 +1026,19 @@ async function applyGameEvent(event,context=gameContext()){
   return true;
 }
 async function checkGame(){
-  if(gameCheckBusy)return false;const state=matchupState();if(!state.teamA||!state.teamB||teamKey(state.teamA)===teamKey(state.teamB)){toast('Enter two different NFL teams first.');return false}
-  gameCheckBusy=true;$('checkGameBtn').disabled=true;$('gameCheckStatus').textContent='Checking ESPN for this matchup…';const context=gameContext();gameCandidates=[];$('gameChoices').hidden=true;
+  if(gameCheckBusy)return false;const state=matchupState();
+  gameCheckBusy=true;$('checkGameBtn').disabled=true;$('gameCheckStatus').textContent='Checking ESPN for this matchup…';const context=gameContext();gameCandidates=[];hideGamePicker();
   try{
     const response=await fetch('https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates='+scoreDateRange($('scoreGameDate').value)+'&limit=1000',{cache:'no-store',signal:AbortSignal.timeout(18000)});if(response.ok===false)throw Error('Score service unavailable');const data=await response.json();if(context!==gameContext())return false;
-    gameCandidates=(Array.isArray(data.events)?data.events:[]).filter(e=>eventMatchesMatchup(e,state));if(!gameCandidates.length)throw Error('No matching NFL game found. Set the game date and check the team names.');
-    if(gameCandidates.length>1){$('gameChoices').innerHTML='<option value="">Choose the correct game…</option>'+gameCandidates.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.name)+' · '+esc(new Date(e.date).toLocaleString())+'</option>').join('');$('gameChoices').hidden=false;$('gameCheckStatus').textContent='More than one matching game — choose the date below.';return true}
+    const events=(Array.isArray(data.events)?data.events:[]).filter(e=>eventTeams(e).length===2);if(!events.length)throw Error('No NFL games found for that date. Choose the date the game was played.');gameCandidates=events.filter(e=>eventMatchesMatchup(e,state));if(!gameCandidates.length){showGamePicker(events,context);return true}
+    if(gameCandidates.length>1){showGamePicker(gameCandidates,context);return true}
     await applyGameEvent(gameCandidates[0],context);return true;
   }catch(err){if(context===gameContext())$('gameCheckStatus').textContent='Could not refresh: '+err.message+(checkedForBoard(getState())?' Previous results remain visible with their last-checked time.':'');return false}
   finally{gameCheckBusy=false;$('checkGameBtn').disabled=false;if(context===gameContext()&&gameCandidates.length===1&&checkedForBoard(getState()))renderGameCheck()}
 }
 function wireV4Controls(){
-  $('checkGameBtn').onclick=checkGame;$('scoreGameDate').onchange=()=>{gameCandidates=[];$('gameChoices').hidden=true;renderGameCheck();autoSaveCurrent()};
-  $('gameChoices').onchange=async()=>{const event=gameCandidates.find(e=>String(e.id)===$('gameChoices').value);if(event){try{await applyGameEvent(event);renderGameCheck()}catch(err){$('gameCheckStatus').textContent='Could not check this game: '+err.message}}};
+  $('checkGameBtn').onclick=checkGame;$('scoreGameDate').onchange=()=>{gameCandidates=[];hideGamePicker();renderGameCheck();autoSaveCurrent()};
+  $('gameChoices').onchange=()=>chooseCheckedGame().catch(err=>{$('gameCheckStatus').textContent='Could not check this game: '+err.message});$('useGameBtn').onclick=confirmGamePlacement;
   const field=$(publicToken?'publicPlayerName':'playerName');field.addEventListener('input',scheduleUsualPicks);field.addEventListener('change',offerUsualPicks);
   $('usualPickYes').onclick=()=>useUsualPicks(true);$('usualPickNo').onclick=()=>useUsualPicks(false);
   $('usualPickModal').addEventListener('keydown',e=>{if(e.key==='Escape')useUsualPicks(false);if(e.key==='Tab'){const buttons=[$('usualPickYes'),$('usualPickNo')].filter(b=>!b.disabled),i=buttons.indexOf(document.activeElement);e.preventDefault();buttons[(i+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus()}});
@@ -1023,7 +1051,7 @@ function getState(){return{...matchupState(),gameCheck,preserveNumbers,scoreGame
 // opts.keepControls: keep what the person is typing/selecting (used by background sync).
 function setState(s,opts={}){
   s=s||{};
-  if(String(s.boardId||s.id||'')!==activeBoardId){hideUsualPicks();gameCandidates=[];$('gameChoices').hidden=true}
+  if(String(s.boardId||s.id||'')!==activeBoardId){hideUsualPicks();gameCandidates=[];hideGamePicker()}
   setMatchupState(s);
   gameCheck=sanitizeGameCheck(s.gameCheck);$('scoreGameDate').value=s.scoreGameDate||gameCheck?.requestedDate||'';
   if(Array.isArray(s.board)&&s.board.length===100)board=s.board.map(sanitizeCell);
@@ -1794,7 +1822,7 @@ function round(ctx,x,y,w,h,r,fill){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x
 /* ---------- 14. New board ---------- */
 function releaseBoardImageUrls(){board.forEach(c=>{if(c.imgRef&&blobUrlCache.has(c.imgRef)){try{URL.revokeObjectURL(blobUrlCache.get(c.imgRef))}catch(e){}blobUrlCache.delete(c.imgRef)}})}
 function resetCurrentBoard(preserveSettings=true,clearOcr=true){
-  clearTimeout(matchupSaveTimer);matchupSaveTimer=0;setMatchupState({});gameCheck=null;gameCandidates=[];$('scoreGameDate').value='';$('gameChoices').hidden=true;hideUsualPicks();usualAsked.clear();
+  clearTimeout(matchupSaveTimer);matchupSaveTimer=0;setMatchupState({});gameCheck=null;gameCandidates=[];$('scoreGameDate').value='';hideGamePicker();hideUsualPicks();usualAsked.clear();
   releaseBoardImageUrls();
   board=emptyBoard();topNums=[];leftNums=[];preserveNumbers=false;activeBoardId='';activeShareToken='';activeBoardLocked=false;
   selectionOn=false;dragging=false;undoStack=[];lastRemoteStamp='';
