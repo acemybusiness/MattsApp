@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Matt's Square App — MSA v2.2.0</title>
-<meta name="app-version" content="MSA v2.2.0">
+<title>Matt's Square App — MSA v2.2.1</title>
+<meta name="app-version" content="MSA v2.2.1">
 <link rel="icon" type="image/png" href="./msa-logo.png" />
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#071321">
 <link rel="apple-touch-icon" href="msa-logo.png">
 <style id="msa-v1-styles">
-/* MSA v2.2.0 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+/* MSA v2.2.1 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -170,7 +170,7 @@ html,body{color:var(--text)!important}
 .msaHero:after{display:none}
 .msaLogo{justify-self:center}
 .msaHeroText{text-align:center;min-width:0;position:relative}
-.hero h1{margin:0!important;font-size:clamp(38px,5vw,62px)!important;line-height:.98!important;text-transform:uppercase!important;font-weight:1000!important;color:transparent!important;filter:drop-shadow(0 0 10px rgba(247,198,93,.2))}
+.hero h1{margin:0!important;font-size:clamp(36px,4.8vw,58px)!important;line-height:1.12!important;text-transform:uppercase!important;font-weight:800!important;color:#ffe7a0!important;filter:none!important}
 .hero p{display:none!important}
 .topbar{border-color:#d8a244!important}
 .layout{border-color:#c69239!important;box-shadow:0 0 38px rgba(196,146,57,.12)}
@@ -209,7 +209,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;ba
     radial-gradient(circle at 82% 25%, rgba(255,211,107,.14), transparent 15%),
     radial-gradient(circle at 50% 42%, rgba(16,184,255,.12), transparent 22%);z-index:-1}
 .msaHero::before{content:"";position:absolute;right:24px;bottom:10px;color:rgba(255,211,107,.32);font-size:24px;letter-spacing:14px;text-shadow:0 0 16px rgba(16,184,255,.35)}
-.hero h1{font-family:Georgia,'Times New Roman',serif!important;background:linear-gradient(180deg,#fff8d2 0%,#ffe08a 24%,#c4821c 49%,#fff0ad 72%,#7bdcff 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;letter-spacing:3px!important;text-shadow:0 2px 0 rgba(43,24,3,.95),0 0 18px rgba(255,211,107,.5),0 0 30px rgba(16,184,255,.24)!important}
+.hero h1{font-family:Georgia,'Times New Roman',serif!important;background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:#ffe7a0!important;letter-spacing:1.5px!important;text-shadow:0 2px 2px #000!important}
 .topbar,.layout,.panel,.modalBox{border-color:rgba(255,211,107,.7)!important}
 .topbar{background:linear-gradient(90deg,#030914,#08294b 35%,#040812 70%,#6b430d)!important;box-shadow:0 18px 48px rgba(0,0,0,.72),0 0 34px rgba(255,211,107,.18)!important}
 .layout{background:linear-gradient(180deg,rgba(2,7,15,.95),rgba(0,1,4,.98))!important}
@@ -230,7 +230,7 @@ button.danger{background:linear-gradient(180deg,#ff6a76,#a70f27)!important;color
 .miniStat,.savedCard,.hint,.playerPickBtn,.activeBadge{background:linear-gradient(180deg,#071525,#02050a)!important;border-color:rgba(255,211,107,.5)!important}
 .playerPickBtn.active{border-color:#ffdf88!important;box-shadow:0 0 18px rgba(255,211,107,.22), inset 0 0 18px rgba(16,184,255,.12)!important}
 .footer{background:linear-gradient(90deg,#010205,#08294b 32%,#1a0f02 58%,#8a570e 80%,#010205)!important;color:#ffe49a!important}
-@media(max-width:620px){body::before{background-size:min(112vw,520px) auto;opacity:.12}.msaHero::before{display:none}.hero h1{font-size:24px!important;letter-spacing:1.5px!important}}
+@media(max-width:620px){body::before{background-size:min(112vw,520px) auto;opacity:.12}.msaHero::before{display:none}.hero h1{font-size:clamp(27px,7.4vw,36px)!important;letter-spacing:.5px!important}}
 .cell.claimed:not(.hasImage){background:var(--cell-bg, linear-gradient(180deg,#fffdf5,#edf4ff))!important;color:var(--cell-fg,#10131a)!important;text-shadow:var(--cell-shadow,none)!important}
 .cell.claimed:not(.hasImage) .slot,.cell.claimed:not(.hasImage) .name{color:var(--cell-fg,#10131a)!important;text-shadow:var(--cell-shadow,none)!important}
 .status,.footer{display:none!important;visibility:hidden!important;height:0!important;min-height:0!important;padding:0!important;margin:0!important;overflow:hidden!important}
@@ -300,9 +300,7 @@ button{font-size:clamp(15px,1.8vw,19px)!important}
     linear-gradient(135deg,#f4fbff 0%,#d6ecff 42%,#eaf6ff 66%,#fff1bc 100%)!important}
 @media(max-width:620px){.ocrPanel .miniTopBtn{min-width:58px!important;padding:8px 10px!important}.boardMeta #cost{font-size:clamp(18px,5.5vw,24px)!important}}
 @media(max-width:420px){.ocrPanel .panelHead h3{font-size:20px!important;letter-spacing:.35px!important}.ocrPanel .miniTopBtn{min-width:54px!important;font-size:12px!important}.boardMeta{grid-template-columns:minmax(0,1fr)!important}}
-.msaHero{grid-template-columns:94px minmax(0,1fr)!important;gap:12px!important;background:radial-gradient(circle at 14% 50%,rgba(255,218,107,.20),transparent 26%),
-    radial-gradient(circle at 64% 48%,rgba(81,205,255,.16),transparent 30%),
-    linear-gradient(135deg,#050608 0%,#16273d 38%,#080b10 70%,#6a420e 100%)!important;border:2px solid rgba(224,180,83,.90)!important;box-shadow:0 18px 42px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.22), 0 0 28px rgba(67,159,255,.18), 0 0 20px rgba(236,187,74,.16)!important}
+.msaHero{grid-template-columns:94px minmax(0,1fr)!important;gap:14px!important;background:linear-gradient(135deg,#102944 0%,#061321 65%,#0b1d32 100%)!important;border:2px solid #e9c46a!important;box-shadow:0 10px 28px rgba(0,0,0,.45),inset 0 0 0 3px #07111e,inset 0 0 0 4px rgba(255,229,162,.42)!important}
 .msaLogo{width:86px!important;height:86px!important;filter:drop-shadow(0 0 16px rgba(247,198,93,.60)) drop-shadow(0 0 10px rgba(81,205,255,.34))!important}
 .boardMeta #gameName{font-size:clamp(17px,4vw,22px)!important}
 .boardMeta #cost{font-size:clamp(17px,4vw,22px)!important;padding-left:10px!important;padding-right:10px!important}
@@ -414,7 +412,7 @@ button:disabled{cursor:not-allowed;filter:saturate(.35);opacity:.62}
 @media(max-width:620px){.savedBoardName,.shareCodeLine{font-size:17px}.savedTitleLine{gap:6px}.savedBoardName{max-width:52%}}
 .msaHero{overflow:visible!important}
 .msaLogo{display:block!important;object-fit:contain!important;max-width:100%!important;max-height:100%!important}
-@media(max-width:620px){.msaHero{grid-template-columns:104px minmax(0,1fr)!important;gap:10px!important;padding:10px 12px!important}.msaLogo{width:100px!important;height:100px!important;object-fit:contain!important}}
+@media(max-width:620px){.msaHero{grid-template-columns:74px minmax(0,1fr)!important;gap:10px!important;padding:14px 12px!important}.msaLogo{width:72px!important;height:72px!important;object-fit:contain!important}}
 .playerShareMode .footer.appSignature{display:block!important}
 .playerShareMode .app{padding-bottom:24px!important}
 .playerShareMode .publicPickPanel .pickRow{grid-template-columns:minmax(0,1fr) 142px auto!important;align-items:end!important}
@@ -597,7 +595,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const APP_VERSION='MSA v2.2.0';
+const APP_VERSION='MSA v2.2.1';
 const $=id=>document.getElementById(id);
 const STORE_KEY='square_up_saved_v6';
 const AUTO_KEY='square_up_auto_current_v6';
@@ -1570,11 +1568,12 @@ async function exportPNG(action='download',saved=null){
 
   const claimed=exportBoard.filter(isClaimedCell).length,cost=parseFloat(snapshot.cost)||0,total=(claimed*cost).toLocaleString();
 
-  const hGrad=ctx.createLinearGradient(margin,30,margin+grid,185);
+  const headerWidth=size-margin*2,headerTextX=(margin+165+size-margin-18)/2;
+  const hGrad=ctx.createLinearGradient(margin,30,size-margin,185);
   hGrad.addColorStop(0,'#050609');hGrad.addColorStop(.28,'#102034');hGrad.addColorStop(.62,'#08111d');hGrad.addColorStop(1,'#5b390b');
-  ctx.fillStyle=hGrad;round(ctx,margin,28,grid,165,24,true);
+  ctx.fillStyle=hGrad;round(ctx,margin,28,headerWidth,165,24,true);
   ctx.lineWidth=4;ctx.strokeStyle='#d4a64a';ctx.stroke();
-  ctx.strokeStyle='rgba(126,206,255,.35)';ctx.lineWidth=2;ctx.strokeRect(margin+10,38,grid-20,145);
+  ctx.strokeStyle='rgba(126,206,255,.35)';ctx.lineWidth=2;ctx.strokeRect(margin+10,38,headerWidth-20,145);
 
   const logoImg=document.querySelector('.msaLogo') || document.querySelector('.boardLogoCorner img');
   if(logoImg && logoImg.complete && logoImg.naturalWidth>0){
@@ -1583,16 +1582,14 @@ async function exportPNG(action='download',saved=null){
   }
 
   ctx.textAlign='center';
-  const titleGrad=ctx.createLinearGradient(0,50,0,118);
-  titleGrad.addColorStop(0,'#fff7d4');titleGrad.addColorStop(.35,'#ffd36c');titleGrad.addColorStop(.7,'#a76a1c');titleGrad.addColorStop(1,'#9ee8ff');
-  ctx.fillStyle=titleGrad;ctx.font='bold 58px Georgia';
+  ctx.fillStyle='#ffe7a0';ctx.font='bold 58px Georgia';
   ctx.shadowColor='rgba(0,0,0,.85)';ctx.shadowBlur=6;ctx.shadowOffsetY=3;
-  ctx.fillText("MATT'S SQUARE APP",size/2+35,82);
+  ctx.fillText("MATT'S SQUARE APP",headerTextX,82);
   ctx.shadowBlur=0;ctx.shadowOffsetY=0;
   ctx.fillStyle='#ffe08b';ctx.font='bold 30px Arial';
-  ctx.fillText(snapshot.gameName||"Matt's Square App Board",size/2+35,124);
+  ctx.fillText(snapshot.gameName||"Matt's Square App Board",headerTextX,124);
   ctx.fillStyle='#f6fbff';ctx.font='bold 24px Arial';
-  ctx.fillText(`Cost Per Square: $${cost.toLocaleString()}   •   Claimed: ${claimed}/100   •   Remaining: ${100-claimed}   •   Total Pot: $${total}`,size/2+35,162);
+  ctx.fillText(`Cost Per Square: $${cost.toLocaleString()}   •   Claimed: ${claimed}/100   •   Remaining: ${100-claimed}   •   Total Pot: $${total}`,headerTextX,162);
 
   const full=exportBoard.length===100&&exportBoard.every(isClaimedCell),x0=margin+teamBand,y0=header+teamBand;
   if(hasTeams){ctx.fillStyle='#ffe08b';ctx.textAlign='center';if(axes.top)fit(ctx,axes.top,x0+unit+(grid-unit)/2,y0-22,grid-unit-20,40);if(axes.left){ctx.save();ctx.translate(margin+24,y0+unit+(grid-unit)/2);ctx.rotate(-Math.PI/2);fit(ctx,axes.left,0,0,grid-unit-20,40);ctx.restore()}}

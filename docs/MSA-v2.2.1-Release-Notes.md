@@ -1,0 +1,3 @@
+# MSA v2.2.1 — Clear luxury masthead
+
+Replace the low-contrast embossed/transparent title treatment with solid champagne-gold lettering on deep navy, a restrained shadow, and a double-line gold frame. Increase mobile title size and reduce the mobile logo width so the name has more room. Use the same solid gold title in PNG exports. Existing masthead rules were edited in place. Correct the PNG header width and text centering when team-label margins are present; the header and board now share the same right boundary. A pixel-based export regression checks that alignment. Board data, matchup labels, sharing and pick logic are unchanged. Version 3 remains reserved for the next requested feature.
