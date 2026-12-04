@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Matt's Square App — MSA v4.9.1</title>
-<meta name="app-version" content="MSA v4.9.1">
+<title>Matt's Square App — MSA v4.9.2</title>
+<meta name="app-version" content="MSA v4.9.2">
 <link rel="icon" type="image/png" href="./msa-logo.png" />
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#071321">
@@ -13,7 +13,7 @@
 @font-face{font-family:"Matt Handwriting";src:url("fonts/Handwriting-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Matt Handwriting";src:url("fonts/Handwriting-Bold.ttf") format("truetype");font-weight:700 1000;font-style:normal;font-display:swap}
 
-/* MSA v4.9.1 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+/* MSA v4.9.2 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -608,7 +608,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const APP_VERSION='MSA v4.9.1';
+const APP_VERSION='MSA v4.9.2';
 const $=id=>document.getElementById(id);
 const STORE_KEY='square_up_saved_v6';
 const AUTO_KEY='square_up_auto_current_v6';
@@ -820,7 +820,7 @@ function getActive(){return{name:$('playerName').value.trim(),color:safeColor($(
 function updateActiveBadge(){const a=getActive();$('activeBadge').querySelector('i').style.background=a.color;$('activeBadge').querySelector('span').textContent='Active: '+(a.name||'No Name')}
 function updateControls(){
   const locked=activeBoardLocked;
-  $('selectToggle').textContent=locked?'Locked':'Select';
+  $('selectToggle').textContent=locked?'Locked':(selectionOn?'Select ON':'Select OFF');
   $('selectToggle').className=locked?'lockedControl full':(selectionOn?'good full':'secondary full');
   $('selectToggle').disabled=locked;$('actionToggle').disabled=locked;$('undoBtn').disabled=locked;$('randomBtn').disabled=locked;
   $('board').classList.toggle('selectionOn',selectionOn&&!locked);
@@ -907,6 +907,7 @@ function squareAction(i,allowToggle=true){
 }
 // Random Fill works without Select mode (V1.2 behavior).
 function randomFill(){
+  if(!selectionOn&&!activeBoardLocked){toast('Turn Select ON before using Random Fill.');return}
   if(activeBoardLocked){toast('This board is locked and cannot be changed.');return}
   const qty=cleanCount($('randomQty').value,1,100);$('randomQty').value=qty;const active=getActive();
   if(!active.name){toast('Enter or select a name first.');return}
