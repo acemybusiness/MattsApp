@@ -1,6 +1,6 @@
 // Matt's Square App — service worker for MSA v1
 // Change APP_VERSION on every release so phones drop the old cache and load the new build.
-const APP_VERSION = "msa-v1-3";
+const APP_VERSION = "msa-v1-10-0";
 const CACHE_NAME = "matts-square-" + APP_VERSION;
 
 // Only files this app actually uses. Missing optional files are skipped instead of
@@ -10,7 +10,8 @@ const APP_SHELL = [
   "./index.html",
   "./shared.html",
   "./manifest.webmanifest",
-  "./msa-logo.png"
+  "./msa-logo.png",
+  "./msa-app-icon.png"
 ];
 
 self.addEventListener("install", event => {
@@ -31,7 +32,7 @@ self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(
-        keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
+        keys.filter(key => key.startsWith("matts-square-") && key !== CACHE_NAME).map(key => caches.delete(key))
       ))
       .then(() => self.clients.claim())
   );
@@ -78,3 +79,4 @@ self.addEventListener("fetch", event => {
     }))
   );
 });
+
