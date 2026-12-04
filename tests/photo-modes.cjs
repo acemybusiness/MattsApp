@@ -26,7 +26,7 @@ const fixture=process.env.MATT_PHOTO_FIXTURE;
  await h.e('importGridAsImages()');assert.match(h.w.document.getElementById('photoImportMessage').textContent,/check Reviewed/);
  console.log('PASS typed import preserves edits, leaves empty squares out, and requires complete reviewed names');
  if(fixture){
-  async function photoReady(name){const x=await setup();x.w.fetch=route;x.w.__photo=await loadImage(fixture);for(const [id,w,ht]of [['ocrSourceCanvas',1152,1536],['ocrWorkCanvas',1000,1000],['ocrCellCanvas',100,100]]){const c=x.w.document.getElementById(id);c.width=w;c.height=ht}x.e('ocrState.img=__photo;ocrState.quad=detectPrintedPhotoGrid(__photo);scanPhotoSquares()');x.w.document.getElementById('photoBoardName').value=name;x.w.document.getElementById('photoBoardPrice').value='0';return x}
+  async function photoReady(name){const x=await setup();x.w.fetch=route;x.w.__photo=await loadImage(fixture);for(const [id,w,ht]of [['ocrSourceCanvas',1152,1536],['ocrWorkCanvas',1000,1000],['ocrCellCanvas',100,100]]){const c=x.w.document.getElementById(id);c.width=w;c.height=ht}x.e('ocrState.img=__photo;ocrState.quad=detectPrintedPhotoGrid(__photo);scanPhotoSquares()');x.w.document.getElementById('photoBoardName').value=name;x.w.document.getElementById('photoBoardPrice').value='0';x.w.document.getElementById('photoNumberMode').value='generate';return x}
   const owner=await photoReady('Handwritten Cross Device');
   await owner.e('importGridAsImages()');await owner.e('cloudSave(activeSaved())');
   const token=owner.e('activeShareToken'),remote=server.get({action:'board',token}).board;

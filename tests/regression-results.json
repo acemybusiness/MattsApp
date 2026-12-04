@@ -1,6 +1,6 @@
 {
   "date": "2026-12-04",
-  "source": "MSA v4.0.0",
+  "source": "MSA v4.1.0",
   "environment": "JSDOM DOM, native Skia canvas, fake-indexeddb, simulated backend. Not a real browser or production backend.",
   "passed": 78,
   "failed": 0,
@@ -218,7 +218,7 @@
       "status": "PASS"
     },
     {
-      "name": "Photo import rejects missing board name",
+      "name": "Photo import asks how to handle numbers with the default event name",
       "status": "PASS"
     },
     {
