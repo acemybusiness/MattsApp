@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Matt's Square App — MSA v4.8.0</title>
-<meta name="app-version" content="MSA v4.8.0">
+<title>Matt's Square App — MSA v4.9.0</title>
+<meta name="app-version" content="MSA v4.9.0">
 <link rel="icon" type="image/png" href="./msa-logo.png" />
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#071321">
@@ -13,7 +13,7 @@
 @font-face{font-family:"Matt Handwriting";src:url("fonts/Handwriting-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Matt Handwriting";src:url("fonts/Handwriting-Bold.ttf") format("truetype");font-weight:700 1000;font-style:normal;font-display:swap}
 
-/* MSA v4.8.0 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+/* MSA v4.9.0 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -363,7 +363,7 @@ pre,code{display:none!important}
 .ocrPanel:not(.collapsed){position:fixed;inset:14px;z-index:80;width:min(560px,calc(100vw - 28px));max-height:calc(100vh - 28px);margin:auto;overflow:auto;box-shadow:0 0 0 9999px rgba(0,0,0,.78),0 22px 55px rgba(0,0,0,.65)}
 .ocrPanel.collapsed{display:none}
 .shareCard{margin-top:10px;padding:12px;border:1px solid rgba(96,165,250,.35);border-radius:14px;background:rgba(4,18,34,.78)}
-.shareCard h3{margin:0 0 8px}
+.shareCard h3{margin:0 0 8px}#boardShareDialog{z-index:100}#boardShareLink{width:100%;min-width:0;margin:8px 0 14px;padding:12px;font-size:16px;background:#071321;color:#fff;border:1px solid #cba34b;border-radius:10px}#boardShareDialog .modalBox{background:#0a1929;border-color:#d4a64a}#boardShareDialog .shareBtns{display:flex;flex-wrap:wrap;gap:8px}#boardShareDialog button{flex:1;min-height:46px}
 .shareId{font-weight:800;word-break:break-word}
 .shareUrl{font-size:11px;word-break:break-all;opacity:.86;margin:6px 0 10px}
 .shareBtns{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
@@ -591,6 +591,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
 </div>
 <footer class="footer appSignature">© 2026 SRL - AMB <span id="appVersion" class="appVersion"></span></footer>
 <div id="toast" class="toast"></div>
+<div id="boardShareDialog" class="modal" role="dialog" aria-modal="true" aria-labelledby="boardShareTitle"><div class="modalBox"><h2 id="boardShareTitle">Share Board</h2><p id="boardShareMessage" role="status">Preparing link…</p><input id="boardShareLink" type="url" readonly aria-label="Board share link"><div class="shareBtns"><button id="sendBoardLink" class="gold" type="button" disabled>Share Link</button><button id="copyBoardLink" type="button" disabled>Copy Link</button><button id="closeBoardShare" class="secondary" type="button">Close</button></div></div></div>
 <div id="loadModal" class="modal"><div class="modalBox"><button id="closeModal" class="secondary" style="float:right">Close</button><h2>Load Board</h2><div class="linkBoardBox"><label for="linkBoardInput">Open a board from your other device</label><div class="linkRow"><input id="linkBoardInput" type="url" inputmode="url" autocomplete="off" placeholder="Paste the board’s share link"><button id="linkBoardBtn" class="good" type="button">Open</button></div><p class="tiny">On the other device tap Share, copy the link, and paste it here. Both devices then stay in sync.</p></div><div id="modalSaved" class="savedList"></div></div></div>
 <div id="renameBoardModal" class="modal" aria-hidden="true"><div class="modalBox renameBoardBox"><h2>Board Name Changed</h2><p id="renameBoardMessage" class="renameBoardMessage"></p><div class="renameBoardActions"><button id="replaceBoardNameBtn" class="gold" type="button">Replace Saved Name</button><button id="startNewFromNameBtn" class="good" type="button">Start New Board</button><button id="cancelRenameBoardBtn" class="secondary" type="button">Cancel</button></div></div></div>
 <canvas id="exportCanvas" class="hiddenCanvas"></canvas><canvas id="ocrWorkCanvas" class="hiddenCanvas"></canvas><canvas id="ocrCellCanvas" class="hiddenCanvas"></canvas><canvas id="ocrSourceCanvas" class="hiddenCanvas"></canvas>
@@ -607,7 +608,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const APP_VERSION='MSA v4.8.0';
+const APP_VERSION='MSA v4.9.0';
 const $=id=>document.getElementById(id);
 const STORE_KEY='square_up_saved_v6';
 const AUTO_KEY='square_up_auto_current_v6';
@@ -1144,14 +1145,16 @@ async function storePhotoTiles(tiles){
   }
 }
 function idbGetImage(id){return openSavedDB().then(db=>new Promise((resolve,reject)=>{const tx=db.transaction(IDB_IMAGE_STORE,'readonly');const req=tx.objectStore(IDB_IMAGE_STORE).get(id);req.onsuccess=()=>{db.close();resolve(req.result?req.result.blob:null)};req.onerror=()=>{db.close();reject(req.error||new Error('Image read failed'))}}))}
+async function readPhotoBlobs(refs){const result=new Map();if(!refs.length)return result;const db=await openSavedDB();try{return await new Promise((resolve,reject)=>{const tx=db.transaction(IDB_IMAGE_STORE,'readonly'),store=tx.objectStore(IDB_IMAGE_STORE);for(const id of refs){const request=store.get(id);request.onsuccess=()=>{if(request.result?.blob)result.set(id,request.result.blob)}}tx.oncomplete=()=>resolve(result);tx.onerror=tx.onabort=()=>reject(tx.error||new Error('Photo images could not be read'))})}finally{db.close()}}
+async function warmPhotoUrls(cells){const refs=[...new Set(cells.filter(c=>c.imgRef&&!c.img&&!blobUrlCache.has(c.imgRef)).map(c=>c.imgRef))];for(const [id,blob]of await readPhotoBlobs(refs))blobUrlCache.set(id,URL.createObjectURL(blob))}
 function canvasToBlob(canvas,type='image/jpeg',quality=.80){return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Image conversion failed')),type,quality))}
 async function imageUrlFor(ref){if(!ref)return'';if(blobUrlCache.has(ref))return blobUrlCache.get(ref);const blob=await idbGetImage(ref);if(!blob)return'';const url=URL.createObjectURL(blob);blobUrlCache.set(ref,url);return url}
 const uploadedPhotoRefs=new Set(),photoDownloads=new Map();
 async function photoBlobData(blob){const bytes=new Uint8Array(await blob.arrayBuffer());let text='';for(let i=0;i<bytes.length;i++)text+=String.fromCharCode(bytes[i]);return 'data:image/jpeg;base64,'+btoa(text)}
 async function uploadBoardPhotoTiles(saved){
   const token=saved.shareToken;if(!token)return;
-  const refs=[...new Set((saved.board||[]).map(c=>c.imgRef).filter(Boolean))],tiles=[];
-  for(const id of refs){if(uploadedPhotoRefs.has(token+':'+id))continue;const blob=await idbGetImage(id);if(blob)tiles.push({id,data:await photoBlobData(blob)})}
+  const refs=[...new Set((saved.board||[]).map(c=>c.imgRef).filter(Boolean))].filter(id=>!uploadedPhotoRefs.has(token+':'+id)),tiles=[];
+  for(const [id,blob]of await readPhotoBlobs(refs))tiles.push({id,data:await photoBlobData(blob)});
   if(!tiles.length)return;
   await apiPost({action:'savePhotoTiles',token,tiles});
   tiles.forEach(t=>uploadedPhotoRefs.add(token+':'+t.id));
@@ -1178,9 +1181,10 @@ async function hydrateBoardImages(){
   const current=board,token=activeShareToken||publicToken;
   const task=(async()=>{
     let changed=false;
+    await warmPhotoUrls(current);
     for(const cell of current){if(cell.imgRef&&!cell.img){try{const u=await imageUrlFor(cell.imgRef);if(u){cell.img=u;changed=true}}catch(e){console.warn('Board image hydrate failed',e)}}}
     if(current.some(c=>c.imgRef&&!c.img)&&token){
-      try{await downloadBoardPhotoTiles(token);for(const cell of current){if(cell.imgRef&&!cell.img){const u=await imageUrlFor(cell.imgRef);if(u){cell.img=u;changed=true}}}}
+      try{await downloadBoardPhotoTiles(token);await warmPhotoUrls(current);for(const cell of current){if(cell.imgRef&&!cell.img){const u=await imageUrlFor(cell.imgRef);if(u){cell.img=u;changed=true}}}}
       catch(err){console.warn('Handwriting sync unavailable',err);if(board===current)status('Handwriting images are not available online yet. Open the importing device and tap Save to sync them.')}
     }
     if(changed&&board===current)render();
@@ -1414,40 +1418,26 @@ async function checkOnlineBoardName(name,boardId,token){
 }
 const onlineReadyTokens=new Set();
 let uploadChain=Promise.resolve();
-function cloudSave(saved){const run=()=>cloudSaveNow(saved);uploadChain=uploadChain.then(run,run);return uploadChain}
+const cloudUploads=new Map(),verifiedUploadStates=new Map();
+function restoreVerifiedUploadStates(){try{const entries=JSON.parse(localStorage.getItem('msa_verified_uploads_v1')||'[]');for(const pair of entries.slice(-20))if(Array.isArray(pair)&&typeof pair[0]==='string'&&typeof pair[1]==='string'){verifiedUploadStates.set(pair[0],pair[1]);const cells=JSON.parse(pair[1]).at(-1);if(Array.isArray(cells))for(const cell of cells)if(Array.isArray(cell)&&typeof cell[2]==='string'&&cell[2])uploadedPhotoRefs.add(pair[0]+':'+cell[2])}}catch(_){}}
+function rememberVerifiedUpload(token,fingerprint){verifiedUploadStates.delete(token);verifiedUploadStates.set(token,fingerprint);try{localStorage.setItem('msa_verified_uploads_v1',JSON.stringify([...verifiedUploadStates].slice(-20)))}catch(_){}}
+restoreVerifiedUploadStates();
+function uploadFingerprint(s){return JSON.stringify([s.boardId||s.id,s.gameName||'Football',s.eventName||'Football',Number(s.cost)||0,s.teamA||'',s.teamB||'',s.teamAEdge||'top',s.matchupUpdated||'',s.gameCheck||null,s.scoreGameDate||'',s.gameDate||'',s.topNums||[],s.leftNums||[],!!(s.locked||s.final),s.shareCode||'',(s.board||[]).map(c=>[c.player||'',c.color||'',c.imgRef||'',c.time?tms(c.time):0,!!c.cleared,c.clearedPlayer||''])])}
+function cloudSave(saved){if(!saved)return Promise.resolve(false);const fingerprint=uploadFingerprint(saved),key=saved.shareToken+'|'+fingerprint;if(verifiedUploadStates.get(saved.shareToken)===fingerprint){onlineReadyTokens.add(saved.shareToken);return Promise.resolve(true);}if(cloudUploads.has(key))return cloudUploads.get(key);const run=async()=>{if(onlineReadyTokens.has(saved.shareToken)&&verifiedUploadStates.get(saved.shareToken)===fingerprint)return true;const ok=await cloudSaveNow(saved);if(ok)rememberVerifiedUpload(saved.shareToken,fingerprint);return ok};const task=uploadChain.then(run,run);uploadChain=task;cloudUploads.set(key,task);const cleanup=()=>{if(cloudUploads.get(key)===task)cloudUploads.delete(key)};task.then(cleanup,cleanup);return task}
+
 async function cloudSaveNow(saved){
   if(!saved)return false;
   let toPush=saved;
   try{
-    await checkOnlineBoardName(saved.gameName,saved.boardId||saved.id,saved.shareToken);
-    if(saved.shareToken){
-      let remote=null;
-      try{remote=await cloudGetBoard(saved.shareToken)}
-      catch(err){if(!err||!err.fromBackend)throw err} // backend says "no such board yet" → first upload
-      if(remote){
-        // Another device already finished (locked) this board first → its result is final; don't overwrite it.
-        if(remoteLockWins(saved,remote)){
-          const labels={...newerMatchup(saved,remote),gameCheck:newerGameCheck(saved,remote)};
-          if(tms(labels.matchupUpdated)>tms(remote.matchupUpdated)||tms(labels.gameCheck?.checkedAt)>tms(remote.gameCheck?.checkedAt)){toPush={...saved,...remote,...labels};adoptLockedRemote(saved,toPush)}
-          else{adoptLockedRemote(saved,remote);return true}
-        }
-        if(!isLockedRecord(saved)){
-          toPush=mergeLinkedRemote(saved,remote);
-          if(JSON.stringify(toPush.board)!==JSON.stringify(saved.board)){
-            persistSavedRecord(toPush);
-            if(isActiveRecord(toPush))applyRemoteToScreen(remote);
-          }
-        }
-      }
-    }
     const result=await apiPost({action:'saveBoard',board:toPush,publicPath:liveShareUrl(toPush),version:APP_VERSION});
+    if(result.board&&Array.isArray(result.board.board)){const remote=result.board;if(remoteLockWins(saved,remote))adoptLockedRemote(saved,remote);toPush={...saved,...remote,id:saved.id,boardId:saved.boardId||saved.id,shareToken:saved.shareToken};if(uploadFingerprint(toPush)!==uploadFingerprint(saved))replaceSavedRecord(toPush)}
     await uploadBoardPhotoTiles(toPush);
     onlineReadyTokens.add(toPush.shareToken);
     if(result.board&&isActiveRecord(toPush))applyRemoteToScreen(result.board);
     if($('shareCard').dataset.token===toPush.shareToken)$('shareBoardUrl').textContent=liveShareUrl(toPush);
     if(isActiveRecord(toPush))liveStatus('Live ✓ uploaded '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'})+' — '+toPush.board.filter(c=>c&&c.player).length+' named squares online');
     return true;
-  }catch(err){onlineReadyTokens.delete(saved.shareToken);if($('shareCard').dataset.token===saved.shareToken)$('shareBoardUrl').textContent='Share link is not ready. '+err.message;console.error(err);status('Saved on this device. Online sync error: '+err.message+' — nothing online was changed.');liveStatus('⚠ Upload failed: '+err.message);return false}
+  }catch(err){onlineReadyTokens.delete(saved.shareToken);if($('shareCard').dataset.token===saved.shareToken)$('shareBoardUrl').textContent='Share link is not ready. '+err.message;console.error(err);status('Saved on this device. Online sync error: '+err.message+' — your local board is kept.');liveStatus('⚠ Upload failed: '+err.message);return false}
 }
 async function cloudGetBoard(token){
   if(!token)throw new Error('This board does not have a share link yet.');
@@ -1466,20 +1456,20 @@ function copyText(text){
     Object.assign(field.style,{position:'fixed',left:'0',top:'0',width:'1px',height:'1px',padding:'0',border:'0',opacity:'0',fontSize:'16px'});
     document.body.appendChild(field);try{field.focus({preventScroll:true})}catch(_){field.focus()}
     field.select();field.setSelectionRange(0,text.length);
-    const ok=document.execCommand('copy');return !!(ok&&copied);
+    const ok=document.execCommand('copy');return !!ok;
   }catch(e){return false}
   finally{if(field&&field.parentNode)field.remove();document.removeEventListener('copy',onCopy)}
 }
+let shareDialogGeneration=0,shareDialogReturnFocus=null;
+function closeBoardShare(){shareDialogGeneration++;$('boardShareDialog').classList.remove('show');shareDialogReturnFocus?.focus?.()}
+async function copyBoardShareLink(){const link=$('boardShareLink').value;if(!link)return false;let copied=false;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(link);copied=true}}catch(_){}if(!copied)copied=copyText(link);$('boardShareMessage').textContent=copied?'Link copied. Paste it into your message to share this board.':'Select and copy the link below.';if(!copied){$('boardShareLink').focus();$('boardShareLink').select()}return copied}
+async function sendBoardShareLink(){const url=$('boardShareLink').value;if(!url)return false;if(!navigator.share)return copyBoardShareLink();try{await navigator.share({title:$('boardShareTitle').textContent,text:'Choose your squares on this board.',url});$('boardShareMessage').textContent='Board link shared.';return true}catch(err){if(err.name==='AbortError'){$('boardShareMessage').textContent='Sharing cancelled. Your link is still ready.';return false}$('boardShareMessage').textContent='Use Copy Link to share from this browser.';return false}}
 async function shareHosted(saved){
-  if(!saved)return false;
-  if(!await cloudSave(findSaved(saved.id)||saved)){toast('Board could not be shared. Check the message above.');return false}
-  const url=liveShareUrl(saved);
-  if(!url){toast('Save this board first.');return false}
-  let copied=copyText(url);
-  if(!copied&&navigator.clipboard&&window.isSecureContext){try{await navigator.clipboard.writeText(url);copied=true}catch(e){}}
-  $('shareBoardUrl').textContent=url;
-  toast(copied?'Share link copied.':'Share link is shown above. Press and hold it to copy.');
-  return copied;
+  if(!saved)return false;if(isActiveRecord(saved))flushAutoSync();const generation=++shareDialogGeneration;shareDialogReturnFocus=document.activeElement;
+  $('boardShareTitle').textContent='Share '+(saved.gameName||'Board');$('boardShareLink').value='';$('boardShareMessage').textContent='Preparing your saved board’s share link…';$('sendBoardLink').disabled=$('copyBoardLink').disabled=true;$('boardShareDialog').classList.add('show');$('closeBoardShare').focus();
+  const current=findSaved(saved.id||saved.boardId)||saved;if(!await cloudSave(current)){if(generation===shareDialogGeneration)$('boardShareMessage').textContent='The board is saved here, but its online link is not ready. Check your connection and try Share again.';return false}
+  const url=liveShareUrl(current);if(!url)return false;if(generation!==shareDialogGeneration)return true;
+  $('shareBoardUrl').textContent=url;$('boardShareLink').value=url;$('boardShareMessage').textContent='Link ready. Share it or copy it below.';$('sendBoardLink').disabled=$('copyBoardLink').disabled=false;return true;
 }
 // Shows the share card. Never copies or uploads by itself.
 function showShareFor(saved){
@@ -1518,13 +1508,8 @@ async function loadState(id){
   flushAutoSync();
   const local=findSaved(id);if(!local)return false;
   if(local.viewerCopy){location.assign(liveShareUrl(local));return true}
-  let state=local;
-  if(local.shareToken&&!isLockedRecord(local)){ // a locked board is final: never pull changes into it
-    try{state=mergeLinkedRemote(local,await cloudGetBoard(local.shareToken));replaceSavedRecord(state);toast('Linked board refreshed and loaded.')}
-    catch(err){toast('Loaded saved board. Live link unavailable right now.')}
-  }
-  clearOcrState(true);setState(state);showShareFor(state);resetPolling();
-  $('loadModal').classList.remove('show');return true;
+  clearOcrState(true);setState(local);showShareFor(local);$('loadModal').classList.remove('show');resetPolling();
+  if(local.shareToken&&!isLockedRecord(local)){try{const remote=await cloudGetBoard(local.shareToken);if(String(activeBoardId)!==String(local.boardId||local.id)||activeShareToken!==local.shareToken)return false;const latest={...local,...getState()},merged=mergeLinkedRemote(latest,remote);replaceSavedRecord(merged);applyRemoteToScreen(remote);toast('Saved board loaded and refreshed.')}catch(err){if(String(activeBoardId)===String(local.boardId||local.id))toast('Saved board loaded. Online refresh can retry.')}}return true;
 }
 async function shareSaved(id){const s=findSaved(id);if(!s)return;showShareFor(s);await shareHosted(s)}
 // Delete = gone. If it's the board on screen, the screen clears too, so tapping New
@@ -1877,6 +1862,7 @@ function startNewBoard(){
 
 /* ---------- 15. Photo import (“OCR” panel: imports each square as an image) ---------- */
 function clearOcrState(clearFiles=true){
+  photoPixelImage=null;photoPixelCache=null;
   ocrState={img:null,file:null,crop:{x:0,y:0,size:0},quad:null,stageMap:null,dragCorner:-1,review:null};
   clearOcrReview();
   $('ocrScanBtn').disabled=true;
@@ -2009,15 +1995,10 @@ function drawOcrStage(){const canvas=$('ocrStageCanvas'),ctx=canvas.getContext('
     ctx.stroke();
   }
   ['TL','TR','BR','BL'].forEach((lab,i)=>{const p=quad[i];ctx.fillStyle='#ff4a4a';ctx.beginPath();ctx.arc(p.x,p.y,14,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.fillText(lab,p.x,p.y-19)});setOcrProgress('Align the dots with the outside corners of the 10 × 10 playing area, then review the squares.')}
+let photoPixelImage=null,photoPixelCache=null;
+function cachedPhotoPixels(img){if(img===photoPixelImage&&photoPixelCache)return photoPixelCache;const canvas=$('ocrSourceCanvas'),scale=Math.min(1,2400/Math.max(img.width,img.height));canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);photoPixelImage=img;return photoPixelCache={width:canvas.width,height:canvas.height,pixels:ctx.getImageData(0,0,canvas.width,canvas.height).data}}
 function buildRectifiedBoard(projection){
-  const img=ocrState.img;
-  const source=$('ocrSourceCanvas'),srcCtx=source.getContext('2d',{willReadFrequently:true});
-  const scale=Math.min(1,2400/Math.max(img.width,img.height));
-  source.width=Math.max(1,Math.round(img.width*scale));
-  source.height=Math.max(1,Math.round(img.height*scale));
-  srcCtx.fillStyle='#fff';srcCtx.fillRect(0,0,source.width,source.height);
-  srcCtx.drawImage(img,0,0,source.width,source.height);
-  const pixels=srcCtx.getImageData(0,0,source.width,source.height).data;
+  const img=ocrState.img,source=cachedPhotoPixels(img),pixels=source.pixels;
   const out=$('ocrWorkCanvas'),ctx=out.getContext('2d');
   const size=1000;
   out.width=size;out.height=size;
@@ -2185,9 +2166,9 @@ function resetPhotoNumbers(){numberReadGeneration++;$('photoNumberMode').value='
 function projectPhotoPoint(p,u,v){const z=p.g*u+p.h*v+1;return{x:(p.a*u+p.b*v+p.c)/z,y:(p.d*u+p.e*v+p.f)/z}}
 function photoNumberTiles(expanded=false){
   if(!ocrState.img||!ocrState.quad)throw Error('Review the photo grid first.');const projection=photoGridProjection(ocrState.quad);if(!projection)throw Error('Align the playing-area corners first.');
-  const img=ocrState.img,source=document.createElement('canvas');source.width=img.width;source.height=img.height;const ctx=source.getContext('2d');ctx.drawImage(img,0,0);const pixels=ctx.getImageData(0,0,source.width,source.height).data;
+  const img=ocrState.img,source=cachedPhotoPixels(img),pixels=source.pixels,scaleX=source.width/img.width,scaleY=source.height/img.height;
   return ['top','left'].map(axis=>Array.from({length:10},(_,i)=>{const tile=document.createElement('canvas');tile.width=100;tile.height=100;const tc=tile.getContext('2d'),data=tc.createImageData(100,100);
-    for(let y=0;y<100;y++)for(let x=0;x<100;x++){const along=i/10+(expanded?.003:.012)+(expanded?.094:.076)*(axis==='top'?x:y)/99,across=(expanded?-.11:-.095)+(expanded?.105:.09)*(axis==='top'?y:x)/99,p=projectPhotoPoint(projection,axis==='top'?along:across,axis==='top'?across:along),sx=Math.round(p.x),sy=Math.round(p.y),to=(y*100+x)*4;if(sx<0||sy<0||sx>=source.width||sy>=source.height){data.data[to]=data.data[to+1]=data.data[to+2]=240}else{const from=(sy*source.width+sx)*4;for(let c=0;c<3;c++)data.data[to+c]=pixels[from+c]}data.data[to+3]=255}tc.putImageData(data,0,0);return tile}));
+    for(let y=0;y<100;y++)for(let x=0;x<100;x++){const along=i/10+(expanded?.003:.012)+(expanded?.094:.076)*(axis==='top'?x:y)/99,across=(expanded?-.11:-.095)+(expanded?.105:.09)*(axis==='top'?y:x)/99,p=projectPhotoPoint(projection,axis==='top'?along:across,axis==='top'?across:along),sx=Math.round(p.x*scaleX),sy=Math.round(p.y*scaleY),to=(y*100+x)*4;if(sx<0||sy<0||sx>=source.width||sy>=source.height){data.data[to]=data.data[to+1]=data.data[to+2]=240}else{const from=(sy*source.width+sx)*4;for(let c=0;c<3;c++)data.data[to+c]=pixels[from+c]}data.data[to+3]=255}tc.putImageData(data,0,0);return tile}));
 }
 function paintPhotoNumberPreviews(rows,wholeTile=false){for(let r=0;r<2;r++){const canvas=$(r?'photoLeftNumberPreview':'photoTopNumberPreview');canvas.width=1000;canvas.height=100;const ctx=canvas.getContext('2d');rows[r].forEach((tile,i)=>ctx.drawImage(tile,0,r||wholeTile?0:32,100,r||wholeTile?100:68,i*100,0,100,100))}}
 function renderPhotoNumbers(){const keep=$('photoNumberMode').value==='keep';$('photoFullBoardNotice').hidden=keep||!ocrState.review?.every(Boolean);$('photoNumberPanel').hidden=!keep;$('photoNumbersConfirmed').checked=false;if(!keep)return;try{paintPhotoNumberPreviews(photoNumberTiles())}catch(err){$('photoNumberReadStatus').textContent=err.message}}
@@ -2300,7 +2281,7 @@ function photoImportError(message,field){
 async function importGridAsImages(){
   const app=$('ocrPanel').closest('.app');
   if(!ocrState.review||app.inert)return;
-  if(photoGameReadBusy){photoImportError('Finishing the team-label read. Check the game details below when it finishes.');return}
+  if(photoGameReadBusy){photoMatchupGeneration++;photoGameReadBusy=false;$('photoReadGameBtn').disabled=false}
   const photoEventName=$('photoBoardName').value.trim(),photoMatchup=photoImportMatchup(),photoGameDate=$('photoGameDate').value;
   const name=effectiveBoardName(photoEventName,photoMatchup),cost=$('photoBoardPrice').value.trim();
   if(!name){photoImportError('Enter an Event Name or both teams to import the photo.','photoBoardName');return}
@@ -2553,6 +2534,9 @@ function startPlayerMode(){
 function toggleOcr(){const p=$('ocrPanel');const closed=p.classList.toggle('collapsed');$('toggleOcrPanel').textContent=closed?'Open':'Hide';if(!closed)p.scrollIntoView({behavior:'smooth',block:'start'})}
 let dragSeen=new Set();
 function wireOwnerControls(){
+  $('closeBoardShare').onclick=closeBoardShare;$('copyBoardLink').onclick=copyBoardShareLink;$('sendBoardLink').onclick=sendBoardShareLink;
+  $('boardShareDialog').addEventListener('click',e=>{if(e.target===$('boardShareDialog'))closeBoardShare()});
+  $('boardShareDialog').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeBoardShare()}if(e.key==='Tab'){const controls=[$('boardShareLink'),$('sendBoardLink'),$('copyBoardLink'),$('closeBoardShare')].filter(c=>!c.disabled),i=controls.indexOf(document.activeElement);e.preventDefault();controls[(i+(e.shiftKey?-1:1)+controls.length)%controls.length].focus()}});
   $('board').addEventListener('pointerdown',e=>{if(publicToken)return;const cell=e.target.closest('.cell');if(!cell)return;if(activeBoardLocked){toast('This board is locked and cannot be changed.');return}if(selectionOn){e.preventDefault();dragging=true;dragSeen=new Set([+cell.dataset.index]);squareAction(+cell.dataset.index,true)}else{dragging=false;toast('Turn Selection ON before choosing or removing squares.')}});
   // Each square is handled once per drag (the board redraws under the pointer, which re-fires 'over').
   $('board').addEventListener('pointerover',e=>{if(!dragging||!selectionOn)return;const cell=e.target.closest('.cell');if(!cell)return;const i=+cell.dataset.index;if(dragSeen.has(i))return;dragSeen.add(i);e.preventDefault();squareAction(i,false)});
@@ -2595,10 +2579,10 @@ function wireOwnerControls(){
   const st=$('ocrStageCanvas');st.addEventListener('pointerdown',beginOcrCornerDrag,{passive:false});st.addEventListener('pointermove',moveOcrCornerDrag,{passive:false});['pointerup','pointercancel','pointerleave'].forEach(t=>st.addEventListener(t,endOcrCornerDrag));
   ['teamA','teamB'].forEach(id=>$(id).addEventListener('input',saveMatchupEdit));$('teamAEdge').addEventListener('change',saveMatchupEdit);
   ['gameName','gameDate','cost','playerName','playerColor'].forEach(id=>$(id).addEventListener('input',()=>{
-    if(activeBoardLocked)return;
+    if(activeBoardLocked)return;const priorColor=$('playerColor').value;
     if(id==='playerName'){const ex=playerAssignedColor($('playerName').value);if(ex)$('playerColor').value=ex}
     else if(id==='playerColor'){const chosen=$('playerColor').value,name=$('playerName').value.trim(),ex=playerAssignedColor(name),owner=colorAssignedTo(chosen,name);if(ex&&normColor(chosen)!==ex){$('playerColor').value=ex;toast(name+' already has a color. Each player keeps one color.')}else if(owner)toast('That color is already used by '+owner+'. Pick a different color.')}
-    render();
+    updateActiveBadge();if(id==='playerName')renderPlayers();if(id==='playerColor'||priorColor!==$('playerColor').value)renderColorWheel();autoSaveCurrent();if(id==='cost'){const claimed=board.filter(isClaimedCell).length;$('pot').textContent='$'+(claimed*cleanMoney($('cost').value)).toLocaleString()}
   }));
   attachWheel($('colorWheelCanvas'),hex=>{if(activeBoardLocked){toast('This board is locked and cannot be changed.');return}applyRequestedColor(hex)});
   window.addEventListener('resize',()=>requestAnimationFrame(lockSavedListToThree));
