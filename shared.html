@@ -3,17 +3,20 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Matt's Square App — MSA v4.9.2</title>
-<meta name="app-version" content="MSA v4.9.2">
+<title>Matt's Square App — MSA v4.9.3</title>
+<meta name="app-version" content="MSA v4.9.3">
 <link rel="icon" type="image/png" href="./msa-logo.png" />
-<link rel="manifest" href="manifest.webmanifest">
+<script>
+if(!new URLSearchParams(location.search).has('board')){const manifest=document.createElement('link');manifest.rel='manifest';manifest.href='manifest.webmanifest';document.head.appendChild(manifest)}
+else window.addEventListener('beforeinstallprompt',event=>event.preventDefault());
+</script>
 <meta name="theme-color" content="#071321">
 <link rel="apple-touch-icon" href="msa-logo.png">
 <style id="msa-v1-styles">
 @font-face{font-family:"Matt Handwriting";src:url("fonts/Handwriting-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Matt Handwriting";src:url("fonts/Handwriting-Bold.ttf") format("truetype");font-weight:700 1000;font-style:normal;font-display:swap}
 
-/* MSA v4.9.2 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+/* MSA v4.9.3 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -608,7 +611,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const APP_VERSION='MSA v4.9.2';
+const APP_VERSION='MSA v4.9.3';
 const $=id=>document.getElementById(id);
 const STORE_KEY='square_up_saved_v6';
 const AUTO_KEY='square_up_auto_current_v6';
@@ -950,6 +953,7 @@ async function offerUsualPicks(){
   if(request!==usualRequest||playerKey(currentPickName())!==key||activeBoardLocked||board.some(c=>playerKey(c.player)===key))return false;
   const indices=[...new Set(previous?.indices||[])].filter(i=>Number.isInteger(i)&&i>=0&&i<100);
   if(!indices.length)return false;
+  if(indices.some(i=>isClaimedCell(board[i])||(publicToken&&pendingPicks.has(i)))){usualAsked.add(context);return false}
   usualAsked.add(context);usualOffer={name,key,indices,color:safeColor(previous.color),boardKey:publicToken||activeBoardId||'new'};usualReturnFocus=document.activeElement;
   const available=indices.filter(i=>!isClaimedCell(board[i])).length;
   $('usualPickTitle').textContent='Use '+name+'’s last picks again?';
@@ -2473,7 +2477,7 @@ async function drainGuestOutbox(){
         const verified=action.kind==='undo'?await releaseGuestPick(action):await saveGuestPick(action);if(verified===false)allVerified=false;guestSending=null;
         guestOutbox.shift();rememberGuest();markPending();
       }
-      hint(allVerified?'Saved ✓ All changes are saved online. You may now close the app.':'Some squares were taken first and did not save. Choose other open squares.');
+      hint(allVerified?'Saved ✓ Thank you for your pick. You can now exit the board.':'Some squares were taken first and did not save. Choose other open squares.');
       return true;
     }catch(err){
       const message=/UNKNOWN_ACTION/i.test(err.message)?'This board needs its updated save service. Your unsaved picks are kept here.':err.message;
