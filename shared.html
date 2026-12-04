@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Matt's Square App — MSA v4.6.6</title>
-<meta name="app-version" content="MSA v4.6.6">
+<title>Matt's Square App — MSA v4.7.0</title>
+<meta name="app-version" content="MSA v4.7.0">
 <link rel="icon" type="image/png" href="./msa-logo.png" />
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#071321">
 <link rel="apple-touch-icon" href="msa-logo.png">
 <style id="msa-v1-styles">
-/* MSA v4.6.6 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+/* MSA v4.7.0 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -610,7 +610,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const APP_VERSION='MSA v4.6.6';
+const APP_VERSION='MSA v4.7.0';
 const $=id=>document.getElementById(id);
 const STORE_KEY='square_up_saved_v6';
 const AUTO_KEY='square_up_auto_current_v6';
@@ -2223,7 +2223,7 @@ async function readPhotoNames(){
       if(!input.value.trim()&&Number(data.confidence)>=65&&/[A-Za-z]/.test(suggestion))input.value=suggestion;
       if(!input.value.trim()){unread++;input.placeholder='Unclear handwriting — type this name';input.title='The reader could not confidently read this square.'}input.classList.toggle('needsPhotoNameReview',!input.value||Number(data.confidence)<80);
     }
-    $('photoReadStatus').textContent=(total-unread)+' of '+total+' names filled. '+(unread?unread+' handwritten names could not be read confidently; type them beside their photos. ':'')+'Compare every name with its photo, then check Reviewed.';
+    $('photoReadStatus').textContent=(total-unread)+' of '+total+' names filled. '+(unread?unread+' handwritten names could not be read confidently; type them beside their photos. ':'')+'Compare every name with its photo, then check Reviewed. If the handwriting cannot be read, choose Keep handwriting to preserve it exactly.';
   }catch(err){if(generation===photoReadGeneration)$('photoReadStatus').textContent=err.message}
   finally{if(worker)await worker.terminate();if(generation===photoReadGeneration){run.disabled=false;cancel.hidden=true}}
 }
@@ -2235,16 +2235,19 @@ function parseNumberRow(value){const raw=String(value||'').trim(),parts=/^[0-9]{
 function importedNumberRows(){if($('photoNumberMode').value!=='keep')return null;const top=parseNumberRow($('photoTopNumbers').value),left=parseNumberRow($('photoLeftNumbers').value);return top.length===10&&left.length===10?{top,left}:null}
 function resetPhotoNumbers(){numberReadGeneration++;$('photoNumberMode').value='';$('photoTopNumbers').value='';$('photoLeftNumbers').value='';delete $('photoTopNumbers').dataset.numberSuggestion;delete $('photoLeftNumbers').dataset.numberSuggestion;$('photoNumbersConfirmed').checked=false;$('photoNumberPanel').hidden=true;$('photoNumberReadStatus').textContent='Read the original digits, then check both rows against the photo.';$('photoReadNumbersBtn').disabled=false}
 function projectPhotoPoint(p,u,v){const z=p.g*u+p.h*v+1;return{x:(p.a*u+p.b*v+p.c)/z,y:(p.d*u+p.e*v+p.f)/z}}
-function photoNumberTiles(){
+function photoNumberTiles(expanded=false){
   if(!ocrState.img||!ocrState.quad)throw Error('Review the photo grid first.');const projection=photoGridProjection(ocrState.quad);if(!projection)throw Error('Align the playing-area corners first.');
   const img=ocrState.img,source=document.createElement('canvas');source.width=img.width;source.height=img.height;const ctx=source.getContext('2d');ctx.drawImage(img,0,0);const pixels=ctx.getImageData(0,0,source.width,source.height).data;
   return ['top','left'].map(axis=>Array.from({length:10},(_,i)=>{const tile=document.createElement('canvas');tile.width=100;tile.height=100;const tc=tile.getContext('2d'),data=tc.createImageData(100,100);
-    for(let y=0;y<100;y++)for(let x=0;x<100;x++){const along=i/10+.012+.076*(axis==='top'?x:y)/99,across=-.095+.09*(axis==='top'?y:x)/99,p=projectPhotoPoint(projection,axis==='top'?along:across,axis==='top'?across:along),sx=Math.round(p.x),sy=Math.round(p.y),to=(y*100+x)*4;if(sx<0||sy<0||sx>=source.width||sy>=source.height){data.data[to]=data.data[to+1]=data.data[to+2]=240}else{const from=(sy*source.width+sx)*4;for(let c=0;c<3;c++)data.data[to+c]=pixels[from+c]}data.data[to+3]=255}tc.putImageData(data,0,0);return tile}));
+    for(let y=0;y<100;y++)for(let x=0;x<100;x++){const along=i/10+(expanded?.003:.012)+(expanded?.094:.076)*(axis==='top'?x:y)/99,across=(expanded?-.11:-.095)+(expanded?.105:.09)*(axis==='top'?y:x)/99,p=projectPhotoPoint(projection,axis==='top'?along:across,axis==='top'?across:along),sx=Math.round(p.x),sy=Math.round(p.y),to=(y*100+x)*4;if(sx<0||sy<0||sx>=source.width||sy>=source.height){data.data[to]=data.data[to+1]=data.data[to+2]=240}else{const from=(sy*source.width+sx)*4;for(let c=0;c<3;c++)data.data[to+c]=pixels[from+c]}data.data[to+3]=255}tc.putImageData(data,0,0);return tile}));
 }
-function renderPhotoNumbers(){const keep=$('photoNumberMode').value==='keep';$('photoFullBoardNotice').hidden=keep||!ocrState.review?.every(Boolean);$('photoNumberPanel').hidden=!keep;$('photoNumbersConfirmed').checked=false;if(!keep)return;try{const rows=photoNumberTiles();for(let r=0;r<2;r++){const canvas=$(r?'photoLeftNumberPreview':'photoTopNumberPreview');canvas.width=1000;canvas.height=100;const ctx=canvas.getContext('2d');rows[r].forEach((tile,i)=>ctx.drawImage(tile,0,r?0:32,100,r?100:68,i*100,0,100,100))}}catch(err){$('photoNumberReadStatus').textContent=err.message}}
-function photoDigitGlyph(tile){
-  const ctx=tile.getContext('2d'),pixels=ctx.getImageData(0,0,100,100).data,lum=new Uint8Array(10000),hist=new Uint32Array(256);for(let i=0;i<10000;i++){const p=i*4;lum[i]=Math.round(.299*pixels[p]+.587*pixels[p+1]+.114*pixels[p+2]);hist[lum[i]]++}let median=0,seenCount=0;while((seenCount+=hist[median])<5000)median++;const inverted=median<128,mask=Uint8Array.from(lum,v=>(inverted?255-v:v)<145?1:0),seen=new Uint8Array(10000);let best=null;
-  for(let i=0;i<10000;i++){if(seen[i]||!mask[i])continue;const queue=[i],points=[];seen[i]=1;let x0=100,y0=100,x1=0,y1=0;for(let k=0;k<queue.length;k++){const at=queue[k],x=at%100,y=Math.floor(at/100);points.push(at);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=x+dx,ny=y+dy,n=ny*100+nx;if(nx<0||ny<0||nx>=100||ny>=100||seen[n]||!mask[n])continue;seen[n]=1;queue.push(n)}}const width=x1-x0+1,height=y1-y0+1;if(points.length<18||width<3||width>78||height<14||height>80)continue;const score=points.length-2*Math.abs((x0+x1)/2-50)-2*Math.abs((y0+y1)/2-60);if(!best||score>best.score)best={score,x0,y0,width,height,points}}
+function paintPhotoNumberPreviews(rows,wholeTile=false){for(let r=0;r<2;r++){const canvas=$(r?'photoLeftNumberPreview':'photoTopNumberPreview');canvas.width=1000;canvas.height=100;const ctx=canvas.getContext('2d');rows[r].forEach((tile,i)=>ctx.drawImage(tile,0,r||wholeTile?0:32,100,r||wholeTile?100:68,i*100,0,100,100))}}
+function renderPhotoNumbers(){const keep=$('photoNumberMode').value==='keep';$('photoFullBoardNotice').hidden=keep||!ocrState.review?.every(Boolean);$('photoNumberPanel').hidden=!keep;$('photoNumbersConfirmed').checked=false;if(!keep)return;try{paintPhotoNumberPreviews(photoNumberTiles())}catch(err){$('photoNumberReadStatus').textContent=err.message}}
+
+function photoDigitGlyph(tile,mode){
+  const handwritten=mode==='handwriting';
+  const ctx=tile.getContext('2d'),pixels=ctx.getImageData(0,0,100,100).data,lum=new Uint8Array(10000),hist=new Uint32Array(256);for(let i=0;i<10000;i++){const p=i*4;lum[i]=Math.round(.299*pixels[p]+.587*pixels[p+1]+.114*pixels[p+2]);hist[lum[i]]++}let median=0,seenCount=0;while((seenCount+=hist[median])<5000)median++;const inverted=median<128,mask=Uint8Array.from(lum,v=>(inverted?255-v:v)<(handwritten&&!inverted?Math.min(145,median*.62):145)?1:0),seen=new Uint8Array(10000);let best=null;
+  for(let i=0;i<10000;i++){if(seen[i]||!mask[i])continue;const queue=[i],points=[];seen[i]=1;let x0=100,y0=100,x1=0,y1=0;for(let k=0;k<queue.length;k++){const at=queue[k],x=at%100,y=Math.floor(at/100);points.push(at);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=x+dx,ny=y+dy,n=ny*100+nx;if(nx<0||ny<0||nx>=100||ny>=100||seen[n]||!mask[n])continue;seen[n]=1;queue.push(n)}}const width=x1-x0+1,height=y1-y0+1;if(points.length<18||width<3||width>(handwritten?96:78)||height<14||height>(handwritten?100:80))continue;const score=points.length-2*Math.abs((x0+x1)/2-50)-2*Math.abs((y0+y1)/2-60);if(!best||score>best.score)best={score,x0,y0,width,height,points}}
   if(!best)return null;const clean=new Uint8Array(10000);best.points.forEach(i=>clean[i]=1);const shape=new Uint8Array(32*40);for(let y=0;y<40;y++)for(let x=0;x<32;x++)shape[y*32+x]=clean[Math.min(99,best.y0+Math.floor((y+.5)*best.height/40))*100+Math.min(99,best.x0+Math.floor((x+.5)*best.width/32))];
   const canvas=document.createElement('canvas');canvas.width=320;canvas.height=320;const pc=canvas.getContext('2d'),image=pc.createImageData(320,320),scale=Math.min(230/best.width,230/best.height),ox=(320-best.width*scale)/2,oy=(320-best.height*scale)/2;image.data.fill(255);for(let y=Math.floor(oy);y<oy+best.height*scale;y++)for(let x=Math.floor(ox);x<ox+best.width*scale;x++){const sx=best.x0+Math.min(best.width-1,Math.max(0,Math.floor((x-ox)/scale))),sy=best.y0+Math.min(best.height-1,Math.max(0,Math.floor((y-oy)/scale))),p=(y*320+x)*4;if(clean[sy*100+sx])image.data[p]=image.data[p+1]=image.data[p+2]=0}pc.putImageData(image,0,0);return{canvas,shape,aspect:best.width/best.height,holes:photoDigitHoles(shape)};
 }
@@ -2266,12 +2269,34 @@ function completePhotoNumberRows(values,glyphs){
     for(let r=0;r<2;r++){const used=new Set(out[r].filter(v=>/^\d$/.test(v)));for(let i=0;i<10;i++){if(/^\d$/.test(out[r][i])||!glyphs[r][i])continue;const ranked=templates.map((samples,digit)=>({digit:String(digit),score:samples.length?Math.min(...samples.map(g=>photoDigitDistance(glyphs[r][i],g))):1})).filter(x=>!used.has(x.digit)).sort((a,b)=>a.score-b.score);if(ranked[0]&&ranked[0].score<.35&&(!ranked[1]||ranked[1].score-ranked[0].score>.06)){out[r][i]=ranked[0].digit;used.add(ranked[0].digit)}}}
   }return out;
 }
+let handwrittenDigitModel=null,handwrittenDigitLoad=null;
+async function loadHandwrittenDigitModel(){
+  if(handwrittenDigitModel)return handwrittenDigitModel;if(handwrittenDigitLoad)return handwrittenDigitLoad;
+  handwrittenDigitLoad=(async()=>{const response=await fetch(new URL('handwritten-digits-v1.json',location.protocol==='file:'?LIVE_ROOT+'/':location.href));if(response.ok===false)throw Error('Handwritten number reader could not load.');const model=await response.json();if(model.version!==1||model.hiddenSize!==96)throw Error('Unsupported handwritten number reader.');for(const key of ['w1','b1','w2','b2'])model[key]=new Float32Array(Uint8Array.from(atob(model[key]),c=>c.charCodeAt(0)).buffer);if(model.w1.length!==784*96||model.w2.length!==96*10||model.b1.length!==96||model.b2.length!==10)throw Error('Incomplete handwritten number reader.');return handwrittenDigitModel=model})().catch(err=>{handwrittenDigitLoad=null;throw err});return handwrittenDigitLoad;
+}
+function handwrittenDigitProbabilities(glyph,model){
+  if(!glyph)return null;const canvas=document.createElement('canvas');canvas.width=canvas.height=28;const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,28,28);ctx.drawImage(glyph.canvas,0,0,28,28);const pixels=ctx.getImageData(0,0,28,28).data,input=new Float32Array(784);for(let i=0;i<784;i++)input[i]=1-(pixels[i*4]+pixels[i*4+1]+pixels[i*4+2])/765;
+  const hidden=Float32Array.from(model.b1);for(let i=0;i<784;i++){const value=input[i];if(value)for(let j=0;j<96;j++)hidden[j]+=value*model.w1[i*96+j]}for(let j=0;j<96;j++)hidden[j]=Math.max(0,hidden[j]);const scores=Float32Array.from(model.b2);for(let j=0;j<96;j++)for(let d=0;d<10;d++)scores[d]+=hidden[j]*model.w2[j*10+d];const max=Math.max(...scores),exp=Array.from(scores,s=>Math.exp(s-max)),total=exp.reduce((a,b)=>a+b,0);return exp.map(n=>n/total);
+}
+function handwrittenNumberPermutation(probabilities){
+  if(probabilities.length!==10||probabilities.some(p=>!p))return null;
+  const dp=Array(1024).fill(null);dp[0]={score:0,digits:[]};for(let mask=0;mask<1023;mask++){const prior=dp[mask];if(!prior)continue;const i=prior.digits.length;for(let d=0;d<10;d++){if(mask&(1<<d)||probabilities[i][d]<.02)continue;const next=mask|(1<<d),score=prior.score+Math.log(probabilities[i][d]);if(!dp[next]||score>dp[next].score)dp[next]={score,digits:[...prior.digits,d]}}}return dp[1023]?.digits.map(String)||null;
+}
+async function readHandwrittenNumberRows(glyphs){
+  if(glyphs.some(row=>row.some(g=>!g)))return null;const model=await loadHandwrittenDigitModel(),probabilities=glyphs.map(row=>row.map(g=>handwrittenDigitProbabilities(g,model))),rows=probabilities.map(handwrittenNumberPermutation);if(rows.some(row=>!row))return null;
+  // A row constraint alone is insufficient: both visible versions of every digit
+  // must agree through similar strokes or strong independent predictions.
+  // Low-confidence assignments require a strong matching sample on the other axis.
+  for(let digit=0;digit<10;digit++){const a=rows[0].indexOf(String(digit)),b=rows[1].indexOf(String(digit)),distance=photoDigitDistance(glyphs[0][a],glyphs[1][b]),pa=probabilities[0][a][digit],pb=probabilities[1][b][digit];if(distance>.48&&Math.min(pa,pb)<.95)return null;if(Math.min(pa,pb)<.15&&(Math.max(pa,pb)<.95||distance>.30))return null}return rows;
+}
+
 async function readPhotoNumbers(){
   const generation=++numberReadGeneration,button=$('photoReadNumbersBtn');button.disabled=true;$('photoNumbersConfirmed').checked=false;$('photoNumberReadStatus').textContent='Reading both original number rows…';
   try{const rows=photoNumberTiles(),glyphs=rows.map(row=>row.map(photoDigitGlyph));let values=glyphs.map(row=>row.map(photoDigitFontRead)),completed=completePhotoNumberRows(values,glyphs);
     const valid=row=>parseNumberRow(row.join(' ')).length===10;
+    if(!completed.every(valid)){try{$('photoNumberReadStatus').textContent='Checking handwritten number shapes…';const handwrittenTiles=photoNumberTiles(true),handwriting=await readHandwrittenNumberRows(handwrittenTiles.map(row=>row.map(tile=>photoDigitGlyph(tile,'handwriting'))));if(generation!==numberReadGeneration)return;if(handwriting){values=handwriting;completed=handwriting;paintPhotoNumberPreviews(handwrittenTiles,true)}}catch(_){/* existing OCR/manual review remains available if the model cannot load */}}
     if(!completed.every(valid)){
-      const lib=await photoNameLibrary();if(generation!==numberReadGeneration)return;const worker=await lib.createWorker('eng',1);try{await worker.setParameters({tessedit_pageseg_mode:'6',tessedit_char_whitelist:'0123456789',user_defined_dpi:'300'});
+      const lib=await photoNameLibrary();if(generation!==numberReadGeneration)return;const worker=await lib.createWorker('eng',1);try{await worker.setParameters({tessedit_pageseg_mode:'10',tessedit_char_whitelist:'0123456789',user_defined_dpi:'300'});
       for(let r=0;r<2;r++)for(let i=0;i<10;i++){if(generation!==numberReadGeneration)return;const v=values[r][i];if(/^\d$/.test(v)&&values[r].filter(x=>x===v).length===1)continue;$('photoNumberReadStatus').textContent='Checking an unclear '+(r?'left':'top')+' digit…';const glyph=glyphs[r][i];let {data}=await worker.recognize(glyph?.canvas||rows[r][i]);if(generation!==numberReadGeneration)return;let text=String(data.text||'').trim();if(!/^\d$/.test(text)||Number(data.confidence)<50){await worker.setParameters({tessedit_pageseg_mode:'13'});({data}=await worker.recognize(glyph?.canvas||rows[r][i]));await worker.setParameters({tessedit_pageseg_mode:'6'});text=String(data.text||'').trim()}if(/^\d$/.test(text)&&Number(data.confidence)>=50)values[r][i]=text}
       completed=completePhotoNumberRows(values,glyphs);
       }finally{await worker.terminate()}
@@ -2280,7 +2305,7 @@ async function readPhotoNumbers(){
   }catch(err){if(generation===numberReadGeneration)$('photoNumberReadStatus').textContent='Number reading could not finish. You can enter the two original rows. '+err.message}finally{if(generation===numberReadGeneration)button.disabled=false}
 }
 function autoReadPhotoNumbers(){
-  if($('photoNumberMode').value||!ocrState.review)return;try{const rows=photoNumberTiles(),glyphs=rows.flat().map(photoDigitGlyph);if(glyphs.filter(Boolean).length<16)return;$('photoNumberMode').value='keep';renderPhotoNumbers();return readPhotoNumbers()}catch(_){}
+  if($('photoNumberMode').value||!ocrState.review)return;try{let rows=photoNumberTiles(),glyphs=rows.flat().map(photoDigitGlyph);if(glyphs.filter(Boolean).length<16){rows=photoNumberTiles(true);glyphs=rows.flat().map(tile=>photoDigitGlyph(tile,'handwriting'))}if(glyphs.filter(Boolean).length<16)return;$('photoNumberMode').value='keep';renderPhotoNumbers();return readPhotoNumbers()}catch(_){}
 }
 
 function detectDigitalPhotoGrid(img){
