@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Matt's Square App — MSA v4.3.0</title>
-<meta name="app-version" content="MSA v4.3.0">
+<title>Matt's Square App — MSA v4.4.0</title>
+<meta name="app-version" content="MSA v4.4.0">
 <link rel="icon" type="image/png" href="./msa-logo.png" />
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#071321">
 <link rel="apple-touch-icon" href="msa-logo.png">
 <style id="msa-v1-styles">
-/* MSA v4.3.0 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+/* MSA v4.4.0 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -515,6 +515,8 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
 #photoNumberPanel{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin:12px 0;padding:12px;border:1px solid #d4a64a;border-radius:12px;background:#09192a}#photoNumberPanel[hidden]{display:none}#photoNumberPanel>label{display:block;font-weight:800;color:#ffe7a0;line-height:1.3}#photoNumberPanel>input{display:block;width:100%;min-width:0;min-height:48px;padding:10px;border:1px solid #cfa959;border-radius:9px;background:#050b13;color:#fff;font-size:clamp(17px,4.5vw,23px);font-weight:800;letter-spacing:.12em;box-sizing:border-box}#photoNumberPanel>canvas{display:block;width:100%;max-width:100%;border:1px solid #657281;border-radius:6px}#photoNumberPanel>p{margin:2px 0;line-height:1.4}#photoNumberPanel label:has(input[type=checkbox]){display:flex;gap:10px;align-items:flex-start;font-size:16px;color:#fff}#photoNumberPanel input[type=checkbox]{width:22px;height:22px;flex:0 0 22px;margin:0}#photoReadNumbersBtn{width:100%;min-height:46px}
 
 #winnerImageActions{display:flex;gap:8px;margin-top:10px}#winnerImageActions[hidden]{display:none}#winnerImageActions button{flex:1;min-height:48px;font-size:17px;font-weight:900}#gamePlacement label{display:block;margin-top:8px}#gameLeftTeam{display:block;background:#091727;border:1px solid #8f7945;border-radius:8px;padding:10px;margin-top:6px;color:#fff;font-weight:700}
+
+#photoGameDetails{margin:12px 0;padding:12px;border:1px solid #8b7846;border-radius:12px;background:#09192a}#photoGameDetails h4{margin:0 0 8px;color:#ffe7a0;font-size:18px}.photoTeamFields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}#photoGameDetails label{display:block;color:#ffe7a0;font-weight:800;margin:6px 0}#photoGameDetails input{display:block;width:100%;min-width:0;min-height:44px;margin-top:5px;padding:9px;border:1px solid #8b7846;border-radius:8px;background:#050b13;color:#fff;font:inherit;box-sizing:border-box}#photoGameDetails button{width:100%;min-height:44px;margin-top:8px}#photoMatchupStatus{font-size:14px;line-height:1.4;margin-bottom:0}
 </style>
 </head>
 <body>
@@ -525,7 +527,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
       <h1>Matt's Square App</h1>
     </div>
   </header>
-  <section class="topbar"><div class="topActions"><button id="newBtn" class="secondary">➕ New</button><button id="saveBtn">💾 Save</button><button id="loadBtn">📂 Load</button><button id="pngBtn">🖼️ PNG</button><button id="topOcrBtn" class="secondary" type="button">Photo</button></div></section>
+  <section class="topbar"><div class="topActions"><button id="newBtn" class="secondary">➕ New</button><button id="saveBtn">💾 Save</button><button id="loadBtn">📂 Load</button><button id="pngBtn">🖼️ PNG</button><button id="topOcrBtn" class="secondary" type="button">Import</button></div></section>
   <main class="layout">
     <aside class="left"></aside>
     <section class="boardWrap">
@@ -540,7 +542,8 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
   <div id="ocrImportOptions" role="group" aria-label="Save imported board">
     <label for="photoNameMode">How should existing names appear?</label><select id="photoNameMode"><option value="handwriting">Keep original look — names and colors</option><option value="typed">Convert to typed names — review before saving</option></select>
     <div id="photoTypedPanel" hidden><p class="tiny">Compare each typed name with its original square. The reader may misread handwriting. Empty squares stay open.</p><button type="button" id="photoReadNamesBtn">Read Names Automatically</button><button type="button" id="photoCancelReadBtn" hidden>Stop Reading</button><p id="photoReadStatus" role="status">Type names below, or use Read Names for suggestions.</p><div id="photoNameFields"></div><label><input type="checkbox" id="photoNamesConfirmed"> I reviewed every typed name against the photo.</label></div>
-<label for="photoNumberMode">Does this board already have numbers?</label><select id="photoNumberMode"><option value="">Choose before importing…</option><option value="keep">Yes — keep the original numbers</option><option value="generate">No — draw numbers when the board fills</option></select><div id="photoNumberPanel" hidden><p class="tiny">Top: left to right. Left side: top to bottom. Check against the photo. Align the dots around the 100 playing squares, excluding the number headers.</p><label>Top numbers in photo order — left to right</label><canvas id="photoTopNumberPreview" width="1000" height="100" style="width:100%;height:auto"></canvas><label for="photoTopNumbers">Top numbers — left to right</label><input id="photoTopNumbers" inputmode="numeric" placeholder="2 7 8 6 3 5 0 1 4 9"><label>Left numbers in photo order — top to bottom</label><canvas id="photoLeftNumberPreview" width="1000" height="100" style="width:100%;height:auto"></canvas><label for="photoLeftNumbers">Left numbers — top to bottom</label><input id="photoLeftNumbers" inputmode="numeric" placeholder="0 6 3 9 2 7 8 5 1 4"><button id="photoReadNumbersBtn" type="button">Read Original Numbers</button><p id="photoNumberReadStatus" role="status">Read the original digits, then check both rows against the photo.</p><label><input id="photoNumbersConfirmed" type="checkbox"> I checked this board and both number rows. Save these exact numbers.</label></div>
+<label for="photoNumberMode">Does this board already have numbers?</label><select id="photoNumberMode"><option value="">Choose before importing…</option><option value="keep">Yes — keep the original numbers</option><option value="generate">No — draw numbers when the board fills</option></select><div id="photoNumberPanel" hidden><p class="tiny">Top: left to right. Left side: top to bottom. Check against the photo. Align the dots around the 100 playing squares, excluding the number headers.</p><label>Top numbers in photo order — left to right</label><canvas id="photoTopNumberPreview" width="1000" height="100" style="width:100%;height:auto"></canvas><label for="photoTopNumbers">Top numbers — left to right</label><input id="photoTopNumbers" inputmode="numeric" placeholder="2 7 8 6 3 5 0 1 4 9"><label>Left numbers in photo order — top to bottom</label><canvas id="photoLeftNumberPreview" width="1000" height="100" style="width:100%;height:auto"></canvas><label for="photoLeftNumbers">Left numbers — top to bottom</label><input id="photoLeftNumbers" inputmode="numeric" placeholder="0 6 3 9 2 7 8 5 1 4"><button id="photoReadNumbersBtn" type="button">Read Original Numbers</button><p id="photoNumberReadStatus" role="status">Read the original digits, then check both rows against the photo.</p><label><input id="photoNumbersConfirmed" type="checkbox"> I checked this board, teams, and both number rows. Save these exact numbers.</label></div>
+<div id="photoGameDetails"><h4>Game details</h4><div class="photoTeamFields"><label for="photoTopTeam">Top<input id="photoTopTeam" list="photoTeamSuggestions" placeholder="Team" maxlength="48"></label><label for="photoLeftTeam">Left<input id="photoLeftTeam" list="photoTeamSuggestions" placeholder="Team" maxlength="48"></label></div><datalist id="photoTeamSuggestions"></datalist><label for="photoGameDate">Game date (optional)<input id="photoGameDate" type="date"></label><button id="photoReadGameBtn" type="button">Read Teams &amp; Date</button><p id="photoMatchupStatus" role="status">Team labels and a written game date will be read when you review the image.</p></div>
     <div class="photoImportFields">
       <div class="field"><label for="photoBoardName">Event Name (optional with both teams)</label><input id="photoBoardName" type="text" placeholder="Event Name"></div>
       <div class="field"><label for="photoBoardPrice">Sq ($)</label><input id="photoBoardPrice" type="text" inputmode="decimal" value="5"></div>
@@ -605,7 +608,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const APP_VERSION='MSA v4.3.0';
+const APP_VERSION='MSA v4.4.0';
 const $=id=>document.getElementById(id);
 const STORE_KEY='square_up_saved_v6';
 const AUTO_KEY='square_up_auto_current_v6';
@@ -1653,7 +1656,7 @@ async function linkBoardFromInput(){
   if(getSaved().some(s=>String(s.id)===id||String(s.boardId)===id))id=id+'-'+token.slice(0,4);
   const cells=remote.board.length===100?remote.board.map(sanitizeCell):emptyBoard();
   const name=String(remote.gameName||remote.title||'Linked board').replace(/\s+—\s+Completed$/i,'');
-  const rec={...newerMatchup({},remote),board:cells.map((c,i)=>{const o={slot:i+1,player:c.player,color:c.color,imgRef:c.imgRef,time:c.time};if(c.cleared){o.cleared=true;o.clearedPlayer=c.clearedPlayer}return o}),
+  const rec={...newerMatchup({},remote),eventName:remote.eventName??remote.gameName,gameCheck:sanitizeGameCheck(remote.gameCheck),scoreGameDate:remote.scoreGameDate||remote.gameCheck?.requestedDate||'',board:cells.map((c,i)=>{const o={slot:i+1,player:c.player,color:c.color,imgRef:c.imgRef,time:c.time};if(c.cleared){o.cleared=true;o.clearedPlayer=c.clearedPlayer}return o}),
     topNums:safeNums(remote.topNums),leftNums:safeNums(remote.leftNums),gameName:name,gameDate:String(remote.gameDate||''),cost:remote.cost??0,
     playerName:'',playerColor:'#219a12',shareToken:token,shareCode:String(remote.shareCode||''),id,boardId:id,
     title:String(remote.title||name),locked:isLockedRecord(remote),final:!!remote.final,lockedAt:remote.lockedAt||null,
@@ -1893,7 +1896,7 @@ function cellLooksBlank(ctx){
   return ink/pixels<.009&&strongInk/pixels<.003;
 }
 function clearOcrReview(){
-  photoReadGeneration++;resetPhotoNumbers();
+  photoReadGeneration++;resetPhotoNumbers();resetPhotoMatchup();
   if($('photoNameFields'))$('photoNameFields').replaceChildren();
   if($('photoNamesConfirmed'))$('photoNamesConfirmed').checked=false;
   ocrState.review=null;
@@ -1949,7 +1952,7 @@ function scanPhotoSquares(){
     $('ocrReviewGrid').replaceChildren(...buttons);
     $('ocrReview').hidden=false;
     if(!$('photoBoardPrice').dataset.edited)$('photoBoardPrice').value=$('cost').value||'5';
-    showPhotoSquareCounts();renderPhotoNumbers();autoReadPhotoNumbers();
+    showPhotoSquareCounts();renderPhotoNumbers();const reviewedPhoto=ocrState;Promise.resolve(autoReadPhotoNumbers()).then(()=>{if(ocrState===reviewedPhoto&&ocrState.review)readPhotoGameDetails()});
     $('ocrReview').scrollIntoView({block:'nearest'});
   }catch(err){
     console.error('Photo scan failed',err);
@@ -2273,6 +2276,32 @@ function wirePhotoNumbers(){
   ['photoTopNumbers','photoLeftNumbers'].forEach(id=>$(id).addEventListener('input',()=>{$('photoNumbersConfirmed').checked=false;numberReadGeneration++;$('photoReadNumbersBtn').disabled=false}));
 }
 
+let photoMatchupGeneration=0,photoGameReadBusy=false;
+const PHOTO_NFL_TEAMS=[
+ ['Cardinals','Arizona Cardinals','ARI'],['Falcons','Atlanta Falcons','ATL'],['Ravens','Baltimore Ravens','BAL'],['Bills','Buffalo Bills','BUF'],['Panthers','Carolina Panthers','CAR'],['Bears','Chicago Bears','CHI'],['Bengals','Cincinnati Bengals','CIN'],['Browns','Cleveland Browns','CLE'],['Cowboys','Dallas Cowboys','DAL'],['Broncos','Denver Broncos','DEN'],['Lions','Detroit Lions','DET'],['Packers','Green Bay Packers','GB'],['Texans','Houston Texans','HOU'],['Colts','Indianapolis Colts','IND'],['Jaguars','Jacksonville Jaguars','JAX','Jags'],['Chiefs','Kansas City Chiefs','KC'],['Raiders','Las Vegas Raiders','LV'],['Chargers','Los Angeles Chargers','LAC'],['Rams','Los Angeles Rams','LAR'],['Dolphins','Miami Dolphins','MIA'],['Vikings','Minnesota Vikings','MIN'],['Patriots','New England Patriots','NE'],['Saints','New Orleans Saints','NO'],['Giants','New York Giants','NYG'],['Jets','New York Jets','NYJ'],['Eagles','Philadelphia Eagles','PHI'],['Steelers','Pittsburgh Steelers','PIT'],['49ers','San Francisco 49ers','SF','Niners'],['Seahawks','Seattle Seahawks','SEA'],['Buccaneers','Tampa Bay Buccaneers','TB','Bucs'],['Titans','Tennessee Titans','TEN'],['Commanders','Washington Commanders','WAS']
+];
+function photoTeamsInText(text){const normalized=String(text||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),words=' '+normalized+' ',dedup=value=>value.replace(/([a-z])\1+/g,'$1'),dedupWords=dedup(words);return PHOTO_NFL_TEAMS.filter(aliases=>aliases.some(alias=>words.includes(' '+alias.toLowerCase()+' ')||dedupWords.includes(' '+dedup(alias.toLowerCase())+' ')||dedup(normalized.replace(/ /g,''))===dedup(alias.toLowerCase().replace(/ /g,'')))).map(aliases=>aliases[0])}
+function photoGameDateInText(text){const source=String(text||'');const valid=(y,m,d)=>{const dt=new Date(Date.UTC(+y,+m-1,+d));return dt.getUTCFullYear()===+y&&dt.getUTCMonth()===+m-1&&dt.getUTCDate()===+d?String(y)+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'):''};let m=source.match(/\b(20\d{2})[\/.-](\d{1,2})[\/.-](\d{1,2})\b/);if(m)return valid(m[1],m[2],m[3]);m=source.match(/\b(\d{1,2})[\/.-](\d{1,2})[\/.-](20\d{2})\b/);if(m)return valid(m[3],m[1],m[2]);const months=['january','february','march','april','may','june','july','august','september','october','november','december'];m=source.toLowerCase().match(/\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+(\d{1,2})(?:st|nd|rd|th)?[,\s]+(20\d{2})\b/);return m?valid(m[3],months.findIndex(x=>x.startsWith(m[1].slice(0,3)))+1,m[2]):''}
+function parsePhotoMatchup(topText,leftText,bottomText=''){
+  const top=photoTeamsInText(topText),left=photoTeamsInText(leftText),all=[...new Set([...top,...left,...photoTeamsInText(bottomText)])];let topTeam=top.length===1?top[0]:'',leftTeam=left.length===1?left[0]:'';
+  if(all.length===2&&topTeam&&!leftTeam)leftTeam=all.find(x=>x!==topTeam)||'';if(all.length===2&&leftTeam&&!topTeam)topTeam=all.find(x=>x!==leftTeam)||'';if(topTeam===leftTeam){topTeam='';leftTeam=''}return{top:topTeam,left:leftTeam,date:photoGameDateInText([topText,leftText,bottomText].join('\n')),candidates:all};
+}
+function resetPhotoMatchup(){photoMatchupGeneration++;photoGameReadBusy=false;const axes=matchupAxes();for(const [id,value]of [['photoTopTeam',axes.top],['photoLeftTeam',axes.left],['photoGameDate',$('scoreGameDate').value||'']]){const el=$(id);el.value=value;el.dataset.photoSource='initial'}$('photoMatchupStatus').textContent='Team labels and a written game date will be read when you review the image.';$('photoReadGameBtn').disabled=false}
+function photoImportMatchup(){const top=cleanTeamName($('photoTopTeam').value),left=cleanTeamName($('photoLeftTeam').value);if(!top&&!left)return matchupState();return{teamA:top,teamB:left,teamAEdge:'top',matchupUpdated:top||left?new Date().toISOString():''}}
+function photoGameLabelCrops(){
+  if(!ocrState.img||!ocrState.quad)throw Error('Review the image grid first.');const p=photoGridProjection(ocrState.quad);if(!p)throw Error('Align the playing grid first.');const img=ocrState.img,source=document.createElement('canvas');source.width=img.width;source.height=img.height;const sc=source.getContext('2d');sc.drawImage(img,0,0);const pixels=sc.getImageData(0,0,source.width,source.height).data;
+  function crop(u0,v0,u1,v1,width,height,rotate=false){const out=document.createElement('canvas');out.width=width;out.height=height;const ctx=out.getContext('2d'),image=ctx.createImageData(width,height),hist=new Uint32Array(256);for(let y=0;y<height;y++)for(let x=0;x<width;x++){const pos=projectPhotoPoint(p,u0+(u1-u0)*(x+.5)/width,v0+(v1-v0)*(y+.5)/height),sx=Math.round(pos.x),sy=Math.round(pos.y),to=(y*width+x)*4;let lum=255;if(sx>=0&&sy>=0&&sx<source.width&&sy<source.height){const from=(sy*source.width+sx)*4;lum=Math.round(.299*pixels[from]+.587*pixels[from+1]+.114*pixels[from+2])}image.data[to]=image.data[to+1]=image.data[to+2]=lum;image.data[to+3]=255;hist[lum]++}let median=0,n=0;while((n+=hist[median])<width*height/2)median++;if(median<128)for(let i=0;i<image.data.length;i+=4)image.data[i]=image.data[i+1]=image.data[i+2]=255-image.data[i];ctx.putImageData(image,0,0);if(!rotate)return out;const turned=document.createElement('canvas');turned.width=height;turned.height=width;const tc=turned.getContext('2d');tc.translate(height,0);tc.rotate(Math.PI/2);tc.drawImage(out,0,0);return turned}
+  return[crop(0,-.32,1,-.075,1200,300),crop(-.22,0,-.10,1,170,1200,true),crop(0,1,1,1.16,1200,190)];
+}
+async function readPhotoGameDetails(){
+  if(!ocrState.review)return false;const generation=++photoMatchupGeneration,button=$('photoReadGameBtn');photoGameReadBusy=true;button.disabled=true;$('photoMatchupStatus').textContent='Reading team labels and game date from the image…';let worker;
+  try{const crops=photoGameLabelCrops(),lib=await photoNameLibrary();if(generation!==photoMatchupGeneration)return false;worker=await lib.createWorker('eng',1);const text=[];for(let i=0;i<crops.length;i++){await worker.setParameters({tessedit_pageseg_mode:i===1?'7':'6',user_defined_dpi:'300'});const result=await worker.recognize(crops[i]);if(generation!==photoMatchupGeneration)return false;text.push(String(result.data?.text||''))}const details=parsePhotoMatchup(...text);
+    for(const [id,value]of [['photoTopTeam',details.top],['photoLeftTeam',details.left],['photoGameDate',details.date]]){const el=$(id);if(value&&el.dataset.photoSource!=='manual'){if(el.value!==value)$('photoNumbersConfirmed').checked=false;el.value=value;el.dataset.photoSource='detected'}}
+    $('photoTeamSuggestions').innerHTML=details.candidates.map(t=>'<option value="'+esc(t)+'"></option>').join('');$('photoMatchupStatus').textContent=details.top&&details.left?'Detected Top: '+details.top+' · Left: '+details.left+(details.date?' · '+details.date:'')+'. Check these before importing.':details.candidates.length?'Found '+details.candidates.join(' and ')+'. Choose Top and Left below.':'No clear team labels found. Enter Top and Left below, or choose the game later with Check Game.';return details;
+  }catch(err){if(generation===photoMatchupGeneration)$('photoMatchupStatus').textContent='Could not read the team labels. Enter Top and Left below, or use Check Game after importing.';return false}finally{if(worker)await worker.terminate();if(generation===photoMatchupGeneration){button.disabled=false;photoGameReadBusy=false}}
+}
+function wirePhotoMatchup(){for(const id of ['photoTopTeam','photoLeftTeam','photoGameDate'])$(id).addEventListener('input',()=>{$(id).dataset.photoSource='manual';$('photoNumbersConfirmed').checked=false});$('photoReadGameBtn').onclick=readPhotoGameDetails}
+
 function photoImportError(message,field){
   $('photoImportMessage').textContent=message;
   if(field)$(field).focus();
@@ -2280,10 +2309,11 @@ function photoImportError(message,field){
 async function importGridAsImages(){
   const app=$('ocrPanel').closest('.app');
   if(!ocrState.review||app.inert)return;
+  if(photoGameReadBusy){photoImportError('Finishing the team-label read. Check the game details below when it finishes.');return}
   const typed=photoTypedMode(),names=typed?photoTypedNames():null;
   if(typed&&ocrState.review.some((filled,i)=>filled&&!names[i])){photoImportError('Enter a name for every filled square, or choose Keep handwriting.');return}
   if(typed&&!$('photoNamesConfirmed').checked){photoImportError('Review the typed names and check Reviewed before importing.','photoNamesConfirmed');return}
-  const photoEventName=$('photoBoardName').value.trim(),photoMatchup=matchupState();
+  const photoEventName=$('photoBoardName').value.trim(),photoMatchup=photoImportMatchup(),photoGameDate=$('photoGameDate').value;
   const name=effectiveBoardName(photoEventName,photoMatchup),cost=$('photoBoardPrice').value.trim();
   if(!name){photoImportError('Enter an Event Name or both teams to import the photo.','photoBoardName');return}
   if(cost&&!/^(?:\d+(?:\.\d{1,2})?|\.\d{1,2})$/.test(cost)){
@@ -2343,7 +2373,7 @@ async function importGridAsImages(){
   try{
     resetCurrentBoard(true,false);
     board=next;if(originalNumbers){topNums=originalNumbers.top.slice();leftNums=originalNumbers.left.slice();preserveNumbers=true}
-    setMatchupState(photoMatchup);$('gameName').value=photoEventName;$('cost').value=String(cleanMoney(cost));
+    setMatchupState(photoMatchup);$('scoreGameDate').value=photoGameDate;$('gameName').value=photoEventName;$('cost').value=String(cleanMoney(cost));
     render();
     const saved=saveNamed(boardFull());
     writeAutoSave();
@@ -2595,7 +2625,7 @@ async function boot(){
   window.addEventListener('pagehide',()=>{flushMatchupEdit();if(autoSaveTimer)writeAutoSave()});
   await loadSavedCache();
   renderSavedList();
-  wireV4Controls();wirePhotoNumbers();
+  wireV4Controls();wirePhotoNumbers();wirePhotoMatchup();
   if(publicToken){render();startPlayerMode();return}
   wireOwnerControls();
   let restored=false;
