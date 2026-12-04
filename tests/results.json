@@ -1,6 +1,6 @@
 {
   "date": "2026-12-04",
-  "version": "MSA v1.10.2",
+  "version": "MSA v1.10.3",
   "environment": "Actual frontend + actual Apps Script code in JSDOM/native canvas/fake-indexeddb and in-memory Spreadsheet/Lock harness. Not production or physical device testing.",
   "passed": 69,
   "failed": 0,
