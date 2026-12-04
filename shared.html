@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Matt's Square App — MSA v1.10.0</title>
-<meta name="app-version" content="MSA v1.10.0">
+<title>Matt's Square App — MSA v1.10.1</title>
+<meta name="app-version" content="MSA v1.10.1">
 <link rel="icon" type="image/png" href="./msa-logo.png" />
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#071321">
 <link rel="apple-touch-icon" href="msa-logo.png">
 <style id="msa-v1-styles">
-/* MSA v1.10.0 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+/* MSA v1.10.1 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -584,7 +584,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const APP_VERSION='MSA v1.10.0';
+const APP_VERSION='MSA v1.10.1';
 const $=id=>document.getElementById(id);
 const STORE_KEY='square_up_saved_v6';
 const AUTO_KEY='square_up_auto_current_v6';
@@ -805,7 +805,7 @@ function updateControls(){
   $('playerPickGrid').classList.toggle('lockedPickGrid',locked);
 }
 function players(){const map=new Map();board.forEach(s=>{if(s.player){const p=map.get(s.player)||{name:s.player,color:s.color,count:0};p.count++;p.color=s.color;map.set(s.player,p)}});return[...map.values()].sort((a,b)=>a.name.localeCompare(b.name))}
-function normColor(c){return String(c||'').trim().toLowerCase()}
+function normColor(c){const color=String(c||'').trim().toLowerCase();return /^#[0-9a-f]{3}$/.test(color)?'#'+color.slice(1).split('').map(x=>x+x).join(''):color}
 function playerAssignedColor(name){const key=String(name||'').trim().toLowerCase();if(!key)return'';const hit=board.find(s=>s.player&&String(s.player).trim().toLowerCase()===key&&s.color);return hit?normColor(hit.color):''}
 function colorAssignedTo(color,exceptName=''){const c=normColor(color),except=String(exceptName||'').trim().toLowerCase();if(!c)return'';const hit=board.find(s=>s.player&&normColor(s.color)===c&&String(s.player).trim().toLowerCase()!==except);return hit?String(hit.player):''}
 function validateActivePlayerColor(showMessage=true){
@@ -1373,6 +1373,7 @@ function applyRemoteToScreen(remote){
   const keepImgs=board.map(c=>c.img);
   setState({...cur,board:merged.board,topNums:merged.topNums||cur.topNums,leftNums:merged.leftNums||cur.leftNums,locked:!!merged.locked},{keepControls:true,quiet:true});
   board.forEach((c,i)=>{if(c.imgRef&&!c.img&&keepImgs[i])c.img=keepImgs[i]});
+  const assigned=playerAssignedColor($('playerName').value);if(assigned)$('playerColor').value=assigned;
   render();status(merged.locked?'This board was completed on another device — showing the final board.':'Linked board synced • '+merged.board.filter(isClaimedCell).length+'/100 claimed');
   return true;
 }
@@ -1909,6 +1910,7 @@ function applyGuestBoard(state){
   if(!state||!Array.isArray(state.board)||state.board.length!==100)throw new Error('The shared board data was incomplete.');
   const before=JSON.stringify(serialBoard());
   setState(state,{keepControls:liveLoadedOnce,quiet:true});
+  const assigned=playerAssignedColor($('publicPlayerName').value);if(assigned)setPublicColor(assigned);
   liveLoadedOnce=true;markPending();
   return JSON.stringify(serialBoard())!==before;
 }

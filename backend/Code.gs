@@ -1,12 +1,12 @@
 /**
- * Matt's Square App — Live Google Backend v1.10.0
- * Compatible with MSA v1.10.0 and existing batch-claim clients.
+ * Matt's Square App — Live Google Backend v1.10.1
+ * Compatible with MSA v1.10.1 and existing batch-claim clients.
  *
  * Preserves the existing Boards, Picks, and Share_Links sheet structure.
  * Supports JSON POST, form POST, JSON reads, and JSONP public-board reads.
  */
-const APP_VERSION='MSA v1.10.0';
-const BACKEND_VERSION='1.10.0';
+const APP_VERSION='MSA v1.10.1';
+const BACKEND_VERSION='1.10.1';
 const PUBLIC_BOARD_URL='https://matts.acemybusiness.app/shared.html?board=';
 const FALLBACK_SPREADSHEET_ID=''; // Configure MASTER_SPREADSHEET_ID in Script Properties.
 const SHEETS={
@@ -22,7 +22,7 @@ function doGet(e){
     const action=String(p.action||'health');
     let payload;
     if(action==='health'||action==='ping'){
-      payload={ok:true,service:"Matt's Square App Live Backend",appVersion:APP_VERSION,version:BACKEND_VERSION,capabilities:['claimSquares','releaseSquares','uniqueNames','metadata']};
+      payload={ok:true,service:"Matt's Square App Live Backend",appVersion:APP_VERSION,version:BACKEND_VERSION,capabilities:['claimSquares','releaseSquares','uniqueNames','uniqueColors','metadata']};
     }else if(action==='board'){
       payload=getPublicBoardObject_(String(p.token||''));
     }else{
@@ -133,7 +133,7 @@ function saveBoardObject_(b){
       return {ok:true,board:boardResponse_(prior),boardId:b.boardId,unchanged:true,version:BACKEND_VERSION};
     }
     const previous=prior?safeParse_(prior[4],[]):[];
-    const board=b.board.map((c,i)=>mergeSavedCell_(previous[i],c,i));
+    const board=normalizeBoardColors_(b.board.map((c,i)=>mergeSavedCell_(previous[i],c,i)),previous);
     const now=new Date(),claimed=board.filter(isClaimed_).length,final=!!(b.locked||b.final);
     if(final&&claimed!==100)throw new Error('CANNOT_LOCK_INCOMPLETE_BOARD');
     const meta=Object.assign({},prior?safeParse_(prior[12],{}):{}, {gameDate:b.gameDate||'',shareCode:b.shareCode||'',topNums:validNumbers_(b.topNums),leftNums:validNumbers_(b.leftNums),locked:final,lockedAt:final?(b.lockedAt||now.toISOString()):null});
@@ -169,15 +169,14 @@ function claimSquaresObject_(b){
     setupMattSquareBackend();const sh=ss_().getSheetByName('Boards'),row=findBoardRow_(sh,token);
     if(!row)throw new Error('BOARD_NOT_FOUND');
     const v=sh.getRange(row,1,1,13).getValues()[0];if(isLockedValues_(v)||String(v[2]).toUpperCase()!=='OPEN')throw new Error('BOARD_NOT_OPEN');
-    const board=safeParse_(v[4],[]);if(board.length!==100)throw new Error('INVALID_BOARD');
+    const board=normalizeBoardColors_(safeParse_(v[4],[]));if(board.length!==100)throw new Error('INVALID_BOARD');
     const claimHash=b.claimKey?keyHash_(b.claimKey):'',conflicts=[],available=[];
     indexes.forEach(i=>{const c=board[i]||{};
       if(isClaimed_(c)){if(c.claimRequestId!==requestId||c.player!==name||(c._claimHash||'')!==claimHash)conflicts.push(i)}else available.push(i);
     });
     if(conflicts.length)return {ok:false,error:'SQUARE_ALREADY_CLAIMED',conflicts};
     const now=new Date();
-    const existing=board.find(c=>c&&String(c.player||'').trim().toLowerCase()===name.toLowerCase());
-    const color=existing&&existing.color||(/^#[0-9a-f]{6}$/i.test(String(b.playerColor))?b.playerColor:'#219a12');
+    const color=choosePlayerColor_(board,name,b.playerColor);
     available.forEach(i=>{board[i]={slot:i+1,player:name,color,time:now.toISOString(),claimRequestId:requestId,_claimHash:claimHash};appendPick_(v[0],i,name,color,requestId,now)});
     v[4]=JSON.stringify(board);v[8]=now;v[11]=board.filter(isClaimed_).length;
     sh.getRange(row,1,1,13).setValues([v]);
@@ -260,6 +259,34 @@ function deleteBoardObject_(b){
   }finally{
     lock.releaseLock();
   }
+}
+
+function canonicalColor_(value){
+  let color=String(value||'').trim().toLowerCase();
+  if(/^#[0-9a-f]{3}$/.test(color))color='#'+color.slice(1).split('').map(c=>c+c).join('');
+  return /^#[0-9a-f]{6}$/.test(color)?color:null;
+}
+function unusedPlayerColor_(used,requested){
+  const desired=canonicalColor_(requested)||'#219a12';if(!used.has(desired))return desired;
+  const palette=['#1d74d8','#e53935','#8e44ad','#f39c12','#008b8b','#d81b60','#607d8b','#6d4c41','#b0a000','#5e35b1','#00a8b5','#ef6c00','#0277bd','#7cb342','#c62828','#ad1457','#00695c','#3949ab','#c0ca33','#ff7043','#546e7a','#039be5','#8d6e63','#43a047','#fbc02d','#26a69a','#ab47bc','#7e57c2'];
+  for(const color of palette)if(!used.has(color))return color;
+  for(let i=1;i<=101;i++){const color='#'+((i*0x9e3779)&0xffffff).toString(16).padStart(6,'0');if(!used.has(color))return color}
+  throw new Error('PLAYER_COLORS_EXHAUSTED');
+}
+function choosePlayerColor_(board,name,requested){
+  const key=String(name||'').trim().toLowerCase();
+  const existing=board.find(c=>c&&String(c.player||'').trim().toLowerCase()===key);
+  if(existing)return canonicalColor_(existing.color)||'#219a12';
+  return unusedPlayerColor_(new Set(board.filter(c=>c&&c.player).map(c=>canonicalColor_(c.color)).filter(Boolean)),requested);
+}
+function normalizeBoardColors_(board,previous=[]){
+  const names=new Set(board.filter(c=>c&&c.player).map(c=>String(c.player).trim().toLowerCase()));
+  const assigned=new Map(),used=new Set();
+  for(const c of previous.concat(board)){
+    const key=String(c&&c.player||'').trim().toLowerCase();if(!key||!names.has(key)||assigned.has(key))continue;
+    const color=unusedPlayerColor_(used,c.color);assigned.set(key,color);used.add(color);
+  }
+  return board.map(c=>c&&c.player?Object.assign({},c,{color:assigned.get(String(c.player).trim().toLowerCase())}):c);
 }
 
 function boardResponse_(v){

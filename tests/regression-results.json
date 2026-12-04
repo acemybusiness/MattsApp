@@ -1,6 +1,6 @@
 {
   "date": "2026-12-04",
-  "source": "MSA v1.10.0",
+  "source": "MSA v1.10.1",
   "environment": "JSDOM DOM, native Skia canvas, fake-indexeddb, simulated backend. Not a real browser or production backend.",
   "passed": 78,
   "failed": 0,

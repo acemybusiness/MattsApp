@@ -1,8 +1,8 @@
 {
   "date": "2026-12-04",
-  "version": "MSA v1.10.0",
+  "version": "MSA v1.10.1",
   "environment": "Actual frontend + actual Apps Script code in JSDOM/native canvas/fake-indexeddb and in-memory Spreadsheet/Lock harness. Not production or physical device testing.",
-  "passed": 63,
+  "passed": 69,
   "failed": 0,
   "tests": [
     {
@@ -255,6 +255,30 @@
     },
     {
       "name": "Legacy completed metadata can be restored from a matching original board without changing picks",
+      "status": "PASS"
+    },
+    {
+      "name": "Backend advertises atomic unique-color enforcement",
+      "status": "PASS"
+    },
+    {
+      "name": "Different players requesting the same color receive different colors under the server lock",
+      "status": "PASS"
+    },
+    {
+      "name": "A returning player retains the same color across additional squares",
+      "status": "PASS"
+    },
+    {
+      "name": "Short and long hexadecimal aliases cannot assign the same visible color to different players",
+      "status": "PASS"
+    },
+    {
+      "name": "Owner uploads also enforce distinct colors and one shade per player",
+      "status": "PASS"
+    },
+    {
+      "name": "Shared view displays the color actually assigned by the server",
       "status": "PASS"
     }
   ]
