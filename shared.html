@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Matt's Square App — MSA v1.10.3</title>
-<meta name="app-version" content="MSA v1.10.3">
+<title>Matt's Square App — MSA v2.0.0</title>
+<meta name="app-version" content="MSA v2.0.0">
 <link rel="icon" type="image/png" href="./msa-logo.png" />
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#071321">
 <link rel="apple-touch-icon" href="msa-logo.png">
 <style id="msa-v1-styles">
-/* MSA v1.10.3 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+/* MSA v2.0.0 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -415,7 +415,7 @@ button:disabled{cursor:not-allowed;filter:saturate(.35);opacity:.62}
 .msaHero{overflow:visible!important}
 .msaLogo{display:block!important;object-fit:contain!important;max-width:100%!important;max-height:100%!important}
 @media(max-width:620px){.msaHero{grid-template-columns:104px minmax(0,1fr)!important;gap:10px!important;padding:10px 12px!important}.msaLogo{width:100px!important;height:100px!important;object-fit:contain!important}}
-.playerShareMode .footer.appSignature{display:none!important}
+.playerShareMode .footer.appSignature{display:block!important}
 .playerShareMode .app{padding-bottom:24px!important}
 .playerShareMode .publicPickPanel .pickRow{grid-template-columns:minmax(0,1fr) 142px auto!important;align-items:end!important}
 .publicWheelField{display:grid;gap:6px;justify-items:center}
@@ -584,7 +584,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const APP_VERSION='MSA v1.10.3';
+const APP_VERSION='MSA v2.0.0';
 const $=id=>document.getElementById(id);
 const STORE_KEY='square_up_saved_v6';
 const AUTO_KEY='square_up_auto_current_v6';
@@ -2214,8 +2214,8 @@ async function boot(){
   const v=$('appVersion');if(v)v.textContent=APP_VERSION;
   fetch(apiUrl({action:'health',_:Date.now()}),{cache:'no-store',redirect:'follow'}).then(r=>r.json()).then(j=>{
     const name=j&&j.ok&&j.version?j.version:(j&&(j.appVersion||j.version)?'old backend '+(j.appVersion||j.version):'backend ?');
-    if(v)v.textContent=APP_VERSION+' · '+name;
-  }).catch(()=>{if(v)v.textContent=APP_VERSION+' · backend unreachable'});
+    if(v){v.textContent=APP_VERSION;v.title='Online service: '+name;}
+  }).catch(()=>{if(v)v.title='Online service could not be reached'});
   document.title="Matt's Square App — "+APP_VERSION;
   // Flush the debounced auto-save when the app is backgrounded or closed.
   document.addEventListener('visibilitychange',()=>{if(document.hidden){if(autoSaveTimer)writeAutoSave()}else if(pollTimer||publicToken||activeSaved()){resetPolling()}});
