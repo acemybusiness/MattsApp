@@ -1,12 +1,12 @@
 /**
- * Matt's Square App — Live Google Backend v2.1.0
- * Compatible with MSA v2.1.0 and existing batch-claim clients.
+ * Matt's Square App — Live Google Backend v2.2.0
+ * Compatible with MSA v2.2.0 and existing batch-claim clients.
  *
  * Preserves the existing Boards, Picks, and Share_Links sheet structure.
  * Supports JSON POST, form POST, JSON reads, and JSONP public-board reads.
  */
-const APP_VERSION='MSA v2.1.0';
-const BACKEND_VERSION='2.1.0';
+const APP_VERSION='MSA v2.2.0';
+const BACKEND_VERSION='2.2.0';
 const PUBLIC_BOARD_URL='https://matts.acemybusiness.app/shared.html?board=';
 const FALLBACK_SPREADSHEET_ID=''; // Configure MASTER_SPREADSHEET_ID in Script Properties.
 const SHEETS={
@@ -130,9 +130,10 @@ function saveBoardObject_(b){
     if(prior&&isLockedValues_(prior)){
       const meta=safeParse_(prior[12],{}),oldBoard=safeParse_(prior[4],[]);
       const matches=oldBoard.length===100&&b.board.every((c,i)=>String(c&&c.player||'')===String(oldBoard[i]&&oldBoard[i].player||'')&&String(c&&c.imgRef||'')===String(oldBoard[i]&&oldBoard[i].imgRef||''));
-      if(matches&&validNumbers_(meta.topNums).length!==10&&validNumbers_(b.topNums).length===10&&validNumbers_(b.leftNums).length===10){
-        prior[12]=JSON.stringify(Object.assign({},meta,{topNums:validNumbers_(b.topNums),leftNums:validNumbers_(b.leftNums),gameDate:b.gameDate||'',shareCode:b.shareCode||'',locked:true,lockedAt:meta.lockedAt||b.lockedAt||null}));
-        sh.getRange(row,13).setValue(prior[12]);
+      if(matches){
+        const nextMeta=Object.assign({},meta,newerMatchup_(meta,b));
+        if(validNumbers_(meta.topNums).length!==10&&validNumbers_(b.topNums).length===10&&validNumbers_(b.leftNums).length===10)Object.assign(nextMeta,{topNums:validNumbers_(b.topNums),leftNums:validNumbers_(b.leftNums),gameDate:b.gameDate||'',shareCode:b.shareCode||'',locked:true,lockedAt:meta.lockedAt||b.lockedAt||null});
+        if(JSON.stringify(meta)!==JSON.stringify(nextMeta)){prior[12]=JSON.stringify(nextMeta);sh.getRange(row,13).setValue(prior[12]);}
       }
       return {ok:true,board:boardResponse_(prior),boardId:b.boardId,unchanged:true,version:BACKEND_VERSION};
     }
@@ -140,7 +141,8 @@ function saveBoardObject_(b){
     const board=normalizeBoardColors_(b.board.map((c,i)=>mergeSavedCell_(previous[i],c,i)),previous);
     const now=new Date(),claimed=board.filter(isClaimed_).length,final=!!(b.locked||b.final);
     if(final&&claimed!==100)throw new Error('CANNOT_LOCK_INCOMPLETE_BOARD');
-    const meta=Object.assign({},prior?safeParse_(prior[12],{}):{}, {gameDate:b.gameDate||'',shareCode:b.shareCode||'',topNums:validNumbers_(b.topNums),leftNums:validNumbers_(b.leftNums),locked:final,lockedAt:final?(b.lockedAt||now.toISOString()):null});
+    const previousMeta=prior?safeParse_(prior[12],{}):{};
+    const meta=Object.assign({},previousMeta,newerMatchup_(previousMeta,b), {gameDate:b.gameDate||'',shareCode:b.shareCode||'',topNums:validNumbers_(b.topNums),leftNums:validNumbers_(b.leftNums),locked:final,lockedAt:final?(b.lockedAt||now.toISOString()):null});
     if(final&&(meta.topNums.length!==10||meta.leftNums.length!==10))throw new Error('NUMBER_ROWS_REQUIRED');
     const path=String(b.publicPath||PUBLIC_BOARD_URL+encodeURIComponent(b.shareToken));
     const values=[String(b.boardId),name,final?'LOCKED':'OPEN',Math.max(0,Number(b.cost)||0),JSON.stringify(board),String(b.shareToken),path,prior?prior[7]:(b.createdAt||now),now,b.owner||'Matt',final,claimed,JSON.stringify(meta)];
@@ -295,7 +297,7 @@ function normalizeBoardColors_(board,previous=[]){
 
 function boardResponse_(v){
   const meta=safeParse_(v[12],{}),board=safeParse_(v[4],[]).map(c=>{const out=Object.assign({},c);delete out._claimHash;delete out._releasedHash;return out});
-  return {boardId:v[0],gameName:v[1],status:v[2],cost:v[3],board,shareToken:v[5],publicPath:v[6],final:!!v[10],locked:isLockedValues_(v),claimedCount:Number(v[11]||0),claimed:Number(v[11]||0),updated:v[8],gameDate:meta.gameDate||'',shareCode:meta.shareCode||'',topNums:validNumbers_(meta.topNums),leftNums:validNumbers_(meta.leftNums),lockedAt:meta.lockedAt||null};
+  return {boardId:v[0],gameName:v[1],status:v[2],cost:v[3],board,shareToken:v[5],publicPath:v[6],final:!!v[10],locked:isLockedValues_(v),claimedCount:Number(v[11]||0),claimed:Number(v[11]||0),updated:v[8],teamA:meta.teamA||'',teamB:meta.teamB||'',teamAEdge:meta.teamAEdge==='left'?'left':'top',matchupUpdated:meta.matchupUpdated||'',gameDate:meta.gameDate||'',shareCode:meta.shareCode||'',topNums:validNumbers_(meta.topNums),leftNums:validNumbers_(meta.leftNums),lockedAt:meta.lockedAt||null};
 }
 function boardNameKey_(name){return String(name||'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ')}
 function isClaimed_(c){return !!(c&&(c.player||c.img||c.imgRef))}
@@ -414,4 +416,12 @@ function savePhotoTilesObject_(b){
     if(next.length)sh.getRange(sh.getLastRow()+1,1,next.length,4).setValues(next);
     return {ok:true,saved:next.length,refs:Array.from(seen)};
   }finally{lock.releaseLock()}
+}
+
+function newerMatchup_(prior,incoming){
+  if(!Object.prototype.hasOwnProperty.call(incoming,'teamA')&&!Object.prototype.hasOwnProperty.call(incoming,'teamB'))return {};
+  const before=new Date(prior.matchupUpdated||0).getTime()||0,after=new Date(incoming.matchupUpdated||0).getTime()||0;
+  if(before>after)return {};
+  const clean=value=>String(value||'').replace(/\s+/g,' ').trim().slice(0,48);
+  return {teamA:clean(incoming.teamA),teamB:clean(incoming.teamB),teamAEdge:incoming.teamAEdge==='left'?'left':'top',matchupUpdated:incoming.matchupUpdated||''};
 }

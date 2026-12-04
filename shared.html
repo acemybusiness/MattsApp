@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Matt's Square App — MSA v2.1.1</title>
-<meta name="app-version" content="MSA v2.1.1">
+<title>Matt's Square App — MSA v2.2.0</title>
+<meta name="app-version" content="MSA v2.2.0">
 <link rel="icon" type="image/png" href="./msa-logo.png" />
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#071321">
 <link rel="apple-touch-icon" href="msa-logo.png">
 <style id="msa-v1-styles">
-/* MSA v2.1.1 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+/* MSA v2.2.0 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -504,6 +504,12 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
 .photoNameItem{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;align-items:center}
 .photoNameTile{height:72px;background-image:var(--photo-preview);background-size:1000% 1000%;color:#fff;text-shadow:0 1px 3px #000;font-size:11px}
 .photoNameItem input{width:100%;min-width:0;padding:10px;font-size:16px}.needsPhotoNameReview{border:2px solid #e7a52b!important}
+#matchupSetup{margin-top:10px}#matchupSetup label{display:block;font-weight:800;margin:6px 0}
+.matchupInputs{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:8px;align-items:center}.matchupInputs input{width:100%;min-width:0;font-size:18px!important;padding:10px!important}.matchupInputs strong{text-align:center;color:#ffe08b}
+#teamAEdge{width:100%;padding:10px;font-size:15px;background:#071321;color:#ffe49a;border:1px solid #b5a05a;border-radius:10px}#teamAssignment{margin-top:7px}
+.matchupBoardFrame{width:100%;min-width:0}.boardAxisLabel{display:none;color:#ffe08b;font-weight:900;text-align:center;overflow-wrap:anywhere}
+.matchupBoardFrame.hasTeamLabels{display:grid;grid-template-columns:28px minmax(0,1fr);grid-template-rows:auto auto;gap:4px}.hasTeamLabels .topTeam{display:block;grid-column:2;grid-row:1;padding-left:9.09%;font-size:clamp(18px,4vw,32px)}.hasTeamLabels .leftTeam{display:flex;align-items:center;justify-content:center;grid-column:1;grid-row:2;writing-mode:vertical-rl;transform:rotate(180deg);font-size:clamp(16px,3.6vw,28px)}.hasTeamLabels>.boardShell{grid-column:2;grid-row:2;min-width:0;width:100%}
+.playerShareMode #matchupSetup{display:none}
 </style>
 </head>
 <body>
@@ -518,7 +524,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
   <main class="layout">
     <aside class="left"></aside>
     <section class="boardWrap">
-      <section class="panel boardMetaPanel"><div class="boardMeta"><div class="field"><label>Game Name</label><input id="gameName" value="" placeholder="Game Name"></div><input id="gameDate" type="hidden" value=""><div class="field"><label>Sq ($)</label><input id="cost" type="number" min="0" step="1" value="5"></div></div></section>
+      <section class="panel boardMetaPanel"><div class="boardMeta"><div class="field"><label>Game Name</label><input id="gameName" value="" placeholder="Game Name"></div><input id="gameDate" type="hidden" value=""><div class="field"><label>Sq ($)</label><input id="cost" type="number" min="0" step="1" value="5"></div></div><div id="matchupSetup"><label>Game Matchup</label><div class="matchupInputs"><input id="teamA" aria-label="First team" placeholder="First team" maxlength="48"><strong>vs</strong><input id="teamB" aria-label="Second team" placeholder="Second team" maxlength="48"></div><label for="teamAEdge">First team’s numbers go on</label><select id="teamAEdge"><option value="top">Top (columns) — second team on left</option><option value="left">Left (rows) — second team on top</option></select><div id="teamAssignment" class="tiny" role="status"></div></div></section>
       <section id="ocrPanel" class="panel ocrPanel collapsed"><div class="panelHead"><h3>Import Board Photo</h3><button id="toggleOcrPanel" class="secondary miniTopBtn" type="button">Open</button></div><div class="ocrBody"><div class="field"><label>Upload Board Image</label><label class="filePickBtn" for="ocrFile">📁 Choose Photo from Phone</label><input id="ocrFile" class="visuallyHiddenFile" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif"></div><div class="field"><label>Or Take Snapshot</label><button id="ocrCameraBtn" class="secondary full" type="button">📷 Take Snapshot</button><input id="ocrCameraFile" type="file" accept="image/*" capture="environment" style="display:none"></div>
 <canvas id="ocrStageCanvas" class="ocrCanvas" width="700" height="700"></canvas>
 <button id="ocrScanBtn" class="full" type="button" disabled>Review Filled and Open Squares</button>
@@ -567,7 +573,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
         <div id="playerPickGrid" class="playerPickGrid combinedPickGrid"></div>
       </section>
       <section class="panel boardControlPanel"><div class="boardControlRow controlFour"><button id="selectToggle" class="secondary">Select</button><button id="actionToggle" class="blueAction">Add</button><button id="undoBtn" class="gold">Undo</button><button id="doneBtn" class="good saveNearBoard">Save</button></div></section>
-      <div class="boardShell"><div id="board" class="boardGrid"></div></div>
+      <div id="matchupBoardFrame" class="matchupBoardFrame"><div id="boardTopTeam" class="boardAxisLabel topTeam" aria-label="Team for top numbers"></div><div id="boardLeftTeam" class="boardAxisLabel leftTeam" aria-label="Team for left numbers"></div><div class="boardShell"><div id="board" class="boardGrid"></div></div></div>
       <div id="status" class="status" aria-hidden="true"></div>
       <section class="panel savedInlinePanel"><h3>Saved Boards</h3><div id="savedList" class="savedInlineList"></div></section>
     </section>
@@ -591,7 +597,7 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const APP_VERSION='MSA v2.1.1';
+const APP_VERSION='MSA v2.2.0';
 const $=id=>document.getElementById(id);
 const STORE_KEY='square_up_saved_v6';
 const AUTO_KEY='square_up_auto_current_v6';
@@ -833,7 +839,27 @@ function renderPlayers(){
   const active=getActive().name;
   $('playerPickGrid').innerHTML=players().map(p=>`<button type="button" class="playerPickBtn ${p.name===active?'active':''}" data-name="${esc(p.name)}" data-color="${esc(p.color)}"><i style="background:${esc(p.color)}"></i><span class="nm">${esc(p.name)}</span><span class="ct">${p.count}</span></button>`).join('');
 }
+let matchupUpdated='',matchupSaveTimer=0;
+function cleanTeamName(name){return String(name||'').replace(/\s+/g,' ').trim().slice(0,48)}
+function matchupState(){return{teamA:cleanTeamName($('teamA').value),teamB:cleanTeamName($('teamB').value),teamAEdge:$('teamAEdge').value==='left'?'left':'top',matchupUpdated}}
+function matchupAxes(state){const s=state||matchupState();return s.teamAEdge==='left'?{top:cleanTeamName(s.teamB),left:cleanTeamName(s.teamA)}:{top:cleanTeamName(s.teamA),left:cleanTeamName(s.teamB)}}
+function setMatchupState(state){const s=state||{};$('teamA').value=cleanTeamName(s.teamA);$('teamB').value=cleanTeamName(s.teamB);$('teamAEdge').value=s.teamAEdge==='left'?'left':'top';matchupUpdated=String(s.matchupUpdated||'');renderMatchup()}
+function newerMatchup(local,remote){const r=remote||{},l=local||{};return tms(r.matchupUpdated)>tms(l.matchupUpdated)||(!l.teamA&&!l.teamB&&(r.teamA||r.teamB))?{teamA:r.teamA||'',teamB:r.teamB||'',teamAEdge:r.teamAEdge==='left'?'left':'top',matchupUpdated:r.matchupUpdated||''}:{teamA:l.teamA||'',teamB:l.teamB||'',teamAEdge:l.teamAEdge==='left'?'left':'top',matchupUpdated:l.matchupUpdated||''}}
+function renderMatchup(){
+  const axes=matchupAxes();$('boardTopTeam').textContent=axes.top;$('boardLeftTeam').textContent=axes.left;
+  $('matchupBoardFrame').classList.toggle('hasTeamLabels',!!(axes.top||axes.left));
+  $('teamAssignment').textContent=(axes.top?'Top numbers: '+axes.top:'Choose the team for the top numbers')+' · '+(axes.left?'Left numbers: '+axes.left:'Choose the team for the left numbers');
+  ['teamA','teamB','teamAEdge'].forEach(id=>$(id).disabled=!!publicToken);
+}
+function flushMatchupEdit(){if(!matchupSaveTimer)return;clearTimeout(matchupSaveTimer);matchupSaveTimer=0;if(activeSaved())persistManualSave(activeBoardLocked||boardFull())}
+function saveMatchupEdit(){
+  if(publicToken)return;matchupUpdated=new Date().toISOString();renderMatchup();autoSaveCurrent();
+  clearTimeout(matchupSaveTimer);const id=activeBoardId;
+  matchupSaveTimer=setTimeout(()=>{matchupSaveTimer=0;if(activeBoardId!==id||!activeSaved())return;persistManualSave(activeBoardLocked||boardFull())},900);
+}
+
 function render(){
+  renderMatchup();
   ensureNumbers();clearNumbersIfNeeded();updateActiveBadge();updateControls();renderColorWheel();
   const full=boardFull();
   let html='<div class="corner boardLogoCorner"><img src="'+LOGO_URL+'" alt="MSA logo"></div>';
@@ -885,10 +911,11 @@ function randomFill(){
 
 /* ---------- 5. State ---------- */
 function serialBoard(){return board.map((x,i)=>{const c={slot:i+1,player:x.player||null,color:x.color||null,imgRef:x.imgRef||null,time:x.time||null};if(x.cleared&&!c.player&&!c.imgRef){c.cleared=true;c.clearedPlayer=x.clearedPlayer||null}return c})}
-function getState(){return{board:serialBoard(),topNums,leftNums,locked:activeBoardLocked,gameName:$('gameName').value,gameDate:$('gameDate').value||'',cost:String(cleanMoney($('cost').value)),playerName:$('playerName').value,playerColor:$('playerColor').value,boardId:activeBoardId,shareToken:activeShareToken,updated:new Date().toISOString(),numbersPopulated:boardFull()}}
+function getState(){return{...matchupState(),board:serialBoard(),topNums,leftNums,locked:activeBoardLocked,gameName:$('gameName').value,gameDate:$('gameDate').value||'',cost:String(cleanMoney($('cost').value)),playerName:$('playerName').value,playerColor:$('playerColor').value,boardId:activeBoardId,shareToken:activeShareToken,updated:new Date().toISOString(),numbersPopulated:boardFull()}}
 // opts.keepControls: keep what the person is typing/selecting (used by background sync).
 function setState(s,opts={}){
   s=s||{};
+  setMatchupState(s);
   if(Array.isArray(s.board)&&s.board.length===100)board=s.board.map(sanitizeCell);
   topNums=safeNums(s.topNums);leftNums=safeNums(s.leftNums);
   activeBoardId=String(s.boardId||s.id||'');activeShareToken=String(s.shareToken||publicToken||'');activeBoardLocked=!!(s.locked||s.final);
@@ -1236,7 +1263,11 @@ async function cloudSaveNow(saved){
       catch(err){if(!err||!err.fromBackend)throw err} // backend says "no such board yet" → first upload
       if(remote){
         // Another device already finished (locked) this board first → its result is final; don't overwrite it.
-        if(remoteLockWins(saved,remote)){adoptLockedRemote(saved,remote);return true}
+        if(remoteLockWins(saved,remote)){
+          const labels=newerMatchup(saved,remote);
+          if(tms(labels.matchupUpdated)>tms(remote.matchupUpdated)){toPush={...saved,...remote,...labels};adoptLockedRemote(saved,toPush)}
+          else{adoptLockedRemote(saved,remote);return true}
+        }
         if(!isLockedRecord(saved)){
           toPush=mergeLinkedRemote(saved,remote);
           if(JSON.stringify(toPush.board)!==JSON.stringify(saved.board)){
@@ -1320,6 +1351,7 @@ function onSavedAction(e){
 }
 // Load: refresh from the live board first (picks made by others), then open it.
 async function loadState(id){
+  flushMatchupEdit();
   flushAutoSync();
   const local=findSaved(id);if(!local)return false;
   if(local.viewerCopy){location.assign(liveShareUrl(local));return true}
@@ -1392,17 +1424,17 @@ function remoteLockWins(local,remote){
 }
 function lockedRemoteState(local,remote){
   const lb=Array.isArray(local.board)?local.board:[];
-  return{...local,board:remote.board.map((c,i)=>{const r=sanitizeCell(c,i),l=lb[i];return(l&&l.imgRef&&l.imgRef===r.imgRef)?l:r}),
+  return{...local,...newerMatchup(local,remote),board:remote.board.map((c,i)=>{const r=sanitizeCell(c,i),l=lb[i];return(l&&l.imgRef&&l.imgRef===r.imgRef)?l:r}),
     topNums:safeNums(remote.topNums),leftNums:safeNums(remote.leftNums),locked:true,final:!!(remote.final||remote.locked),
     lockedAt:remote.lockedAt||null,title:remote.title||local.title,claimed:remote.board.filter(isClaimedCell).length};
 }
 function adoptLockedRemote(local,remote){
   const st=lockedRemoteState(local,remote);
   replaceSavedRecord(st);
-  if(isActiveRecord(st)){const keep=board.map(c=>c.img);setState({...getState(),board:st.board,topNums:st.topNums,leftNums:st.leftNums,locked:true},{keepControls:true,quiet:true});board.forEach((c,i)=>{if(c.imgRef&&!c.img&&keep[i])c.img=keep[i]});render();status('This board was completed on another device — showing the final board.')}
+  if(isActiveRecord(st)){const keep=board.map(c=>c.img);setState({...getState(),...newerMatchup(getState(),st),board:st.board,topNums:st.topNums,leftNums:st.leftNums,locked:true},{keepControls:true,quiet:true});board.forEach((c,i)=>{if(c.imgRef&&!c.img&&keep[i])c.img=keep[i]});render();status('This board was completed on another device — showing the final board.')}
 }
 function mergeLinkedRemote(localState,remoteState){
-  const out={...localState};
+  const out={...localState,...newerMatchup(localState,remoteState)};
   out.shareToken=localState.shareToken||remoteState.shareToken;out.shareCode=localState.shareCode||remoteState.shareCode;
   if(isLockedRecord(localState))return out;
   if(remoteLockWins(localState,remoteState))return lockedRemoteState(localState,remoteState);
@@ -1476,7 +1508,7 @@ async function linkBoardFromInput(){
   if(getSaved().some(s=>String(s.id)===id||String(s.boardId)===id))id=id+'-'+token.slice(0,4);
   const cells=remote.board.length===100?remote.board.map(sanitizeCell):emptyBoard();
   const name=String(remote.gameName||remote.title||'Linked board').replace(/\s+—\s+Completed$/i,'');
-  const rec={board:cells.map((c,i)=>{const o={slot:i+1,player:c.player,color:c.color,imgRef:c.imgRef,time:c.time};if(c.cleared){o.cleared=true;o.clearedPlayer=c.clearedPlayer}return o}),
+  const rec={...newerMatchup({},remote),board:cells.map((c,i)=>{const o={slot:i+1,player:c.player,color:c.color,imgRef:c.imgRef,time:c.time};if(c.cleared){o.cleared=true;o.clearedPlayer=c.clearedPlayer}return o}),
     topNums:safeNums(remote.topNums),leftNums:safeNums(remote.leftNums),gameName:name,gameDate:String(remote.gameDate||''),cost:remote.cost??0,
     playerName:'',playerColor:'#219a12',shareToken:token,shareCode:String(remote.shareCode||''),id,boardId:id,
     title:String(remote.title||name),locked:isLockedRecord(remote),final:!!remote.final,lockedAt:remote.lockedAt||null,
@@ -1526,9 +1558,10 @@ async function exportPNG(action='download',saved=null){
     if(cell.imgRef&&!cell.img)throw new Error('A photo square is missing on this device. Open this board on the device where the photo was imported.');
     if(cell.img)exportImages.set(cell.img,await loadImage(cell.img));
   }));
-  const c=$('exportCanvas'),ctx=c.getContext('2d'),size=1500,margin=70,header=230,footer=110,grid=size-margin*2;
+  const axes=matchupAxes(snapshot),hasTeams=!!(axes.top||axes.left),teamBand=hasTeams?70:0;
+  const c=$('exportCanvas'),ctx=c.getContext('2d'),size=1500,margin=70,header=230,footer=110,grid=size-margin*2-teamBand;
   const unit=grid/11;
-  c.width=size;c.height=header+grid+footer;
+  c.width=size;c.height=header+teamBand+grid+footer;
 
   const bg=ctx.createLinearGradient(0,0,0,c.height);
   bg.addColorStop(0,'#03070d');bg.addColorStop(.42,'#071525');bg.addColorStop(1,'#020305');
@@ -1561,7 +1594,8 @@ async function exportPNG(action='download',saved=null){
   ctx.fillStyle='#f6fbff';ctx.font='bold 24px Arial';
   ctx.fillText(`Cost Per Square: $${cost.toLocaleString()}   •   Claimed: ${claimed}/100   •   Remaining: ${100-claimed}   •   Total Pot: $${total}`,size/2+35,162);
 
-  const full=exportBoard.length===100&&exportBoard.every(isClaimedCell),x0=margin,y0=header;
+  const full=exportBoard.length===100&&exportBoard.every(isClaimedCell),x0=margin+teamBand,y0=header+teamBand;
+  if(hasTeams){ctx.fillStyle='#ffe08b';ctx.textAlign='center';if(axes.top)fit(ctx,axes.top,x0+unit+(grid-unit)/2,y0-22,grid-unit-20,40);if(axes.left){ctx.save();ctx.translate(margin+24,y0+unit+(grid-unit)/2);ctx.rotate(-Math.PI/2);fit(ctx,axes.left,0,0,grid-unit-20,40);ctx.restore()}}
   for(let r=0;r<11;r++){
     for(let col=0;col<11;col++){
       const x=x0+col*unit,y=y0+r*unit;
@@ -1655,6 +1689,7 @@ function round(ctx,x,y,w,h,r,fill){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x
 /* ---------- 14. New board ---------- */
 function releaseBoardImageUrls(){board.forEach(c=>{if(c.imgRef&&blobUrlCache.has(c.imgRef)){try{URL.revokeObjectURL(blobUrlCache.get(c.imgRef))}catch(e){}blobUrlCache.delete(c.imgRef)}})}
 function resetCurrentBoard(preserveSettings=true,clearOcr=true){
+  clearTimeout(matchupSaveTimer);matchupSaveTimer=0;setMatchupState({});
   releaseBoardImageUrls();
   board=emptyBoard();topNums=[];leftNums=[];activeBoardId='';activeShareToken='';activeBoardLocked=false;
   selectionOn=false;dragging=false;undoStack=[];lastRemoteStamp='';
@@ -1663,6 +1698,7 @@ function resetCurrentBoard(preserveSettings=true,clearOcr=true){
   render();status('New blank board ready.');
 }
 function startNewBoard(){
+  flushMatchupEdit();
   flushAutoSync();
   const currentSaved=activeBoardId&&getSaved().some(x=>String(x.boardId||x.id||'')===String(activeBoardId));
   if(!(activeBoardLocked&&currentSaved)&&boardHasContent()){
@@ -2319,6 +2355,7 @@ function wireOwnerControls(){
     showPhotoSquareCounts();
   });
   const st=$('ocrStageCanvas');st.addEventListener('pointerdown',beginOcrCornerDrag,{passive:false});st.addEventListener('pointermove',moveOcrCornerDrag,{passive:false});['pointerup','pointercancel','pointerleave'].forEach(t=>st.addEventListener(t,endOcrCornerDrag));
+  ['teamA','teamB'].forEach(id=>$(id).addEventListener('input',saveMatchupEdit));$('teamAEdge').addEventListener('change',saveMatchupEdit);
   ['gameName','gameDate','cost','playerName','playerColor'].forEach(id=>$(id).addEventListener('input',()=>{
     if(activeBoardLocked)return;
     if(id==='playerName'){const ex=playerAssignedColor($('playerName').value);if(ex)$('playerColor').value=ex}
@@ -2337,7 +2374,7 @@ async function boot(){
   document.title="Matt's Square App — "+APP_VERSION;
   // Flush the debounced auto-save when the app is backgrounded or closed.
   document.addEventListener('visibilitychange',()=>{if(document.hidden){if(autoSaveTimer)writeAutoSave()}else if(pollTimer||publicToken||activeSaved()){resetPolling()}});
-  window.addEventListener('pagehide',()=>{if(autoSaveTimer)writeAutoSave()});
+  window.addEventListener('pagehide',()=>{flushMatchupEdit();if(autoSaveTimer)writeAutoSave()});
   await loadSavedCache();
   renderSavedList();
   if(publicToken){render();startPlayerMode();return}
