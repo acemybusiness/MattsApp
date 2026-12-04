@@ -18,7 +18,11 @@ A shared square previously failed with `UNKNOWN_ACTION` because the app submitte
 
 141 automated assertions passed: 63 frontend/backend integration and algorithm checks plus 78 regressions. The integration suite executes the actual frontend and actual Apps Script functions together using JSDOM, native canvas, fake-indexeddb and an in-memory Spreadsheet/Lock harness. It covers plural claims, retries after lost responses, secure Undo ownership, stale uploads, duplicate-name rejection, random-placement optimization, shared-board saving, exports, full/partial photo import and the previous feature set.
 
-These are not physical Android, production concurrency, native share-sheet, camera-permission or service-worker-install tests. The current production site was not changed. Full photo imports still do not read original number headers, and photo bytes remain device-local with shared camera placeholders. These previously identified limitations are outside this change.
+Live deployment was completed on December 4, 2026: the existing Google backend endpoint was updated to deployment Version 7, its health response reports MSA v1.10.0 and the matching capabilities, and the public website loads MSA v1.10.0.
+
+Live browser checks on a clearly named $0 diagnostic board verified automatic single-tap saving, a 10-pick batch occupying 10 different rows and columns, Undo of that batch, synchronization to the owner view, Save Board, saved-board reopening, case/whitespace duplicate-name rejection, and PNG download. Existing game boards were not used for these mutations.
+
+Physical Android, production concurrency, native share-sheet, camera-permission and installed-PWA/offline-startup checks remain unverified. Full photo imports still do not read original number headers, and photo bytes remain device-local with shared camera placeholders. These previously identified limitations are outside this change.
 
 ## Deploy in this order
 
