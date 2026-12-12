@@ -11,6 +11,10 @@ The candidate brings selected features from Pick A Square 1.8.6 into Matt’s ex
 | Guest pick alerts and paid marks | 1.8.6 | In-app guest alerts, duplicate alert suppression, and private local payment storage verified | Mark one square paid, restart the app on the same phone, and check that the mark stays private |
 | Find Matchups and PNG | 1.8.6 | Verified date and league filtering, team placement, and PNG export in the sandbox | Choose a live matchup and read both board sizes’ exports on a phone |
 
+## Phone preview feedback
+
+Sam reported that the updated phone preview looked good and worked correctly after the Game Date overlap and idle Check Game copy were fixed. The preview uses separate test storage. It does not exercise Matt’s existing Apps Script deployment, and individual phone test results were not reported.
+
 ## Release order
 
 1. Set up a separate Apps Script test deployment backed by a disposable Sheet. Set its `MASTER_SPREADSHEET_ID` to that Sheet. Run the phone checks against this deployment using synthetic records.
