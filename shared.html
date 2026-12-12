@@ -3969,7 +3969,7 @@ async function drainGuestOutbox(){
         const verified=action.kind==='undo'?await releaseGuestPick(action):await saveGuestPick(action);if(verified===false)allVerified=false;guestSending=null;
         guestOutbox.shift();rememberGuest();markPending();
       }
-      hint(allVerified?'Saved ✓ Thank you for your pick. You can now exit the board.':'Some squares were taken first and did not save. Choose other open squares.');
+      hint(allVerified?'Saved ✓ You may now close this board.':'Some squares were taken first and did not save. Choose other open squares.');
       return true;
     }catch(err){
       const message=/UNKNOWN_ACTION/i.test(err.message)?'This board needs its updated save service. Your unsaved picks are kept here.':err.message;
