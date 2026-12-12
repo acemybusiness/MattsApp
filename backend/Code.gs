@@ -218,7 +218,7 @@ function releaseSquaresObject_(b){
     if(indexes.some(i=>i>=board.length))throw new Error('SQUARE_OUTSIDE_BOARD');
     if(indexes.some(i=>{const c=board[i]||{};return !(c.cleared&&c.releasedClaimRequestId===claimId&&c._releasedHash===hash)&&!(c.player===name&&c.claimRequestId===claimId&&c._claimHash===hash)}))throw new Error('UNDO_CONFLICT');
     const now=new Date();indexes.forEach(i=>{board[i]={slot:i+1,player:null,color:null,imgRef:null,time:now.toISOString(),cleared:true,clearedPlayer:name,releasedClaimRequestId:claimId,_releasedHash:hash}});
-    const meta=safeParse_(v[12],{});meta.topNums=[];meta.leftNums=[];meta.locked=false;
+    const meta=safeParse_(v[12],{});meta.locked=false;
     v[4]=JSON.stringify(board);v[8]=now;v[11]=board.filter(isClaimed_).length;v[12]=JSON.stringify(meta);sh.getRange(row,1,1,13).setValues([v]);
     const picks=ss_().getSheetByName('Picks');if(picks.getLastRow()>1){const rows=picks.getRange(2,1,picks.getLastRow()-1,10).getValues();let changed=false;rows.forEach(r=>{if(String(r[1])===String(v[0])&&String(r[8])===claimId&&indexes.includes(Number(r[2]))){r[9]='NO';changed=true}});if(changed)picks.getRange(2,1,rows.length,10).setValues(rows)}
     if(typeof SpreadsheetApp.flush==='function')SpreadsheetApp.flush();

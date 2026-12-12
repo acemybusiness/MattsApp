@@ -24,6 +24,17 @@ async function run(){
     assert.equal(server.get({action:'board',token}).board.locked,true);
   }
 
+  const existingDigits=[1,4,2,7,9,8,6,5,0,3];
+  const imported={boardId:'numbered-25',shareToken:'numbered-25',gameName:'Numbered 25',board:Array.from({length:25},(_,i)=>({slot:i+1})),topNums:existingDigits,leftNums:existingDigits};
+  assert.equal(server.post({action:'saveBoard',board:imported}).ok,true);
+  const pick={action:'claimSquares',token:imported.shareToken,squareIndexes:[6],playerName:'Guest',requestId:'reversible',claimKey:'fixture-undo'};
+  assert.equal(server.post(pick).ok,true);
+  const undone=server.post({...pick,action:'releaseSquares',claimRequestId:pick.requestId});
+  assert.equal(undone.ok,true);
+  assert.equal(undone.board.claimedCount,0);
+  assert.deepEqual(undone.board.topNums,existingDigits);
+  assert.deepEqual(undone.board.leftNums,existingDigits);
+
   const {e,w}=await setup();
   assert.equal(e("boardTokenFromUrl(new URL('https://matts.acemybusiness.app/shared.html?board=legacy-token'))"),'legacy-token');
   assert.equal(e("boardTokenFromUrl(new URL(liveShareUrl({shareToken:makeShareToken()}))).startsWith('matts-square_')"),true);
@@ -41,14 +52,50 @@ async function run(){
   assert.notEqual(e('activeBoardId'),original);
   assert.equal(e('activeSaved().gameName'),'Bears vs Packers');
   assert.equal(e('paymentRecords(paymentKey())[4]'),undefined);
+  const local=e('activeSaved()');
+  const remote=structuredClone(local);
+  remote.board[24]={slot:25,player:'Guest',time:'2026-12-13T18:00:00.000Z',claimRequestId:'new-pick'};
+  w.parityLocal=local;w.parityRemote=remote;
+  assert.equal(e('notifyGuestPicks(parityLocal,parityRemote)'),true);
+  assert.match(e("$('toast').textContent"),/Guest filled 1 square/);
+  assert.equal(e('notifyGuestPicks(parityRemote,parityRemote)'),false);
+  assert.equal(await e('exportPNG()'),true);
   importCheck(e,w);
-  console.log('Feature parity passed for both sizes, legacy links, payment privacy, copied layouts, and photo review');
+  await checkMatchups(e,w);
+  console.log('Feature parity passed for both sizes, legacy links, payment privacy, copied layouts, numbered-board Undo, photo review, and matchup selection');
 }
 
 function importCheck(e,w){
   e("ocrState.width=5;ocrState.review=Array(25).fill(true);ocrState.review[0]=false;showPhotoSquareCounts()");
   assert.equal(w.document.getElementById('ocrImportImagesBtn').textContent,'Import & Save Open Board');
   assert.match(w.document.getElementById('photoReviewSummary').textContent,/24 filled · 1 open/);
+}
+
+async function checkMatchups(e,w){
+  const dialog=w.document.getElementById('scheduleDialog');
+  dialog.showModal=()=>dialog.setAttribute('open','');
+  dialog.close=()=>{dialog.removeAttribute('open');dialog.dispatchEvent(new w.Event('close'));};
+  const footballFixture={date:'2026-12-13T18:00:00Z',competitions:[{competitors:[
+    {homeAway:'home',team:{displayName:'Chicago Bears',abbreviation:'CHI'}},
+    {homeAway:'away',team:{displayName:'Green Bay Packers',abbreviation:'GB'}}
+  ]}]};
+  const originalFetch=w.fetch;
+  w.fetch=async(url,...args)=>{
+    const parsed=new URL(url);
+    if(parsed.hostname!=='site.api.espn.com')return originalFetch(url,...args);
+    assert.equal(parsed.searchParams.get('dates'),'20261213');
+    if(parsed.pathname.includes('college-football'))return {ok:false};
+    return {ok:true,json:async()=>({events:[footballFixture,{...footballFixture,date:'2026-12-14T08:00:00Z'}]})};
+  };
+  e("startNewBoard(25);$('gameDate').value='2026-12-13';$('findMatchupsBtn').click()");
+  await new Promise(setImmediate);
+  assert.equal(e("$('scheduleLeague').value"),'');
+  assert.equal(e("$('scheduleGame').options.length"),1);
+  assert.equal(e("$('scheduleGame').options[0].text"),'CHI vs GB · 12/13 · 1:00 PM ET');
+  assert.match(e("$('scheduleStatus').textContent"),/Some league schedules/);
+  e("$('scheduleTopTeam').value='1';$('scheduleApplyBtn').click()");
+  assert.equal(e("$('teamA').value"),'Green Bay Packers');
+  assert.equal(e("$('teamB').value"),'Chicago Bears');
 }
 
 run().catch(error=>{console.error(error);process.exitCode=1}).finally(()=>contexts.forEach(d=>d.window.close()));
