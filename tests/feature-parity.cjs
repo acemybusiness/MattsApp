@@ -17,7 +17,7 @@ async function run(){
     assert.equal(final.board.locked,true);
     assert.equal(final.board.claimedCount,size);
     assert.deepEqual(final.board.topNums.toSorted(),digits.toSorted());
-    if(size===100)assert.deepEqual(final.board.topNums,digits);
+
     const retry=server.post(pick);
     assert.equal(retry.repeated,true);
     assert.deepEqual(retry.board.topNums,final.board.topNums);
@@ -32,8 +32,14 @@ async function run(){
   const undone=server.post({...pick,action:'releaseSquares',claimRequestId:pick.requestId});
   assert.equal(undone.ok,true);
   assert.equal(undone.board.claimedCount,0);
-  assert.deepEqual(undone.board.topNums,existingDigits);
-  assert.deepEqual(undone.board.leftNums,existingDigits);
+  assert.deepEqual(undone.board.topNums,[]);
+  assert.deepEqual(undone.board.leftNums,[]);
+  const full={...imported,boardId:'full-numbered-25',shareToken:'full-numbered-25',gameName:'Full Numbered 25',locked:true,final:true,board:imported.board.map(cell=>({...cell,player:'Existing'}))};
+  assert.equal(server.post({action:'saveBoard',board:full}).ok,true);
+  const locked=server.get({action:'board',token:full.shareToken}).board;
+  assert.equal(locked.locked,true);
+  assert.deepEqual(locked.topNums,existingDigits);
+  assert.match(server.post({...pick,token:full.shareToken}).error,/BOARD_NOT_OPEN/);
 
   const {e,w}=await setup();
   assert.equal(e("boardTokenFromUrl(new URL('https://matts.acemybusiness.app/shared.html?board=legacy-token'))"),'legacy-token');
@@ -69,6 +75,8 @@ function importCheck(e,w){
   e("ocrState.width=5;ocrState.review=Array(25).fill(true);ocrState.review[0]=false;showPhotoSquareCounts()");
   assert.equal(w.document.getElementById('ocrImportImagesBtn').textContent,'Import & Save Open Board');
   assert.match(w.document.getElementById('photoReviewSummary').textContent,/24 filled · 1 open/);
+  assert.match(w.document.getElementById('photoPartialSaveNotice').textContent,/New numbers will be drawn/);
+  assert.equal(w.document.getElementById('ocrNumberChoice').hidden,true);
 }
 
 async function checkMatchups(e,w){

@@ -6,8 +6,8 @@ The candidate brings selected features from Pick A Square 1.8.6 into Matt’s ex
 | --- | --- | --- | --- |
 | 25- and 100-square boards | 1.8.6 | Synthetic save and guest completion verified for both sizes | Create and share a board of each size |
 | Reuse Layout | 1.8.6 | Separate ID, copied positions, naming prompt, and fresh digit generation included | Save a copy of a filled board and reopen both links |
-| Photo Import | 1.8.6 | Tested empty 25-square screenshot save and reopen with original digits, plus partial and full 100-square imports in the simulated backend | Import real 5×5 and 10×10 photos and compare occupied squares |
-| Guest picks | 1.8.6 | Legacy links, final claim with creator absent, claim retries, and Undo preserving imported numbers verified in the Apps Script harness | Close the owner app, make the final pick from a second phone, and reload the guest link |
+| Photo Import | 1.8.6 | Tested partial imports with the source numbers omitted, full imports preserving original numbers, and empty 25-square photo import with all squares open | Import real 5×5 and 10×10 photos. Check the warning on partial boards and the original numbers on completed boards |
+| Guest picks | 1.8.6 | Legacy links, final claim with creator absent, claim retries, and Undo while score numbers remain hidden verified in the Apps Script harness | Close the owner app, make the final pick from a second phone, and reload the guest link |
 | Guest pick alerts and paid marks | 1.8.6 | In-app guest alerts, duplicate alert suppression, and private local payment storage verified | Mark one square paid, restart the app on the same phone, and check that the mark stays private |
 | Find Matchups and PNG | 1.8.6 | Verified date and league filtering, team placement, and PNG export in the sandbox | Choose a live matchup and read both board sizes’ exports on a phone |
 

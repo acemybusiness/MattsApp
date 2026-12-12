@@ -146,7 +146,7 @@ function saveBoardObject_(b){
     const now=new Date(),claimed=board.filter(isClaimed_).length,final=!!(b.locked||b.final);
     if(final&&claimed!==board.length)throw new Error('CANNOT_LOCK_INCOMPLETE_BOARD');
     const previousMeta=prior?safeParse_(prior[12],{}):{};
-    const meta=Object.assign({},previousMeta,newerMatchup_(previousMeta,b),newerGameCheck_(previousMeta,b),newerSport_(previousMeta,b), {scoreGameDate:b.scoreGameDate||'',eventName:b.eventName!==undefined?(String(b.eventName).trim()||'Football'):(b.gameName?name:'Football'),gameDate:b.gameDate||'',shareCode:b.shareCode||'',topNums:validNumbers_(b.topNums),leftNums:validNumbers_(b.leftNums),locked:final,lockedAt:final?(b.lockedAt||now.toISOString()):null});
+    const meta=Object.assign({},previousMeta,newerMatchup_(previousMeta,b),newerGameCheck_(previousMeta,b),newerSport_(previousMeta,b), {scoreGameDate:b.scoreGameDate||'',eventName:b.eventName!==undefined?(String(b.eventName).trim()||'Football'):(b.gameName?name:'Football'),gameDate:b.gameDate||'',shareCode:b.shareCode||'',topNums:final?validNumbers_(b.topNums):[],leftNums:final?validNumbers_(b.leftNums):[],locked:final,lockedAt:final?(b.lockedAt||now.toISOString()):null});
     if(final&&(meta.topNums.length!==10||meta.leftNums.length!==10))throw new Error('NUMBER_ROWS_REQUIRED');
     const path=String(b.publicPath||PUBLIC_BOARD_URL+encodeURIComponent(b.shareToken));
     const values=[String(b.boardId),name,final?'LOCKED':'OPEN',Math.max(0,Number(b.cost)||0),JSON.stringify(board),String(b.shareToken),path,prior?prior[7]:(b.createdAt||now),now,b.owner||'Matt',final,claimed,JSON.stringify(meta)];
@@ -196,9 +196,7 @@ function claimSquaresObject_(b){
     const full=v[11]===board.length;
     if(full){
       const meta=safeParse_(v[12],{});
-      if(!validNumbers_(meta.topNums).length||!validNumbers_(meta.leftNums).length){
-        meta.topNums=drawBoardDigits_();meta.leftNums=drawBoardDigits_();
-      }
+      meta.topNums=drawBoardDigits_();meta.leftNums=drawBoardDigits_();
       meta.locked=true;meta.lockedAt=now.toISOString();
       v[2]='LOCKED';v[10]=true;v[12]=JSON.stringify(meta);
     }
@@ -317,7 +315,7 @@ function normalizeBoardColors_(board,previous=[]){
 
 function boardResponse_(v){
   const meta=safeParse_(v[12],{}),board=safeParse_(v[4],[]).map(c=>{const out=Object.assign({},c);delete out._claimHash;delete out._releasedHash;return out});
-  return {boardId:v[0],gameName:v[1],status:v[2],cost:v[3],board,shareToken:v[5],publicPath:v[6],final:!!v[10],locked:isLockedValues_(v),claimedCount:Number(v[11]||0),claimed:Number(v[11]||0),updated:v[8],sport:meta.sport||'football',sportUpdated:meta.sportUpdated||'',gameCheck:meta.sport&&meta.sport!=='football'?null:meta.gameCheck||null,scoreGameDate:meta.scoreGameDate||'',eventName:meta.eventName!==undefined?meta.eventName:v[1],teamA:meta.teamA||'',teamB:meta.teamB||'',teamAEdge:meta.teamAEdge==='left'?'left':'top',matchupUpdated:meta.matchupUpdated||'',gameDate:meta.gameDate||'',shareCode:meta.shareCode||'',topNums:validNumbers_(meta.topNums),leftNums:validNumbers_(meta.leftNums),lockedAt:meta.lockedAt||null};
+  return {boardId:v[0],gameName:v[1],status:v[2],cost:v[3],board,shareToken:v[5],publicPath:v[6],final:!!v[10],locked:isLockedValues_(v),claimedCount:Number(v[11]||0),claimed:Number(v[11]||0),updated:v[8],sport:meta.sport||'football',sportUpdated:meta.sportUpdated||'',gameCheck:meta.sport&&meta.sport!=='football'?null:meta.gameCheck||null,scoreGameDate:meta.scoreGameDate||'',eventName:meta.eventName!==undefined?meta.eventName:v[1],teamA:meta.teamA||'',teamB:meta.teamB||'',teamAEdge:meta.teamAEdge==='left'?'left':'top',matchupUpdated:meta.matchupUpdated||'',gameDate:meta.gameDate||'',shareCode:meta.shareCode||'',topNums:isLockedValues_(v)?validNumbers_(meta.topNums):[],leftNums:isLockedValues_(v)?validNumbers_(meta.leftNums):[],lockedAt:meta.lockedAt||null};
 }
 function boardNameKey_(name){return String(name||'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ')}
 function isClaimed_(c){return !!(c&&(c.player||c.img||c.imgRef))}

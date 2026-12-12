@@ -1200,6 +1200,7 @@ body[data-sport="baseball"]{--picker-art:url("picker-baseball.webp")}
 <div id="ocrProgress" class="progressText" role="status">Choose a photo, then align the four dots with the corners of the playing squares.</div>
 <div id="ocrReview" hidden>
   <label for="photoBoardSize">Photo Board Size</label><select id="photoBoardSize"><option value="auto">Auto-detect</option><option value="5">25 Squares (5×5)</option><option value="10">100 Squares (10×10)</option></select>
+  <p id="photoPartialReviewNotice" class="tiny" hidden>This board has open squares. Any numbers in the photo will be left out. New numbers will be drawn when every square is filled.</p>
   <div id="ocrNumberChoice"><label for="photoNumberMode">Does this board already have numbers?</label><select id="photoNumberMode"><option value="">Choose before importing…</option><option value="keep">Yes — keep the original numbers</option><option value="generate">No — draw numbers when the board fills</option></select></div>
   <p class="tiny">Green = open. Amber = filled. Tap any square to change it.</p>
   <div id="ocrGridReviewSlot"><div id="ocrReviewGrid" role="group" aria-label="Review the photo squares"></div></div>
@@ -1215,6 +1216,7 @@ body[data-sport="baseball"]{--picker-art:url("picker-baseball.webp")}
       <div class="field"><label for="photoBoardName">Event Name (optional with both teams)</label><input id="photoBoardName" type="text" placeholder="Event Name"></div>
       <div class="field"><label for="photoBoardPrice">Sq ($)</label><input id="photoBoardPrice" type="text" inputmode="decimal" value="5"></div>
     </div>
+    <p id="photoPartialSaveNotice" class="tiny" hidden>This board has open squares. Any numbers in the photo will be left out. New numbers will be drawn when every square is filled.</p>
     <p id="photoFullBoardNotice" hidden>All squares are marked filled. Saving will complete and lock the board. Use Edit Squares if any are open.</p>
     <details id="photoEditSquares">
       <summary id="photoEditSummary">Edit Filled and Open Squares</summary>
@@ -1814,15 +1816,15 @@ function render(){
     : '';
   const width=boardWidth(),digitsPerCell=10/width;
   const headerDigits=(digits,index)=>Array.from({length:digitsPerCell},(_,part)=>
-    `<span class="boardDigit">${digits[index*digitsPerCell+part]??''}</span>`).join('');
+    `<span class="boardDigit">${activeBoardLocked?(digits[index*digitsPerCell+part]??''):''}</span>`).join('');
   $('board').dataset.width=width;
   $('boardSize').value=String(board.length);
   $('boardSize').disabled=!!publicToken||!!activeBoardId||boardHasContent();
   for(const id of ['randomQty','publicRandomQty'])$(id).max=board.length;
   let html='<div class="corner boardLogoCorner"><img src="'+LOGO_URL+'" alt="App logo"></div>';
-  for(let c=0;c<width;c++)html+=`<div class="topNum ${topNums.length===10?'':'empty'}">${headerDigits(topNums,c)}</div>`;
+  for(let c=0;c<width;c++)html+=`<div class="topNum ${activeBoardLocked&&topNums.length===10?'':'empty'}">${headerDigits(topNums,c)}</div>`;
   for(let r=0;r<width;r++){
-    html+=`<div class="leftNum ${leftNums.length===10?'':'empty'}">${headerDigits(leftNums,r)}</div>`;
+    html+=`<div class="leftNum ${activeBoardLocked&&leftNums.length===10?'':'empty'}">${headerDigits(leftNums,r)}</div>`;
     for(let c=0;c<width;c++){
       const i=r*width+c,s=board[i];
       const style=s.img?'':(s.player?'--cell-bg:'+s.color+';--cell-fg:'+textColor(s.color)+';--cell-shadow:'+shadowFor(s.color)+';background:'+s.color+';color:'+textColor(s.color)+';text-shadow:'+shadowFor(s.color):'');
@@ -2137,7 +2139,8 @@ function setState(s,opts={}){
   ({sport,sportUpdated}=latestSport(s));
   gameCheck=sport==='football'?sanitizeGameCheck(s.gameCheck):null;$('scoreGameDate').value=s.scoreGameDate||gameCheck?.requestedDate||'';
   if(validBoardCells(s.board))board=s.board.map(sanitizeCell);
-  topNums=safeNums(s.topNums);leftNums=safeNums(s.leftNums);preserveNumbers=!!s.preserveNumbers||(topNums.length===10&&leftNums.length===10&&!boardFull());
+  const hasLockedNumbers=!!(s.locked||s.final);
+  topNums=hasLockedNumbers?safeNums(s.topNums):[];leftNums=hasLockedNumbers?safeNums(s.leftNums):[];preserveNumbers=false;
   activeBoardId=String(s.boardId||s.id||'');activeShareToken=String(s.shareToken||publicToken||'');activeBoardLocked=!!(s.locked||s.final);
   if(!opts.keepControls){
     $('gameName').value=s.eventName!==undefined?String(s.eventName||(reusedLayoutDraft?'':sportLabel())):s.gameName||sportLabel();$('gameDate').value=s.gameDate||'';$('cost').value=String(cleanMoney(s.cost));
@@ -2815,7 +2818,7 @@ async function exportPNG(action='download',saved=null){
   // Freeze the selected board before waiting; never switch or modify the live board.
   const snapshot=saved?structuredClone(saved):{...getState(),board:board.map(c=>({...c}))};
   const exportBoard=snapshot.board.map(c=>({...c}));
-  const topNums=safeNums(snapshot.topNums),leftNums=safeNums(snapshot.leftNums);
+  const topNums=isLockedRecord(snapshot)?safeNums(snapshot.topNums):[],leftNums=isLockedRecord(snapshot)?safeNums(snapshot.leftNums):[];
   if(exportBoard.every(isClaimedCell)&&(topNums.length!==10||leftNums.length!==10))throw new Error('This completed board is missing its original number rows. Open the original saved board before exporting.');
   status('Preparing complete board image…');
   const loadImage=src=>new Promise((resolve,reject)=>{
@@ -3225,6 +3228,13 @@ function showPhotoSquareCounts(){
   const filled=ocrState.review.filter(Boolean).length;
   const total=ocrState.review.length,full=filled===total;
   $('photoFullBoardNotice').hidden=!full;
+  $('photoPartialReviewNotice').hidden=full;
+  $('photoPartialSaveNotice').hidden=full;
+  $('ocrNumberChoice').hidden=!full;
+  if(!full){
+    if($('photoNumberMode').value)resetPhotoNumbers();
+    $('photoNumberPanel').hidden=true;
+  }
   $('photoImportMessage').textContent='';
   const summary=ocrState.width+'×'+ocrState.width+' board · '+filled+' filled · '+(total-filled)+' open.';
   $('photoReviewSummary').textContent=summary;
@@ -3566,7 +3576,7 @@ function photoTextLibrary(){
 /* ---------- Preserve original number axes when importing a board ---------- */
 let numberReadGeneration=0;
 function parseNumberRow(value){const raw=String(value||'').trim(),parts=/^[0-9]{10}$/.test(raw)?raw.split(''):raw.split(/[\s,;|]+/).filter(Boolean);return parts.length===10&&parts.every(x=>/^\d$/.test(x))?safeNums(parts):[]}
-function importedNumberRows(){if($('photoNumberMode').value!=='keep')return null;const top=parseNumberRow($('photoTopNumbers').value),left=parseNumberRow($('photoLeftNumbers').value);return top.length===10&&left.length===10?{top,left}:null}
+function importedNumberRows(){if(!ocrState.review?.every(Boolean)||$('photoNumberMode').value!=='keep')return null;const top=parseNumberRow($('photoTopNumbers').value),left=parseNumberRow($('photoLeftNumbers').value);return top.length===10&&left.length===10?{top,left}:null}
 function resetPhotoNumbers(){numberReadGeneration++;$('photoNumberMode').value='';$('photoTopNumbers').value='';$('photoLeftNumbers').value='';delete $('photoTopNumbers').dataset.numberSuggestion;delete $('photoLeftNumbers').dataset.numberSuggestion;$('photoNumbersConfirmed').checked=false;$('photoNumberPanel').hidden=true;$('photoNumberReadStatus').textContent='Read the original digits, then check both rows against the photo.';$('photoReadNumbersBtn').disabled=false}
 function projectPhotoPoint(p,u,v){const z=p.g*u+p.h*v+1;return{x:(p.a*u+p.b*v+p.c)/z,y:(p.d*u+p.e*v+p.f)/z}}
 function photoNumberTiles(expanded=false){
@@ -3576,7 +3586,7 @@ function photoNumberTiles(expanded=false){
     for(let y=0;y<100;y++)for(let x=0;x<100;x++){const along=i/10+(expanded?.003:.012)+(expanded?.094:.076)*(axis==='top'?x:y)/99,across=(expanded?-.11:-.095)+(expanded?.105:.09)*(axis==='top'?y:x)/99,p=projectPhotoPoint(projection,axis==='top'?along:across,axis==='top'?across:along),sx=Math.round(p.x*scaleX),sy=Math.round(p.y*scaleY),to=(y*100+x)*4;if(sx<0||sy<0||sx>=source.width||sy>=source.height){data.data[to]=data.data[to+1]=data.data[to+2]=240}else{const from=(sy*source.width+sx)*4;for(let c=0;c<3;c++)data.data[to+c]=pixels[from+c]}data.data[to+3]=255}tc.putImageData(data,0,0);return tile}));
 }
 function paintPhotoNumberPreviews(rows,wholeTile=false){for(let r=0;r<2;r++){const canvas=$(r?'photoLeftNumberPreview':'photoTopNumberPreview');canvas.width=1000;canvas.height=100;const ctx=canvas.getContext('2d');rows[r].forEach((tile,i)=>ctx.drawImage(tile,0,r||wholeTile?0:32,100,r||wholeTile?100:68,i*100,0,100,100))}}
-function renderPhotoNumbers(){const keep=$('photoNumberMode').value==='keep';$('photoNumberPanel').hidden=!keep;$('photoNumbersConfirmed').checked=false;if(!keep)return;try{paintPhotoNumberPreviews(photoNumberTiles())}catch(err){$('photoNumberReadStatus').textContent=err.message}}
+function renderPhotoNumbers(){const keep=!!ocrState.review?.every(Boolean)&&$('photoNumberMode').value==='keep';$('photoNumberPanel').hidden=!keep;$('photoNumbersConfirmed').checked=false;if(!keep)return;try{paintPhotoNumberPreviews(photoNumberTiles())}catch(err){$('photoNumberReadStatus').textContent=err.message}}
 
 function photoDigitGlyph(tile,mode){
   const handwritten=mode==='handwriting';
@@ -3786,8 +3796,8 @@ async function importGridAsImages(){
   if(cost&&!/^(?:\d+(?:\.\d{1,2})?|\.\d{1,2})$/.test(cost)){
     photoImportError('Enter a price of zero or more, with up to two decimal places.','photoBoardPrice');return;
   }
-  const numberMode=$('photoNumberMode').value,originalNumbers=importedNumberRows();
-  if(!numberMode){photoImportError('Choose whether this photo already has numbers.','photoNumberMode');return}
+  const numberMode=ocrState.review.every(Boolean)?$('photoNumberMode').value:'generate',originalNumbers=importedNumberRows();
+  if(!numberMode){$('ocrBackToReview').click();photoImportError('Choose whether this photo already has numbers.','photoNumberMode');return}
   if(numberMode==='keep'&&!originalNumbers){photoImportError('Enter each digit 0–9 exactly once in both original number rows.','photoTopNumbers');return}
   if(numberMode==='keep'&&!$('photoNumbersConfirmed').checked){photoImportError('Check both original number rows against the photo, then confirm them.','photoNumbersConfirmed');return}
   if(boardHasContent()&&!activeBoardLocked){
@@ -3798,11 +3808,15 @@ async function importGridAsImages(){
     }
   }
   if(getSaved().some(s=>boardNameKey(s.gameName||s.title)===boardNameKey(name))){photoImportError('That board name is already saved. Use a different name.','photoBoardName');return}
-  const photoReview=ocrState.review;
+  const photoReview=ocrState.review,reviewed=photoReview.slice();
   try{await checkOnlineBoardName(name,'','')}catch(err){if(/DUPLICATE_BOARD_NAME/.test(err.message)){photoImportError('That board name is already used online. Choose a different name.','photoBoardName');return}}
   if(ocrState.review!==photoReview||app.inert)return;
+  if(photoReview.some((filled,i)=>filled!==reviewed[i])){
+    photoImportError('The square review changed. Check the count and tap Import again.');
+    return;
+  }
   const finalName=name;
-  const reviewed=photoReview.slice(),next=emptyBoard(reviewed.length),width=boardWidth(next);
+  const next=emptyBoard(reviewed.length),width=boardWidth(next);
   const tiles=[];
   app.inert=true;
   const button=$('ocrImportImagesBtn');
@@ -4061,7 +4075,7 @@ function wirePhotoImport(){
     $('ocrPanel').scrollTop=0;
   };
   $('ocrDetailsBtn').onclick=()=>{
-    if(!$('photoNumberMode').value){$('photoNumberMode').focus();return}
+    if(ocrState.review?.every(Boolean)&&!$('photoNumberMode').value){$('photoNumberMode').focus();return}
     $('ocrReview').hidden=true;
     $('ocrProgress').hidden=true;
     $('ocrImportOptions').hidden=false;
