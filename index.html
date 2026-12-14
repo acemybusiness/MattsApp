@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Matt's Square App — MSA v5.0.1</title>
-<meta name="app-version" content="MSA v5.0.1">
+<title>Matt's Square App — MSA v5.0.2</title>
+<meta name="app-version" content="MSA v5.0.2">
 <link rel="icon" type="image/png" href="./msa-app-icon.png" />
 <script>
 if(!new URLSearchParams(location.search).has('board')){const manifest=document.createElement('link');manifest.rel='manifest';manifest.href='manifest.webmanifest';document.head.appendChild(manifest)}
@@ -16,7 +16,7 @@ else window.addEventListener('beforeinstallprompt',event=>event.preventDefault()
 @font-face{font-family:"Matt Handwriting";src:url("fonts/Handwriting-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Matt Handwriting";src:url("fonts/Handwriting-Bold.ttf") format("truetype");font-weight:700 1000;font-style:normal;font-display:swap}
 
-/* MSA v5.0.1 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+/* MSA v5.0.2 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -838,7 +838,8 @@ body:not(.playerShareMode) .combinedTopRow {
 }
 #matchupSetup input,#playerName {text-align:center}
 #gameDate::-webkit-datetime-edit {display:block;text-align:center}
-.boardMeta label[for="gameName"] {white-space:nowrap}
+.boardMeta .field {grid-template-columns:minmax(0,1fr)}
+.boardMeta label[for="gameName"] {white-space:normal}
 @media(min-width:760px){
   .playerEntryRow {
     display:grid;
@@ -1302,7 +1303,7 @@ body[data-sport="baseball"]{--picker-art:url("picker-baseball.webp")}
 <script id="msa-v1-app">
 'use strict';
 /* ==========================================================================
-   Matt's Square App — MSA v5.0.1
+   Matt's Square App — MSA v5.0.2
    One consolidated script. Each function is defined exactly once.
    Sections: 1 setup · 2 helpers · 3 color wheel · 4 board · 5 state
              6 storage · 7 ids · 8 saving · 9 cloud · 10 share · 11 saved list
@@ -1311,7 +1312,7 @@ body[data-sport="baseball"]{--picker-art:url("picker-baseball.webp")}
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const EDITION={"scheduleLeagues": {"football": {"nfl": "NFL", "college-football": "College Football"}, "basketball": {"nba": "NBA", "wnba": "WNBA", "mens-college-basketball": "Men\u2019s College Basketball", "womens-college-basketball": "Women\u2019s College Basketball"}, "hockey": {"nhl": "NHL"}, "soccer": {"usa.1": "MLS", "eng.1": "Premier League", "uefa.champions": "UEFA Champions League", "esp.1": "La Liga", "ger.1": "Bundesliga", "ita.1": "Serie A", "fra.1": "Ligue 1"}, "baseball": {"mlb": "MLB"}}, "creatorAccess": false, "slug": "matts-square", "name": "Matt's Square App", "version": "MSA v5.0.1", "origin": "https://matts.acemybusiness.app", "pagesOrigin": "https://matts.acemybusiness.app", "backendOrigin": "", "neon": false, "backdrop": false, "venues": [], "pickers": []};
+const EDITION={"scheduleLeagues": {"football": {"nfl": "NFL", "college-football": "College Football"}, "basketball": {"nba": "NBA", "wnba": "WNBA", "mens-college-basketball": "Men\u2019s College Basketball", "womens-college-basketball": "Women\u2019s College Basketball"}, "hockey": {"nhl": "NHL"}, "soccer": {"usa.1": "MLS", "eng.1": "Premier League", "uefa.champions": "UEFA Champions League", "esp.1": "La Liga", "ger.1": "Bundesliga", "ita.1": "Serie A", "fra.1": "Ligue 1"}, "baseball": {"mlb": "MLB"}}, "creatorAccess": false, "slug": "matts-square", "name": "Matt's Square App", "version": "MSA v5.0.2", "origin": "https://matts.acemybusiness.app", "pagesOrigin": "https://matts.acemybusiness.app", "backendOrigin": "", "neon": false, "backdrop": false, "venues": [], "pickers": []};
 const APP_VERSION=EDITION.version;
 const $=id=>document.getElementById(id);
 const STORE_KEY='square_up_saved_v6';
