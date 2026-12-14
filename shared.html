@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Matt's Square App — MSA v5.0.0</title>
-<meta name="app-version" content="MSA v5.0.0">
+<title>Matt's Square App — MSA v5.0.1</title>
+<meta name="app-version" content="MSA v5.0.1">
 <link rel="icon" type="image/png" href="./msa-app-icon.png" />
 <script>
 if(!new URLSearchParams(location.search).has('board')){const manifest=document.createElement('link');manifest.rel='manifest';manifest.href='manifest.webmanifest';document.head.appendChild(manifest)}
@@ -16,7 +16,7 @@ else window.addEventListener('beforeinstallprompt',event=>event.preventDefault()
 @font-face{font-family:"Matt Handwriting";src:url("fonts/Handwriting-Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Matt Handwriting";src:url("fonts/Handwriting-Bold.ttf") format("truetype");font-weight:700 1000;font-style:normal;font-display:swap}
 
-/* MSA v5.0.0 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
+/* MSA v5.0.1 — one stylesheet (merged from the earlier patch layers; overridden and unused rules removed) */
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 button,input{font:inherit}
@@ -477,8 +477,8 @@ body.playerShareMode #publicPickHint{margin-top:8px!important;padding:7px 9px!im
 .shareCodeLine b{color:#ffe28a;font-size:16px;letter-spacing:1.4px}
 .playerShareMode #board .cell.publicPending{outline:4px solid #ffd45c!important;outline-offset:-4px!important;box-shadow:inset 0 0 0 2px #111!important}
 body:not(.playerShareMode) .app{max-width:960px!important;padding-left:6px!important;padding-right:6px!important;margin:0 auto!important}
-body:not(.playerShareMode) .layout{display:block!important;width:100%!important;max-width:920px!important;margin:0 auto!important;padding:8px!important;border-radius:20px!important;overflow:visible!important}
-body:not(.playerShareMode) .boardWrap{width:100%!important;max-width:900px!important;margin:0 auto!important;gap:10px!important}
+body:not(.playerShareMode) .layout{display:block!important;width:100%!important;margin:0 auto!important;padding:8px 0!important;border-inline:0;border-radius:20px!important;overflow:visible!important}
+body:not(.playerShareMode) .boardWrap{width:100%!important;margin:0 auto!important;gap:10px!important}
 body:not(.playerShareMode) .left,body:not(.playerShareMode) .right{display:none!important}
 body:not(.playerShareMode) .boardMetaPanel,body:not(.playerShareMode) .combinedPlayerPanel,body:not(.playerShareMode) .boardInfoStack,body:not(.playerShareMode) .boardShell,body:not(.playerShareMode) .savedInlinePanel,body:not(.playerShareMode) .boardControlPanel{width:100%!important;max-width:100%!important}
 body:not(.playerShareMode) #ocrPanel{width:100%!important;max-width:100%!important;margin:0 0 10px!important}
@@ -486,7 +486,7 @@ body:not(.playerShareMode) .combinedPlayerPanel{padding:10px 12px!important}
 body:not(.playerShareMode) .combinedTopRow{grid-template-columns:minmax(0,1fr) 106px!important;gap:10px!important}
 
 
-@media(max-width:620px){body:not(.playerShareMode) .app{max-width:100%!important;padding-left:4px!important;padding-right:4px!important}body:not(.playerShareMode) .layout{max-width:100%!important;padding:6px!important}body:not(.playerShareMode) .boardWrap{max-width:100%!important}body:not(.playerShareMode) .combinedTopRow{grid-template-columns:1fr 88px!important;gap:8px!important}}
+@media(max-width:620px){body:not(.playerShareMode) .app{max-width:100%!important;padding-left:4px!important;padding-right:4px!important}body:not(.playerShareMode) .layout{padding-block:6px!important}body:not(.playerShareMode) .combinedTopRow{grid-template-columns:1fr 88px!important;gap:8px!important}}
 @media(min-width:621px){body.playerShareMode .app{width:min(100%,980px)!important;max-width:980px!important;margin:0 auto!important;padding:10px 10px 78px!important}body.playerShareMode .topbar,body.playerShareMode .left,body.playerShareMode .right,body.playerShareMode .savedInlinePanel,body.playerShareMode .boardControlPanel,body.playerShareMode .combinedPlayerPanel,body.playerShareMode #shareCard{display:none!important}body.playerShareMode .layout{display:block!important;width:100%!important;max-width:920px!important;margin:0 auto!important;padding:10px!important;border-radius:20px!important;overflow:visible!important}body.playerShareMode .boardWrap{display:grid!important;grid-template-columns:1fr!important;width:100%!important;max-width:900px!important;margin:0 auto!important;gap:10px!important}body.playerShareMode .boardMetaPanel,body.playerShareMode .publicPickPanel,body.playerShareMode .boardInfoStack,body.playerShareMode .boardShell{width:100%!important;max-width:100%!important}body.playerShareMode .boardShell{margin:0 auto!important}body.playerShareMode .boardGrid{width:100%!important;aspect-ratio:1/1!important}body.playerShareMode .boardMeta{grid-template-columns:minmax(0,1fr) 150px!important}body.playerShareMode .publicPickPanel .pickRow{grid-template-columns:minmax(0,1fr) auto!important}body.playerShareMode .miniStats{grid-template-columns:repeat(3,minmax(0,1fr))!important;overflow:visible!important}body.playerShareMode .miniStats .miniStat:nth-child(4){display:none!important}body.playerShareMode #status{min-height:0!important;padding:2px 6px!important}}
 @media(min-width:621px){@media (max-width:620px){body.playerShareMode .app{padding:6px 6px 74px!important}body.playerShareMode .layout{padding:6px!important}body.playerShareMode .boardMeta{grid-template-columns:minmax(0,1fr) 92px!important}body.playerShareMode .publicPickPanel .pickRow{grid-template-columns:1fr!important}body.playerShareMode #publicUndoBtn{width:100%!important}}}
 .linkBoardBox{clear:both;margin:10px 0 14px;padding:10px;border:1px solid rgba(212,166,74,.45);border-radius:14px;background:rgba(0,0,0,.25)}
@@ -574,6 +574,10 @@ html body #ocrPanel #ocrStageCanvas.hasPhoto{display:block!important}
 #matchupHeading{grid-area:1 / 1 / 2 / -1;margin:0;text-align:center;font-size:clamp(20px,3vw,32px);line-height:1.1}
 .matchupInputs{grid-area:2 / 1 / 3 / 3;display:grid;grid-template-columns:minmax(0,1fr) var(--setup-gap) minmax(0,1fr);align-items:end}
 .matchupInputs strong{display:grid;place-items:center;height:44px;color:#ffcc52;font-size:clamp(11px,1.8vw,16px)}
+@supports (grid-template-columns:subgrid){
+  .matchupInputs{position:relative;grid-template-columns:subgrid}
+  .matchupInputs strong{position:absolute;grid-column:2 / 3;right:100%;width:var(--setup-gap);bottom:0}
+}
 #matchupSetup input{width:100%;height:44px;min-width:0;padding:8px clamp(5px,1.2vw,12px)!important;font-size:16px!important}
 #gameDate{color-scheme:dark}
 .matchupBoardFrame{width:100%;min-width:0}.boardAxisLabel{display:none;white-space:nowrap;color:#ffcc52;font-weight:900;text-align:center;overflow-wrap:normal}
@@ -1298,7 +1302,7 @@ body[data-sport="baseball"]{--picker-art:url("picker-baseball.webp")}
 <script id="msa-v1-app">
 'use strict';
 /* ==========================================================================
-   Matt's Square App — MSA v5.0.0
+   Matt's Square App — MSA v5.0.1
    One consolidated script. Each function is defined exactly once.
    Sections: 1 setup · 2 helpers · 3 color wheel · 4 board · 5 state
              6 storage · 7 ids · 8 saving · 9 cloud · 10 share · 11 saved list
@@ -1307,7 +1311,7 @@ body[data-sport="baseball"]{--picker-art:url("picker-baseball.webp")}
    ========================================================================== */
 
 /* ---------- 1. Setup ---------- */
-const EDITION={"scheduleLeagues": {"football": {"nfl": "NFL", "college-football": "College Football"}, "basketball": {"nba": "NBA", "wnba": "WNBA", "mens-college-basketball": "Men\u2019s College Basketball", "womens-college-basketball": "Women\u2019s College Basketball"}, "hockey": {"nhl": "NHL"}, "soccer": {"usa.1": "MLS", "eng.1": "Premier League", "uefa.champions": "UEFA Champions League", "esp.1": "La Liga", "ger.1": "Bundesliga", "ita.1": "Serie A", "fra.1": "Ligue 1"}, "baseball": {"mlb": "MLB"}}, "creatorAccess": false, "slug": "matts-square", "name": "Matt's Square App", "version": "MSA v5.0.0", "origin": "https://matts.acemybusiness.app", "pagesOrigin": "https://matts.acemybusiness.app", "backendOrigin": "", "neon": false, "backdrop": false, "venues": [], "pickers": []};
+const EDITION={"scheduleLeagues": {"football": {"nfl": "NFL", "college-football": "College Football"}, "basketball": {"nba": "NBA", "wnba": "WNBA", "mens-college-basketball": "Men\u2019s College Basketball", "womens-college-basketball": "Women\u2019s College Basketball"}, "hockey": {"nhl": "NHL"}, "soccer": {"usa.1": "MLS", "eng.1": "Premier League", "uefa.champions": "UEFA Champions League", "esp.1": "La Liga", "ger.1": "Bundesliga", "ita.1": "Serie A", "fra.1": "Ligue 1"}, "baseball": {"mlb": "MLB"}}, "creatorAccess": false, "slug": "matts-square", "name": "Matt's Square App", "version": "MSA v5.0.1", "origin": "https://matts.acemybusiness.app", "pagesOrigin": "https://matts.acemybusiness.app", "backendOrigin": "", "neon": false, "backdrop": false, "venues": [], "pickers": []};
 const APP_VERSION=EDITION.version;
 const $=id=>document.getElementById(id);
 const STORE_KEY='square_up_saved_v6';
